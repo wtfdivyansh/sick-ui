@@ -1,5 +1,8 @@
 "use client";
 
+// Adapted from Motion Primitives (https://github.com/ibelick/motion-primitives).
+// Copyright (c) 2024 ibelick. MIT License.
+
 import { useEffect, useMemo, useRef } from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 

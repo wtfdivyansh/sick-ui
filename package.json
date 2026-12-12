@@ -2,6 +2,7 @@
   "name": "sick-ui",
   "private": true,
   "version": "0.1.0",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "shadcn build registry.json --output public/r",

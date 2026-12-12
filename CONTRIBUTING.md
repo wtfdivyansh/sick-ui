@@ -1,11 +1,55 @@
 # Contributing to Sick UI
 
-Use Node.js 24 and npm. Run `npm ci` and `npm run check` from the repository root.
+Bug fixes, accessibility improvements and clearer docs are all welcome. For a new component, [open an issue](https://github.com/wtfdivyansh/sick-ui/issues/new) first so we can agree on the idea before you build it.
 
-1. Add your React component under `src/components/lib`. Use relative imports and keep demo data separate. Include the client directive when required.
-2. Add a unique kebab-case name in `registry.json`. List the entry file first, then every helper it imports. Map each source path below `src/` to the same path below `@ui/sick-ui/`.
-3. Include runtime packages in the item's dependencies and install them as dev dependencies here. React and React DOM come from the host app. Include only the CSS variables your item needs.
-4. Run `npm run check` to type-check, rebuild and verify each item. Commit generated files under `public/r` with the change. Remove stale output when renaming an item.
-5. In a separate shadcn project, run `npx shadcn@4.23.0 add /absolute/path/to/public/r/your-item.json`. Verify the import, keyboard behavior, reduced motion and light and dark themes. Try an installation alongside another item that shares a helper.
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
-Include a usage example and test results in your pull request. Only submit code and assets you have the right to distribute under this project's license. Document any external services and required attribution.
+## Set up
+
+You need Node.js 24 and npm.
+
+```sh
+git clone https://github.com/wtfdivyansh/sick-ui.git
+cd sick-ui
+npm ci
+npm run check
+```
+
+## Fix a component
+
+1. Edit the source in `src`. Use relative imports.
+2. Run `npm run check`. It type-checks the code, rebuilds `public/r` and checks every item.
+3. Commit the source and the rebuilt files in `public/r` together.
+
+## Add a component
+
+1. Put the component under `src/components/lib`, with `"use client"` at the top of its entry file.
+2. Add it to `registry.json` with a unique kebab-case name. List the entry file first, then every helper it imports. Each target is `@ui/sick-ui/` followed by the path below `src/`.
+3. Add its packages at exact versions, both in the item and in this repository's dev dependencies. Leave out React and React DOM. Include only the CSS variables it needs.
+4. Add it to the table in `README.md` and to `CHANGELOG.md`.
+5. Run `npm run check`.
+
+If you rename or remove an item, delete its old file from `public/r`.
+
+## Test the install
+
+From a separate project that has shadcn set up, run:
+
+```sh
+npx shadcn@4.23.0 add /absolute/path/to/sick-ui/public/r/your-item.json
+```
+
+Then check:
+
+- The import works and the component renders.
+- Everything can be reached and used with a keyboard, with a visible focus.
+- Light and dark themes both look right.
+- Reduced motion is respected.
+- It still works at phone width and by touch.
+- It installs cleanly next to another component that shares a helper.
+
+## Open a pull request
+
+Say what changed and why, and how you tested it. Add a short recording if the motion or layout changed.
+
+Only submit work you have the right to share. Your contribution is licensed under this project's [license](LICENSE). If you adapted someone else's code, keep their notice in the file and add it to [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
