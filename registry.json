@@ -1,0 +1,1180 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "sick-ui",
+  "homepage": "https://github.com/wtfdivyansh/sick-ui",
+  "items": [
+    {
+      "name": "signature-pad",
+      "type": "registry:ui",
+      "title": "Signature Pad",
+      "description": "A sign button that unfolds into an ink pad with colour and brush controls, then signs off.",
+      "dependencies": [
+        "@scritto/react@0.1.0",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/signature-pad/SignaturePad.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/signature-pad/SignaturePad.tsx"
+        },
+        {
+          "path": "src/components/skeu/neutral.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/skeu/neutral.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "copy-link",
+      "type": "registry:ui",
+      "title": "Copy Link",
+      "description": "A link tray whose copy button flies out as a cursor, drags a real-looking selection across the URL and sweeps a liquid over itself.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0",
+        "nucleo-ui-essential-fill-duo-18@1.1.7"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/copy-link/CopyLink.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/CopyLink.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/copy-link/config.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/config.ts"
+        },
+        {
+          "path": "src/components/lib/copy-link/CopyPill.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/CopyPill.tsx"
+        },
+        {
+          "path": "src/components/lib/copy-link/CursorSequence.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/CursorSequence.tsx"
+        },
+        {
+          "path": "src/components/lib/copy-link/LinkSelection.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/LinkSelection.tsx"
+        },
+        {
+          "path": "src/components/lib/copy-link/LiquidLayer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/LiquidLayer.tsx"
+        },
+        {
+          "path": "src/components/lib/copy-link/useTextWidths.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/useTextWidths.ts"
+        },
+        {
+          "path": "src/components/lib/copy-link/DiffText.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/DiffText.tsx"
+        },
+        {
+          "path": "src/components/lib/copy-link/icons.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/icons.tsx"
+        },
+        {
+          "path": "src/components/lib/copy-link/useHydrationSafeReducedMotion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/useHydrationSafeReducedMotion.ts"
+        },
+        {
+          "path": "src/components/lib/copy-link/liquidMath.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/liquidMath.ts"
+        },
+        {
+          "path": "src/components/lib/copy-link/diffChars.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/copy-link/diffChars.ts"
+        },
+        {
+          "path": "src/components/icons/nucleo.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/icons/nucleo.tsx"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-pad": "#ffffff",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a",
+          "lib-pad": "#111113"
+        }
+      }
+    },
+    {
+      "name": "post-composer",
+      "type": "registry:ui",
+      "title": "Post Composer",
+      "description": "A “New post” pill that unfolds into a composer card, then travels across it to become the card's own Post button.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/post-composer/PostComposer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/post-composer/PostComposer.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/post-composer/CharCounter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/post-composer/CharCounter.tsx"
+        },
+        {
+          "path": "src/components/lib/post-composer/ComposerTextarea.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/post-composer/ComposerTextarea.tsx"
+        },
+        {
+          "path": "src/components/lib/post-composer/MediaGrid.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/post-composer/MediaGrid.tsx"
+        },
+        {
+          "path": "src/components/lib/post-composer/useFilePipeline.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/post-composer/useFilePipeline.ts"
+        },
+        {
+          "path": "src/components/lib/post-composer/charCount.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/post-composer/charCount.ts"
+        },
+        {
+          "path": "src/components/lib/post-composer/useMeasuredSize.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/post-composer/useMeasuredSize.ts"
+        },
+        {
+          "path": "src/components/lib/post-composer/config.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/post-composer/config.ts"
+        },
+        {
+          "path": "src/components/lib/post-composer/mediaLayout.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/post-composer/mediaLayout.ts"
+        },
+        {
+          "path": "src/components/lib/post-composer/MediaTile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/post-composer/MediaTile.tsx"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "space-inset": "4px",
+          "lib-tray": "#e8e8ea",
+          "lib-layer": "#d8d8dc",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "lib-inset": "var(--space-inset)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "lib-layer": "#2d2d32"
+        }
+      }
+    },
+    {
+      "name": "music-pill",
+      "type": "registry:ui",
+      "title": "Music Pill",
+      "description": "A music player in the colour of whatever's playing: a pill that opens into a card, and a card that turns into what's next. Covers change by pouring in over each other with a liquid edge, and you can pull one across yourself.",
+      "dependencies": [
+        "@scritto/react@0.1.0",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0",
+        "react-icons@5.7.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/music-pill/music-pill.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/music-pill/music-pill.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/components/lib/music-pill/pour.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/music-pill/pour.ts"
+        }
+      ]
+    },
+    {
+      "name": "task-list",
+      "type": "registry:ui",
+      "title": "Task List",
+      "description": "A monochrome task card whose drawn check hops to the title and settles the row.",
+      "dependencies": [
+        "@scritto/react@0.1.0",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "framer-motion@12.43.0",
+        "nucleo-ui-essential-fill-duo-18@1.1.7"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/task-list/TaskList.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/task-list/TaskList.tsx"
+        },
+        {
+          "path": "src/components/lib/task-list/types.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/task-list/types.ts"
+        },
+        {
+          "path": "src/components/lib/task-list/penMotion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/task-list/penMotion.ts"
+        },
+        {
+          "path": "src/components/lib/task-list/useTaskOrder.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/task-list/useTaskOrder.ts"
+        },
+        {
+          "path": "src/components/lib/task-list/useMeasuredHeight.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/task-list/useMeasuredHeight.ts"
+        },
+        {
+          "path": "src/components/lib/task-list/TaskRow.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/task-list/TaskRow.tsx"
+        },
+        {
+          "path": "src/components/lib/task-list/NewTaskRow.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/task-list/NewTaskRow.tsx"
+        },
+        {
+          "path": "src/components/lib/task-list/ProgressMeter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/task-list/ProgressMeter.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/icons/nucleo.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/icons/nucleo.tsx"
+        },
+        {
+          "path": "src/components/lib/task-list/PenCheckbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/task-list/PenCheckbox.tsx"
+        },
+        {
+          "path": "src/components/lib/task-list/InkStrike.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/task-list/InkStrike.tsx"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "black-a12": "#000000f2",
+          "white-a12": "#fffffff2",
+          "gray-a3": "#0000000f",
+          "gray-a6": "#00000026",
+          "gray-a9": "#00000072",
+          "gray-a12": "#000000df",
+          "ground": "#fff",
+          "control": "var(--gray-a3)",
+          "invert": "var(--black-a12)",
+          "content": "var(--gray-a12)",
+          "content-faint": "var(--gray-a9)",
+          "edge-strong": "var(--gray-a6)"
+        },
+        "dark": {
+          "gray-a3": "#ffffff12",
+          "gray-a6": "#ffffff2c",
+          "gray-a9": "#ffffff64",
+          "gray-a12": "#ffffffed",
+          "ground": "oklch(15% 0 0)",
+          "control": "var(--gray-a3)",
+          "invert": "var(--white-a12)",
+          "content": "var(--gray-a12)",
+          "content-faint": "var(--gray-a9)",
+          "edge-strong": "var(--gray-a6)"
+        }
+      }
+    },
+    {
+      "name": "clamped-slider",
+      "type": "registry:ui",
+      "title": "Clamped Slider",
+      "description": "A single pill that stretches across its track, rolling only the digits that change.",
+      "dependencies": [
+        "@scritto/react@0.1.0",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/clamped-slider/ClampedSlider.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/clamped-slider/ClampedSlider.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/clamped-slider/clampMath.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/clamped-slider/clampMath.ts"
+        },
+        {
+          "path": "src/components/lib/clamped-slider/useMeasuredWidth.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/clamped-slider/useMeasuredWidth.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-layer": "#d8d8dc",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a",
+          "lib-layer": "#2d2d32"
+        }
+      }
+    },
+    {
+      "name": "rolling-switch",
+      "type": "registry:ui",
+      "title": "Rolling Switch",
+      "description": "A neumorphic toggle whose knob swallows the track as it rolls across.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cuelume@0.2.10",
+        "framer-motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/rolling-switch.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/rolling-switch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "verify-pill",
+      "type": "registry:ui",
+      "title": "Verify Pill",
+      "description": "A verify pill opens into code boxes that merge into one green check.",
+      "dependencies": [
+        "@tabler/icons-react@3.50.0",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0",
+        "react-use-measure@2.1.7"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/morph-shell/verify-pill/verify-pill.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/morph-shell/verify-pill/verify-pill.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/shared/easing.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/easing.ts"
+        },
+        {
+          "path": "src/components/lib/morph-shell/shared/morph-shell.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/morph-shell/shared/morph-shell.ts"
+        },
+        {
+          "path": "src/components/lib/morph-shell/shared/morph-parts.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/morph-shell/shared/morph-parts.tsx"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a12": "#000000df",
+          "content": "var(--gray-a12)"
+        },
+        "dark": {
+          "gray-a12": "#ffffffed",
+          "content": "var(--gray-a12)"
+        }
+      }
+    },
+    {
+      "name": "otpinput",
+      "type": "registry:ui",
+      "title": "OTP Input",
+      "description": "Grouped code cells that spread on focus, merge on completion and verify in place.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "framer-motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/otpinput/OtpInput.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/otpinput/OtpInput.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/otpinput/otpLayout.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/otpinput/otpLayout.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a2": "#00000006",
+          "gray-a3": "#0000000f",
+          "gray-a6": "#00000026",
+          "gray-a9": "#00000072",
+          "gray-a12": "#000000df",
+          "tomato-9": "#e54d2e",
+          "green-9": "#30a46c",
+          "control-on-plate-soft": "#fff",
+          "control-on-plate-bold": "#fff",
+          "success": "var(--green-9)",
+          "critical": "var(--tomato-9)",
+          "content": "var(--gray-a12)",
+          "content-faint": "var(--gray-a9)",
+          "edge-strong": "var(--gray-a6)",
+          "otp-ink": "var(--content)",
+          "otp-cell": "var(--control-on-plate-soft)",
+          "otp-cell-active": "var(--control-on-plate-bold)",
+          "otp-dash": "var(--edge-strong)",
+          "otp-caption": "var(--content-faint)",
+          "otp-sheen": "rgba(255, 255, 255, 0.45)",
+          "otp-success-fill": "var(--success)",
+          "otp-error-fill": "var(--critical)",
+          "otp-flash-ink": "var(--critical)"
+        },
+        "dark": {
+          "gray-a2": "#ffffff09",
+          "gray-a3": "#ffffff12",
+          "gray-a6": "#ffffff2c",
+          "gray-a9": "#ffffff64",
+          "gray-a12": "#ffffffed",
+          "tomato-9": "#e54d2e",
+          "green-9": "#30a46c",
+          "control-on-plate-soft": "var(--gray-a2)",
+          "control-on-plate-bold": "var(--gray-a3)",
+          "content": "var(--gray-a12)",
+          "content-faint": "var(--gray-a9)",
+          "edge-strong": "var(--gray-a6)",
+          "otp-sheen": "rgba(255, 255, 255, 0.18)"
+        }
+      }
+    },
+    {
+      "name": "knob-slider",
+      "type": "registry:ui",
+      "title": "Knob Slider",
+      "description": "A draggable rotary control with a 67-tick ring and sliding number.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "framer-motion@12.43.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/knob-slider.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/knob-slider.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/motion-primitives/sliding-number.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/motion-primitives/sliding-number.tsx"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a8)"
+        },
+        "dark": {
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a9)"
+        },
+        "theme": {
+          "ease-out-quint": "cubic-bezier(0.23, 1, 0.32, 1)",
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      }
+    },
+    {
+      "name": "gooey-download",
+      "type": "registry:ui",
+      "title": "Gooey Download",
+      "description": "One pill buds progress and cancel trays, then melts into a check.",
+      "dependencies": [
+        "@scritto/react@0.1.0",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "framer-motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/gooey-download/GooeyDownload.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/gooey-download/GooeyDownload.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a12": "#000000df",
+          "content": "var(--gray-a12)",
+          "gd-page": "var(--lib-tray)",
+          "gd-fill": "var(--lib-field)",
+          "gd-content": "var(--lib-ink)",
+          "gd-track": "color-mix(in srgb, var(--lib-ink) 20%, transparent)",
+          "gd-outline": "var(--lib-ink)",
+          "gd-success": "#1f8a4c",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-ink": "var(--content)"
+        },
+        "dark": {
+          "gray-a12": "#ffffffed",
+          "content": "var(--gray-a12)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a",
+          "gd-success": "#3ec27a"
+        }
+      }
+    },
+    {
+      "name": "radial-carousel",
+      "type": "registry:ui",
+      "title": "Radial Carousel",
+      "description": "A draggable ring of images with spring momentum and a focus view.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/radial-corousel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/radial-corousel.tsx"
+        },
+        {
+          "path": "src/lib/silk-images.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/silk-images.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "space-inset": "4px",
+          "radius-pan": "24px",
+          "radius-pan-inner": "calc(var(--radius-pan) - var(--space-inset))",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "lib-radius": "var(--radius-pan)",
+          "lib-radius-inner": "var(--radius-pan-inner)",
+          "lib-inset": "var(--space-inset)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a"
+        },
+        "theme": {
+          "color-ground": "var(--ground)"
+        }
+      }
+    },
+    {
+      "name": "dither-carousel",
+      "type": "registry:ui",
+      "title": "Dither Carousel",
+      "description": "Dither wipes move between slides with feathered, jittered edges.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "framer-motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/dither-carousel/DitherCarousel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/dither-carousel/DitherCarousel.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/dither-carousel/ditherReveal.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/dither-carousel/ditherReveal.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "dc-ring": "var(--lib-tray)",
+          "dc-button": "var(--lib-field)",
+          "dc-button-hover": "var(--lib-layer)",
+          "dc-chevron": "var(--lib-ink)",
+          "dc-dot": "var(--lib-muted)",
+          "dc-dot-active": "var(--lib-ink)",
+          "dc-focus": "var(--focus-ring)",
+          "dc-gallery-scrim": "linear-gradient( to top, color-mix(in srgb, var(--lib-ink) 45%, transparent), transparent )",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-layer": "#d8d8dc",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a",
+          "lib-layer": "#2d2d32"
+        }
+      }
+    },
+    {
+      "name": "book-meeting",
+      "type": "registry:ui",
+      "title": "Book Meeting",
+      "description": "Booking a Google Meet in a calm tray-and-card form. A compact card opens into hairline-divided rows (date, time, note, Google Meet), one open at a time, so the card keeps one height. The day is a drum you drag; the time is a block over a timeline you slide underneath it, with busy times striped and a line under each control saying what it does. Landing on a busy slot turns it orange and settles on the nearest free time. Booking confirms in place with the Meet link, and the compact card gains a Join button.",
+      "dependencies": [
+        "@number-flow/react@0.6.2",
+        "@scritto/react@0.1.0",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0",
+        "react-icons@5.7.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/book-meeting/book-meeting.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/book-meeting/book-meeting.tsx"
+        },
+        {
+          "path": "src/components/lib/sleek/sleek.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/sleek/sleek.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/shared/swap-parts.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/swap-parts.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/components/lib/morph-kit/glyphs.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/morph-kit/glyphs.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/easing.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/easing.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-9": "#8d8d8d",
+          "pink-7": "#e7acd0",
+          "plum-9": "#ab4aba",
+          "violet-11": "#6550b9"
+        },
+        "dark": {
+          "gray-9": "#6e6e6e",
+          "pink-7": "#833869",
+          "plum-9": "#ab4aba",
+          "violet-11": "#baa7ff"
+        }
+      }
+    },
+    {
+      "name": "file-explorer",
+      "type": "registry:ui",
+      "title": "File Explorer",
+      "description": "A calm file browser: breadcrumbs on a grey tray, the folder in a white card. Opening a folder flies its name out of the list and into the breadcrumbs; going back flies the crumb down into its row. Deep paths fold into a … menu, a new folder pops in ready to name, files show their details in the footer, and the arrow keys, Enter and Backspace move around.",
+      "dependencies": [
+        "@number-flow/react@0.6.2",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0",
+        "react-icons@5.7.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/file-explorer/file-explorer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/file-explorer/file-explorer.tsx"
+        },
+        {
+          "path": "src/components/lib/sleek/sleek.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/sleek/sleek.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/components/lib/morph-kit/glyphs.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/morph-kit/glyphs.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/inline-menu-parts.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/inline-menu-parts.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/inline-menu.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/inline-menu.ts"
+        }
+      ]
+    },
+    {
+      "name": "contributors",
+      "type": "registry:ui",
+      "title": "Contributors Leaderboard",
+      "description": "Pick a repository and its name flies up into the header; then its contributors rank by commits, PRs, reviews or lines over 7 days, 30 days or all time. Rows physically re-sort on every switch, with dithered bars, rolling numbers and ▲/▼ badges. Tapping a row grows it into a detail view while the avatar, name and handle fly into place; Compare pits two people head to head, with bars growing out from the centre.",
+      "dependencies": [
+        "@number-flow/react@0.6.2",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0",
+        "react-icons@5.7.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/contributors/contributors.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/contributors/contributors.tsx"
+        },
+        {
+          "path": "src/components/lib/sleek/sleek.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/sleek/sleek.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/components/lib/shared/inline-dialog-parts.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/inline-dialog-parts.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/inline-dialog.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/inline-dialog.ts"
+        }
+      ]
+    },
+    {
+      "name": "thread-nav",
+      "type": "registry:ui",
+      "title": "Ink Nav",
+      "description": "A header whose active link is circled in ink, as if by hand: an irregular loop with a wavering, tapering stroke and a grainy edge. Choose another link and the pen never lifts: the stroke draws on from the end of the circle, heads for the new link and circles it, while its tail follows, taking up the old circle, and the ink it leaves behind dries back and soaks into the page.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/thread-nav/thread-nav.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/thread-nav/thread-nav.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a4": "#00000017",
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "control-hover": "var(--gray-a4)",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#e8e8ea",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)"
+        },
+        "dark": {
+          "gray-a4": "#ffffff1b",
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "control-hover": "var(--gray-a4)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e"
+        }
+      }
+    },
+    {
+      "name": "feedback-score",
+      "type": "registry:ui",
+      "title": "Feedback Score",
+      "description": "A quiet 1 to 5 rating: one face reads whatever you hover, a pan slides to your pick, the prompt and tags follow the score, and the face settles over a thank-you.",
+      "dependencies": [
+        "@scritto/react@0.1.0",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0",
+        "react-icons@5.7.0",
+        "react-use-measure@2.1.7"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/feedback-score/feedback-score.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/feedback-score/feedback-score.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/ai-kit/kit.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/ai-kit/kit.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/easing.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/easing.ts"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/components/lib/ai-kit/surfaces.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/ai-kit/surfaces.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "green-9": "#30a46c"
+        },
+        "dark": {
+          "green-9": "#30a46c"
+        }
+      }
+    },
+    {
+      "name": "spotlight-search",
+      "type": "registry:ui",
+      "title": "Spotlight Search",
+      "description": "A spotlight that docks its category discs, searches this library live and jumps straight to a component page.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0",
+        "nucleo-ui-essential-fill-duo-18@1.1.7"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/spotlight-search/SpotlightSearch.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/spotlight-search/SpotlightSearch.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/icons/nucleo.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/icons/nucleo.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rolling-sidebar",
+      "type": "registry:ui",
+      "title": "Rolling Sidebar",
+      "description": "A section list where a shaded ball rolls from row to row.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "framer-motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/rolling-sidebar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/rolling-sidebar.tsx"
+        },
+        {
+          "path": "src/components/RollingBall.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/RollingBall.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a9": "#00000072",
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-9": "#0090ff",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "signal": "var(--blue-9)",
+          "on-signal": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "content-faint": "var(--gray-a9)"
+        },
+        "dark": {
+          "gray-a9": "#ffffff64",
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-9": "#0090ff",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "on-signal": "#fff",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "content-faint": "var(--gray-a9)"
+        }
+      }
+    }
+  ]
+}

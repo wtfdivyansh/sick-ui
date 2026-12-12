@@ -1,0 +1,31 @@
+// The sleek scheme: a soft grey tray holding a white card with hairline borders and dividers, quiet
+// text in three greys, and one dark action. Tailwind classes that set its variables, for a
+// component's root.
+export const sleek = [
+  "[--sk-tray:#f4f4f4] dark:[--sk-tray:#171717]",
+  "[--sk-card:#ffffff] dark:[--sk-card:#1f1f1f]",
+  "[--sk-sunken:#f7f7f7] dark:[--sk-sunken:#1a1a1a]",
+  "[--sk-active:#f0f0f0] dark:[--sk-active:#2a2a2a]",
+  "[--sk-hover:#fafafa] dark:[--sk-hover:#232323]",
+  "[--sk-border:#e6e6e6] dark:[--sk-border:#2c2c2c]",
+  "[--sk-border-strong:#dcdcdc] dark:[--sk-border-strong:#363636]",
+  "[--sk-divider:#efefef] dark:[--sk-divider:#282828]",
+  "[--sk-ink:#1f1f1f] dark:[--sk-ink:#ededed]",
+  "[--sk-muted:#6b6b6b] dark:[--sk-muted:#a3a3a3]",
+  "[--sk-subtle:#a1a1a1] dark:[--sk-subtle:#6e6e6e]",
+  "[--sk-icon:#a3a3a3] dark:[--sk-icon:#737373]",
+  "[--sk-primary:#262626] dark:[--sk-primary:#ededed]",
+  "[--sk-on-primary:#ffffff] dark:[--sk-on-primary:#141414]",
+  "[--sk-hatch:rgba(0,0,0,0.16)] dark:[--sk-hatch:rgba(255,255,255,0.16)]",
+  "[--sk-busy:#d9d9d9] dark:[--sk-busy:#3d3d3d]",
+  "[--sk-free:#f2f2f2] dark:[--sk-free:#2a2a2a]",
+  "[--sk-tray-edge:0_0_0_1px_rgba(0,0,0,0.07),0_1px_2px_rgba(0,0,0,0.04),0_16px_36px_-14px_rgba(0,0,0,0.14)] dark:[--sk-tray-edge:0_0_0_1px_rgba(255,255,255,0.07),0_16px_36px_-14px_rgba(0,0,0,0.6)]",
+  "[--sk-ok-bg:#e3f5e8] dark:[--sk-ok-bg:rgba(34,160,80,0.16)]",
+  "[--sk-ok:#1f7a3d] dark:[--sk-ok:#5fd08a]",
+  "[--sk-warn-bg:#fdecdc] dark:[--sk-warn-bg:rgba(234,108,40,0.16)]",
+  "[--sk-warn:#c2410c] dark:[--sk-warn:#f39a63]",
+  "[--sk-shadow:0_1px_2px_rgba(0,0,0,0.05)] dark:[--sk-shadow:0_1px_2px_rgba(0,0,0,0.4)]",
+  "[--sk-lift:0_1px_2px_rgba(0,0,0,0.06),0_2px_6px_rgba(0,0,0,0.05)] dark:[--sk-lift:0_1px_2px_rgba(0,0,0,0.4),0_2px_8px_rgba(0,0,0,0.3)]",
+  "[--sk-menu:rgba(28,28,30,0.94)] dark:[--sk-menu:rgba(58,58,62,0.96)]",
+  "[--focus-ring:#a3a3a3] dark:[--focus-ring:#737373]",
+].join(" ");
