@@ -45,8 +45,8 @@ export type DitherCarouselProps = {
   onTransitionEnd?: (index: number) => void;
   loop?: boolean;
   className?: string;
-  /** "buttons" is the circular-chevron carousel; "gallery" swaps them for an
-      Apple Photos–style thumbnail rail. */
+  /** "buttons" is the circular-chevron carousel; "gallery" swaps them for a
+      thumbnail rail. */
   variant?: DitherChrome;
 
   /** Seconds for the full reveal. */
@@ -282,7 +282,7 @@ type ThumbnailRailProps = {
   onPick: (index: number, element: HTMLButtonElement) => void;
 };
 
-/* Apple Photos–style filmstrip. The selected frame is a taller portrait; the
+/* The thumbnail rail. The selected frame is a taller portrait; the
    rest are squares, all bottom-aligned on a soft scrim. */
 function ThumbnailRail({
   images,

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "contributors",
   "title": "Contributors Leaderboard",
-  "description": "Pick a repository and its name flies up into the header; then its contributors rank by commits, PRs, reviews or lines over 7 days, 30 days or all time. Rows physically re-sort on every switch, with dithered bars, rolling numbers and ▲/▼ badges. Tapping a row grows it into a detail view while the avatar, name and handle fly into place; Compare pits two people head to head, with bars growing out from the centre.",
+  "description": "A leaderboard for any repository. Rows re-sort as you switch, and you can compare two people.",
   "dependencies": [
     "@number-flow/react@0.6.2",
     "@ui-sdk/core@0.1.0-beta.24",

@@ -257,8 +257,7 @@ const SHEEN_SECONDS = 0.85;
 /** Fraction of the success beat before the pad starts folding away. */
 const SUCCESS_COLLAPSE_AT = 0.45;
 
-/** Crossfade between the pad's faces: opacity plus a short blur, as the
- *  music pill swaps its steps in place. */
+/** Crossfade between the pad's faces: opacity plus a short blur. */
 const FACE_IN = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
 const SHEEN_EASE: [number, number, number, number] = [0.25, 0.7, 0.25, 1];
 
@@ -1517,7 +1516,7 @@ export function SignaturePad({
 
     // The face turns green and the sheen sweeps it, but the pad starts folding
     // partway through — the collapse overlaps the beat instead of waiting for
-    // the animation to finish, the way the music pill overlaps its steps.
+    // the animation to finish.
     successRef.current = true;
     cue("success");
     setSucceeded(true);
@@ -1913,7 +1912,7 @@ export function SignaturePad({
                     key={id}
                     value={id}
                     aria-label={PALETTE[id].name}
-                    // Enter picks and closes, as it did when these were plain buttons.
+                    // Enter picks and closes.
                     onKeyDown={(event) => {
                       if (event.key === "Enter") pickColor(id);
                     }}

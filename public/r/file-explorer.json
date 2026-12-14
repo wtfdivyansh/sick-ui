@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "file-explorer",
   "title": "File Explorer",
-  "description": "A calm file browser: breadcrumbs on a grey tray, the folder in a white card. Opening a folder flies its name out of the list and into the breadcrumbs; going back flies the crumb down into its row. Deep paths fold into a … menu, a new folder pops in ready to name, files show their details in the footer, and the arrow keys, Enter and Backspace move around.",
+  "description": "A calm file browser. Open a folder and its name flies up into the breadcrumbs, and back again.",
   "dependencies": [
     "@number-flow/react@0.6.2",
     "@ui-sdk/core@0.1.0-beta.24",

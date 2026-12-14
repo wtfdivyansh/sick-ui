@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { animate, useMotionValue, type Transition } from "motion/react";
 
 /**
- * Sizes a shell to whatever it holds, the way WalletConnect does: the shell
+ * Sizes a shell to whatever it holds: the shell
  * animates its real width and height (never a scale), so text and corners never
  * stretch while it changes shape. Put `content` on a `w-max` box inside the shell
  * and pass `width` and `height` to the shell's style.

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "trapdoor-field",
   "title": "Trapdoor Field",
-  "description": "A text field with a false floor. Clear it and the bottom edge gives way flap by flap, starting under the button, and the letters drop out and tumble away. The flaps clap shut and it's a plain field again. It's empty the moment you press, so you can type straight over the fall.",
+  "description": "A text field with a false floor. Clear it and the letters drop out through the bottom.",
   "dependencies": [
     "cn@0.5.1",
     "cuelume@0.2.10",

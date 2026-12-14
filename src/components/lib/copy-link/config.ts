@@ -97,7 +97,7 @@ export const LABEL_FONT = "font-sans text-[13px] font-medium leading-none";
 export const DEFAULT_DIALS: CopyLinkDials = {
   trayWidth: 400,
   trayHeight: 48,
-  // design.md: 4px inset between the tray and the pans inside it, so the
+  // 4px inset between the tray and the pans inside it, so the
   // 14px outer radius steps down to 10px on the link pan.
   trayPad: 4,
   trayRadius: 14,

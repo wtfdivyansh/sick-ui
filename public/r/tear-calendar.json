@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "tear-calendar",
   "title": "Tear-off Calendar",
-  "description": "A month to choose a day from, on a tear-off pad. Going on tears the page away along its holes and it falls, with the next one there beneath. Going back brings a page up and sticks it on again. Take hold of a page and pull it down, and it comes off in your hand.",
+  "description": "A date picker on a tear-off pad. Each month tears away and falls, with the next one beneath.",
   "dependencies": [
     "cn@0.5.1",
     "cuelume@0.2.10",

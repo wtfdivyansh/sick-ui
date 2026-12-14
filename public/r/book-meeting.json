@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "book-meeting",
   "title": "Book Meeting",
-  "description": "Booking a Google Meet in a calm tray-and-card form. A compact card opens into hairline-divided rows (date, time, note, Google Meet), one open at a time, so the card keeps one height. The day is a drum you drag; the time is a block over a timeline you slide underneath it, with busy times striped and a line under each control saying what it does. Landing on a busy slot turns it orange and settles on the nearest free time. Booking confirms in place with the Meet link, and the compact card gains a Join button.",
+  "description": "Book a Google Meet in one card: drag to a day, slide to a free time and confirm in place.",
   "dependencies": [
     "@number-flow/react@0.6.2",
     "@scritto/react@0.1.0",

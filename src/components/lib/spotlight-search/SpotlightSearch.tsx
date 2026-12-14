@@ -236,12 +236,7 @@ const EDGE_FADE_PX = 30;
 // re-rendering the rows. Idle at an end = 0px band = no fade there.
 const EDGE_MASK = `linear-gradient(to bottom, transparent 0, #000 var(--sp-fade-top, 0px), #000 calc(100% - var(--sp-fade-bottom, 0px)), transparent 100%)`;
 
-// Stage tokens. Stage/focus values follow skills/DESIGN.md where the brief
-// and the design reference disagree. The light pan is the white field that
-// sits on the grey tray (page #f2f2f3 → tray #e8e8ea → field #ffffff), the
-// same step the dark pan takes above its stage: a #e8e8ea fill matched the
-// tray it was previewed on, so the panel, chips and selected row all read as
-// one grey wash.
+// Colours, light then dark: the panel, its chips and rows, text and focus ring.
 const TOKEN_CLASSES = [
   "[--sp-stage:#f2f2f3] [--sp-fill:#ffffff] [--sp-glass:rgba(255,255,255,0.86)]",
   "[--sp-chip:rgba(0,0,0,0.055)] [--sp-row-hover:rgba(0,0,0,0.045)]",

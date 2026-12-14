@@ -1,6 +1,6 @@
 # Sick UI
 
-40 animated React components that move like real objects. Install one with the shadcn CLI and the source is yours to change.
+39 animated React components that move like real objects. Install one with the shadcn CLI and the source is yours to change.
 
 <table>
   <tr>
@@ -66,15 +66,14 @@ Dark mode follows the `.dark` class on a parent element.
 | [Contributors Leaderboard](src/components/lib/contributors/contributors.tsx) | Ranks contributors, with a head-to-head view | `contributors` | `Contributors` |
 | [Copy Link](src/components/lib/copy-link/CopyLink.tsx) | The copy button becomes a cursor and selects the link | `copy-link` | `CopyLink` |
 | [Dither Carousel](src/components/lib/dither-carousel/DitherCarousel.tsx) | Slides change with a dithered wipe | `dither-carousel` | default |
+| [Dither Mute Button](src/components/lib/dither-mute-button/dither-mute-button.tsx) | A key drawn in dots that stays down while muted | `dither-mute-button` | `DitherMuteButton` |
 | [Feedback Score](src/components/lib/feedback-score/feedback-score.tsx) | A 1 to 5 rating with a face that reacts | `feedback-score` | default |
 | [File Explorer](src/components/lib/file-explorer/file-explorer.tsx) | Folders fly between the list and the breadcrumbs | `file-explorer` | `FileExplorer` |
 | [Gooey Download](src/components/lib/gooey-download/GooeyDownload.tsx) | A button that splits into progress and cancel | `gooey-download` | `GooeyDownload` |
 | [Ink Nav](src/components/lib/thread-nav/thread-nav.tsx) | Navigation with the active link circled in ink | `thread-nav` | `InkNav` |
 | [Knob Slider](src/components/lib/knob-slider.tsx) | A rotary dial with rolling digits | `knob-slider` | default |
 | [Music Pill](src/components/lib/music-pill/music-pill.tsx) | A music player that pours between covers | `music-pill` | `MusicPill` |
-| [OTP Input](src/components/lib/otpinput/OtpInput.tsx) | Code cells that spread, merge and verify | `otpinput` | default |
 | [Post Composer](src/components/lib/post-composer/PostComposer.tsx) | A button that unfolds into a post editor | `post-composer` | default |
-| [Radial Carousel](src/components/lib/radial-corousel.tsx) | A ring of images you can spin | `radial-carousel` | `RadialCorousel` |
 | [Rolling Sidebar](src/components/lib/rolling-sidebar.tsx) | A ball rolls to the active section | `rolling-sidebar` | default |
 | [Rolling Switch](src/components/lib/rolling-switch.tsx) | A switch whose knob rolls across the track | `rolling-switch` | default |
 | [Signature Pad](src/components/lib/signature-pad/SignaturePad.tsx) | A button that opens into an ink pad | `signature-pad` | default |

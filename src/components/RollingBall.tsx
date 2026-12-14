@@ -3,7 +3,7 @@
 import { motion, useTransform, type MotionValue } from "framer-motion";
 import { cn } from "../lib/utils";
 
-/** The reference ball's diameter. Every derived size should be built from this. */
+/** The ball's diameter. Every derived size should be built from this. */
 export const ROLLING_BALL_DIAMETER = 18;
 
 const smoothstep = (x: number, edge0: number, edge1: number) => {
@@ -23,7 +23,7 @@ export interface RollingBallProps {
 }
 
 /**
- * The shared rolling ball. It owns only the reference sphere: outer shadow,
+ * The shared rolling ball. It owns only the sphere: outer shadow,
  * shaded surface and the two rotating surface marks. Positions, scales and
  * occlusion overlays belong to the consumer.
  */

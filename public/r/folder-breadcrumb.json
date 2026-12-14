@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "folder-breadcrumb",
   "title": "Folder Breadcrumb",
-  "description": "A breadcrumb that is a stack of folders. Every step of the path is a folder with its tab showing behind the next. Go back and the ones in front are let go and drop out of sight, uncovering the one you picked. Go deeper and a new one slides up in front. Long paths squeeze the tabs at the back.",
+  "description": "A breadcrumb that is a stack of folders. Go back and the ones in front drop away.",
   "dependencies": [
     "cn@0.5.1",
     "cuelume@0.2.10",

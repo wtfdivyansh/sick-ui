@@ -37,7 +37,7 @@
       "name": "copy-link",
       "type": "registry:ui",
       "title": "Copy Link",
-      "description": "A link tray whose copy button flies out as a cursor, drags a real-looking selection across the URL and sweeps a liquid over itself.",
+      "description": "A copy button that flies out as a cursor, drags a selection across the link and copies it.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -152,7 +152,7 @@
       "name": "post-composer",
       "type": "registry:ui",
       "title": "Post Composer",
-      "description": "A “New post” pill that unfolds into a composer card, then travels across it to become the card's own Post button.",
+      "description": "A “New post” pill that unfolds into a composer, then travels across it to become the Post button.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -227,12 +227,10 @@
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "space-inset": "4px",
           "lib-tray": "#e8e8ea",
           "lib-layer": "#d8d8dc",
           "lib-ink": "var(--content)",
-          "lib-muted": "var(--content-muted)",
-          "lib-inset": "var(--space-inset)"
+          "lib-muted": "var(--content-muted)"
         },
         "dark": {
           "gray-a11": "#ffffffaf",
@@ -252,7 +250,7 @@
       "name": "music-pill",
       "type": "registry:ui",
       "title": "Music Pill",
-      "description": "A music player in the colour of whatever's playing: a pill that opens into a card, and a card that turns into what's next. Covers change by pouring in over each other with a liquid edge, and you can pull one across yourself.",
+      "description": "A music player in the colour of the song. The pill opens into a card, and covers pour in over each other.",
       "dependencies": [
         "@scritto/react@0.1.0",
         "@ui-sdk/react@0.1.0-beta.24",
@@ -288,7 +286,7 @@
       "name": "task-list",
       "type": "registry:ui",
       "title": "Task List",
-      "description": "A monochrome task card whose drawn check hops to the title and settles the row.",
+      "description": "A task card whose drawn check hops to the title and settles the row.",
       "dependencies": [
         "@scritto/react@0.1.0",
         "@ui-sdk/react@0.1.0-beta.24",
@@ -449,7 +447,7 @@
       "name": "rolling-switch",
       "type": "registry:ui",
       "title": "Rolling Switch",
-      "description": "A neumorphic toggle whose knob swallows the track as it rolls across.",
+      "description": "A soft raised toggle whose knob swallows the track as it rolls across.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cuelume@0.2.10",
@@ -467,7 +465,7 @@
       "name": "verify-pill",
       "type": "registry:ui",
       "title": "Verify Pill",
-      "description": "A verify pill opens into code boxes that merge into one green check.",
+      "description": "A verify pill that opens into code boxes, which merge into one green check.",
       "dependencies": [
         "@tabler/icons-react@3.50.0",
         "@ui-sdk/react@0.1.0-beta.24",
@@ -520,81 +518,10 @@
       }
     },
     {
-      "name": "otpinput",
-      "type": "registry:ui",
-      "title": "OTP Input",
-      "description": "Grouped code cells that spread on focus, merge on completion and verify in place.",
-      "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "cn@0.5.1",
-        "cuelume@0.2.10",
-        "framer-motion@12.43.0"
-      ],
-      "files": [
-        {
-          "path": "src/components/lib/otpinput/OtpInput.tsx",
-          "type": "registry:ui",
-          "target": "@ui/sick-ui/components/lib/otpinput/OtpInput.tsx"
-        },
-        {
-          "path": "src/lib/utils.ts",
-          "type": "registry:ui",
-          "target": "@ui/sick-ui/lib/utils.ts"
-        },
-        {
-          "path": "src/components/lib/otpinput/otpLayout.ts",
-          "type": "registry:ui",
-          "target": "@ui/sick-ui/components/lib/otpinput/otpLayout.ts"
-        }
-      ],
-      "cssVars": {
-        "light": {
-          "gray-a2": "#00000006",
-          "gray-a3": "#0000000f",
-          "gray-a6": "#00000026",
-          "gray-a9": "#00000072",
-          "gray-a12": "#000000df",
-          "tomato-9": "#e54d2e",
-          "green-9": "#30a46c",
-          "control-on-plate-soft": "#fff",
-          "control-on-plate-bold": "#fff",
-          "success": "var(--green-9)",
-          "critical": "var(--tomato-9)",
-          "content": "var(--gray-a12)",
-          "content-faint": "var(--gray-a9)",
-          "edge-strong": "var(--gray-a6)",
-          "otp-ink": "var(--content)",
-          "otp-cell": "var(--control-on-plate-soft)",
-          "otp-cell-active": "var(--control-on-plate-bold)",
-          "otp-dash": "var(--edge-strong)",
-          "otp-caption": "var(--content-faint)",
-          "otp-sheen": "rgba(255, 255, 255, 0.45)",
-          "otp-success-fill": "var(--success)",
-          "otp-error-fill": "var(--critical)",
-          "otp-flash-ink": "var(--critical)"
-        },
-        "dark": {
-          "gray-a2": "#ffffff09",
-          "gray-a3": "#ffffff12",
-          "gray-a6": "#ffffff2c",
-          "gray-a9": "#ffffff64",
-          "gray-a12": "#ffffffed",
-          "tomato-9": "#e54d2e",
-          "green-9": "#30a46c",
-          "control-on-plate-soft": "var(--gray-a2)",
-          "control-on-plate-bold": "var(--gray-a3)",
-          "content": "var(--gray-a12)",
-          "content-faint": "var(--gray-a9)",
-          "edge-strong": "var(--gray-a6)",
-          "otp-sheen": "rgba(255, 255, 255, 0.18)"
-        }
-      }
-    },
-    {
       "name": "knob-slider",
       "type": "registry:ui",
       "title": "Knob Slider",
-      "description": "A draggable rotary control with a 67-tick ring and sliding number.",
+      "description": "A rotary knob you drag, with a ring of 67 ticks and a sliding number.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -640,19 +567,35 @@
       "name": "gooey-download",
       "type": "registry:ui",
       "title": "Gooey Download",
-      "description": "One pill buds progress and cancel trays, then melts into a check.",
+      "description": "A download pill that buds progress and cancel trays, then melts into a check.",
       "dependencies": [
         "@scritto/react@0.1.0",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
-        "framer-motion@12.43.0"
+        "framer-motion@12.43.0",
+        "motion@12.43.0"
       ],
       "files": [
         {
           "path": "src/components/lib/gooey-download/GooeyDownload.tsx",
           "type": "registry:ui",
           "target": "@ui/sick-ui/components/lib/gooey-download/GooeyDownload.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/liquid.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/liquid.ts"
+        },
+        {
+          "path": "src/components/lib/shared/scritto-line.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/scritto-line.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
         },
         {
           "path": "src/lib/utils.ts",
@@ -684,63 +627,62 @@
       }
     },
     {
-      "name": "radial-carousel",
+      "name": "dither-mute-button",
       "type": "registry:ui",
-      "title": "Radial Carousel",
-      "description": "A draggable ring of images with spring momentum and a focus view.",
+      "title": "Dither Mute Button",
+      "description": "A mute button that works like a real key, drawn in dots. It stays down, lamp lit, while you're muted.",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
         "cuelume@0.2.10",
-        "lucide-react@1.66.0",
         "motion@12.43.0"
       ],
       "files": [
         {
-          "path": "src/components/lib/radial-corousel.tsx",
+          "path": "src/components/lib/dither-mute-button/dither-mute-button.tsx",
           "type": "registry:ui",
-          "target": "@ui/sick-ui/components/lib/radial-corousel.tsx"
+          "target": "@ui/sick-ui/components/lib/dither-mute-button/dither-mute-button.tsx"
         },
         {
-          "path": "src/lib/silk-images.ts",
+          "path": "src/lib/utils.ts",
           "type": "registry:ui",
-          "target": "@ui/sick-ui/lib/silk-images.ts"
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/components/lib/shared/warm-sound.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/warm-sound.ts"
+        },
+        {
+          "path": "src/components/lib/dither-mute-button/cap.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/dither-mute-button/cap.ts"
+        },
+        {
+          "path": "src/components/lib/dither-mute-button/materials.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/dither-mute-button/materials.ts"
+        },
+        {
+          "path": "src/components/lib/shared/tile.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/tile.ts"
         }
       ],
       "cssVars": {
         "light": {
-          "gray-a11": "#0000009b",
-          "gray-a12": "#000000df",
           "blue-a8": "#0084e6a1",
           "blue-a9": "#0090ff",
-          "ground": "#fff",
-          "focus-ring": "var(--blue-a8)",
-          "content": "var(--gray-a12)",
-          "content-muted": "var(--gray-a11)",
-          "space-inset": "4px",
-          "radius-pan": "24px",
-          "radius-pan-inner": "calc(var(--radius-pan) - var(--space-inset))",
-          "lib-tray": "#e8e8ea",
-          "lib-field": "#ffffff",
-          "lib-ink": "var(--content)",
-          "lib-muted": "var(--content-muted)",
-          "lib-radius": "var(--radius-pan)",
-          "lib-radius-inner": "var(--radius-pan-inner)",
-          "lib-inset": "var(--space-inset)"
+          "focus-ring": "var(--blue-a8)"
         },
         "dark": {
-          "gray-a11": "#ffffffaf",
-          "gray-a12": "#ffffffed",
           "blue-a8": "#3094feb9",
           "blue-a9": "#0090ff",
-          "ground": "oklch(15% 0 0)",
-          "focus-ring": "var(--blue-a9)",
-          "content": "var(--gray-a12)",
-          "content-muted": "var(--gray-a11)",
-          "lib-tray": "#1b1b1e",
-          "lib-field": "#26262a"
-        },
-        "theme": {
-          "color-ground": "var(--ground)"
+          "focus-ring": "var(--blue-a9)"
         }
       }
     },
@@ -748,7 +690,7 @@
       "name": "dither-carousel",
       "type": "registry:ui",
       "title": "Dither Carousel",
-      "description": "Dither wipes move between slides with feathered, jittered edges.",
+      "description": "An image carousel where each slide wipes into the next through soft, jittered dots.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -813,7 +755,7 @@
       "name": "book-meeting",
       "type": "registry:ui",
       "title": "Book Meeting",
-      "description": "Booking a Google Meet in a calm tray-and-card form. A compact card opens into hairline-divided rows (date, time, note, Google Meet), one open at a time, so the card keeps one height. The day is a drum you drag; the time is a block over a timeline you slide underneath it, with busy times striped and a line under each control saying what it does. Landing on a busy slot turns it orange and settles on the nearest free time. Booking confirms in place with the Meet link, and the compact card gains a Join button.",
+      "description": "Book a Google Meet in one card: drag to a day, slide to a free time and confirm in place.",
       "dependencies": [
         "@number-flow/react@0.6.2",
         "@scritto/react@0.1.0",
@@ -879,7 +821,7 @@
       "name": "file-explorer",
       "type": "registry:ui",
       "title": "File Explorer",
-      "description": "A calm file browser: breadcrumbs on a grey tray, the folder in a white card. Opening a folder flies its name out of the list and into the breadcrumbs; going back flies the crumb down into its row. Deep paths fold into a … menu, a new folder pops in ready to name, files show their details in the footer, and the arrow keys, Enter and Backspace move around.",
+      "description": "A calm file browser. Open a folder and its name flies up into the breadcrumbs, and back again.",
       "dependencies": [
         "@number-flow/react@0.6.2",
         "@ui-sdk/core@0.1.0-beta.24",
@@ -931,7 +873,7 @@
       "name": "contributors",
       "type": "registry:ui",
       "title": "Contributors Leaderboard",
-      "description": "Pick a repository and its name flies up into the header; then its contributors rank by commits, PRs, reviews or lines over 7 days, 30 days or all time. Rows physically re-sort on every switch, with dithered bars, rolling numbers and ▲/▼ badges. Tapping a row grows it into a detail view while the avatar, name and handle fly into place; Compare pits two people head to head, with bars growing out from the centre.",
+      "description": "A leaderboard for any repository. Rows re-sort as you switch, and you can compare two people.",
       "dependencies": [
         "@number-flow/react@0.6.2",
         "@ui-sdk/core@0.1.0-beta.24",
@@ -978,9 +920,8 @@
       "name": "thread-nav",
       "type": "registry:ui",
       "title": "Ink Nav",
-      "description": "A header whose active link is circled in ink, as if by hand: an irregular loop with a wavering, tapering stroke and a grainy edge. Choose another link and the pen never lifts: the stroke draws on from the end of the circle, heads for the new link and circles it, while its tail follows, taking up the old circle, and the ink it leaves behind dries back and soaks into the page.",
+      "description": "A header whose active link is circled in ink. Choose another and the stroke runs over to it.",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
         "motion@12.43.0"
@@ -1004,30 +945,24 @@
       ],
       "cssVars": {
         "light": {
-          "gray-a4": "#00000017",
           "gray-a11": "#0000009b",
           "gray-a12": "#000000df",
           "blue-a8": "#0084e6a1",
           "blue-a9": "#0090ff",
-          "control-hover": "var(--gray-a4)",
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "lib-tray": "#e8e8ea",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)"
         },
         "dark": {
-          "gray-a4": "#ffffff1b",
           "gray-a11": "#ffffffaf",
           "gray-a12": "#ffffffed",
           "blue-a8": "#3094feb9",
           "blue-a9": "#0090ff",
-          "control-hover": "var(--gray-a4)",
           "focus-ring": "var(--blue-a9)",
           "content": "var(--gray-a12)",
-          "content-muted": "var(--gray-a11)",
-          "lib-tray": "#1b1b1e"
+          "content-muted": "var(--gray-a11)"
         }
       }
     },
@@ -1035,7 +970,7 @@
       "name": "feedback-score",
       "type": "registry:ui",
       "title": "Feedback Score",
-      "description": "A quiet 1 to 5 rating: one face reads whatever you hover, a pan slides to your pick, the prompt and tags follow the score, and the face settles over a thank-you.",
+      "description": "A quiet 1 to 5 rating with one face that reacts to your score, then asks a question to match.",
       "dependencies": [
         "@scritto/react@0.1.0",
         "@ui-sdk/react@0.1.0-beta.24",
@@ -1090,7 +1025,7 @@
       "name": "spotlight-search",
       "type": "registry:ui",
       "title": "Spotlight Search",
-      "description": "A spotlight that docks its category discs, searches this library live and jumps straight to a component page.",
+      "description": "A spotlight search with category discs that finds components live and jumps to their page.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -1180,7 +1115,7 @@
       "name": "flood-button",
       "type": "registry:ui",
       "title": "Flood Button",
-      "description": "A follow button that changes outward from wherever you pressed, with the words turning over along the edge of the flood. Press again before it is done and the next one opens on top. A real toggle underneath.",
+      "description": "A follow button whose new colour floods out from wherever you pressed.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -1269,7 +1204,7 @@
       "name": "thread-checkbox",
       "type": "registry:ui",
       "title": "Thread Checkbox",
-      "description": "A checkbox drawn with one line. Tick it and the outline comes loose, runs round the box and pulls itself into the tick; untick it and the line goes back the way it came. A real checkbox underneath.",
+      "description": "A checkbox drawn with one line. Tick it and the outline runs round and pulls itself into the tick.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -1322,7 +1257,7 @@
       "name": "slip-switch",
       "type": "registry:ui",
       "title": "Slip Switch",
-      "description": "A switch whose knob holds still while the track is pulled past it, and then both swing back into place together. A real switch underneath.",
+      "description": "A switch whose knob holds still while the track is pulled past it, then both swing back into place.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -1375,7 +1310,7 @@
       "name": "toss-radio",
       "type": "registry:ui",
       "title": "Toss Radio",
-      "description": "Radio buttons that share one dot. Choose another and the dot leaves its ring and is thrown across to the new one, which gives a little as it lands. Real radios underneath, so the arrow keys work.",
+      "description": "Radio buttons that share one dot, thrown across to whichever you choose.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -1431,7 +1366,7 @@
       "name": "duck-tabs",
       "type": "registry:ui",
       "title": "Duck Tabs",
-      "description": "Tabs whose pill drops to a line, runs along the floor and comes up under the next one, with each label turning exactly at its edge.",
+      "description": "Tabs whose pill drops to a line, runs along the floor and comes up under the next one.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -1521,7 +1456,7 @@
       "name": "homing-select",
       "type": "registry:ui",
       "title": "Homing Select",
-      "description": "A select whose rows drop out from under the button. Choose one and that row itself flies up and becomes the button. A real listbox underneath.",
+      "description": "A select whose rows drop out from under the button. The one you choose flies up and becomes it.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -1615,7 +1550,7 @@
       "name": "jack-tooltip",
       "type": "registry:ui",
       "title": "Jack-in-the-box Tooltip",
-      "description": "An ordinary button with its tooltip packed inside on a spring. Point at it and the lid pops open and the tip jumps out on a zigzag coil, wobbling and leaning after the pointer. Leave and it is squashed back in, and the lid shuts with one last knock from inside. Works from the keyboard and by touch, and is read out as a real tooltip.",
+      "description": "A tooltip packed inside its button on a spring. Point at it and the lid pops open and it jumps out.",
       "dependencies": [
         "cn@0.5.1",
         "motion@12.43.0"
@@ -1671,7 +1606,7 @@
       "name": "trapdoor-field",
       "type": "registry:ui",
       "title": "Trapdoor Field",
-      "description": "A text field with a false floor. Clear it and the bottom edge gives way flap by flap, starting under the button, and the letters drop out and tumble away. The flaps clap shut and it's a plain field again. It's empty the moment you press, so you can type straight over the fall.",
+      "description": "A text field with a false floor. Clear it and the letters drop out through the bottom.",
       "dependencies": [
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1729,7 +1664,7 @@
       "name": "domino-rating",
       "type": "registry:ui",
       "title": "Domino Rating",
-      "description": "A star rating that falls like dominoes. Pick a score and each star tips into the next, passing its ink on where it hits, until the last one teeters and stands. Lower it and they fall back the other way. Full marks send the knock back down the row. Real radios underneath.",
+      "description": "A star rating that falls like dominoes, each star tipping into the next up to your score.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
@@ -1780,7 +1715,7 @@
       "name": "cradle-avatars",
       "type": "registry:ui",
       "title": "Cradle Avatars",
-      "description": "An avatar group that works like a Newton's cradle. Invite someone and they're tossed against the front of the row; the knock runs through everyone, and the last one flies off into the count. Remove someone and the row closes up, with the count giving one back.",
+      "description": "An avatar group like a Newton's cradle. Add someone and the knock runs through the row.",
       "dependencies": [
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1868,7 +1803,7 @@
       "name": "stretch-pagination",
       "type": "registry:ui",
       "title": "Stretch Pagination",
-      "description": "Page numbers with a disc made of something stretchy. The front of it reaches for the page you picked, drawing it out thin over every number on the way, then the back lets go and snaps along after it. Press and hold and it leans. Send it somewhere else halfway and it just goes.",
+      "description": "Page numbers with a stretchy disc that reaches for the page you pick, then snaps along after it.",
       "dependencies": [
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1924,7 +1859,7 @@
       "name": "drop-accordion",
       "type": "registry:ui",
       "title": "Drop Accordion",
-      "description": "An accordion whose rows have weight. Open one and everything under it is let go: the rows drop, bottom one first, and land on each other with a knock, uncovering the words behind them. Close it and they're thrown back up against it. They never pass through each other, however fast you click.",
+      "description": "An accordion whose rows have weight. Open one and those below drop and land with a knock.",
       "dependencies": [
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -2014,7 +1949,7 @@
       "name": "tape-progress",
       "type": "registry:ui",
       "title": "Tape Progress",
-      "description": "A progress bar that pulls out like a tape measure. The marks are printed on the fill, so they come out with it, and the hook on the end swings with each pull. Cancel and it whips back in and clacks against the start. Finish and it locks, and the marks fade.",
+      "description": "A progress bar that pulls out like a tape measure, and whips back in if you cancel.",
       "dependencies": [
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -2077,7 +2012,7 @@
       "name": "folder-breadcrumb",
       "type": "registry:ui",
       "title": "Folder Breadcrumb",
-      "description": "A breadcrumb that is a stack of folders. Every step of the path is a folder with its tab showing behind the next. Go back and the ones in front are let go and drop out of sight, uncovering the one you picked. Go deeper and a new one slides up in front. Long paths squeeze the tabs at the back.",
+      "description": "A breadcrumb that is a stack of folders. Go back and the ones in front drop away.",
       "dependencies": [
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -2146,7 +2081,7 @@
       "name": "toast-pile",
       "type": "registry:ui",
       "title": "Toast Pile",
-      "description": "Toasts that pile up. A new one drops on the others, which give under it and are knocked a little askew. Point at the pile and it spreads out to be read. Pick one up and flick it: it leaves with the speed and the spin your hand gave it. Left alone, they slip off one at a time.",
+      "description": "Toasts that land in a pile. Point at it to spread them out, or flick one away.",
       "dependencies": [
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -2228,7 +2163,7 @@
       "name": "magnet-dropzone",
       "type": "registry:ui",
       "title": "Magnet Dropzone",
-      "description": "A place to drop files that reaches for them. Bring one close and the nearest edge stretches out to meet it. Let go and it is swallowed, and you can see it go down. One it doesn't take makes it shrink back instead. Press it and it is an ordinary file picker.",
+      "description": "A drop zone that reaches out for your file as it gets close, then swallows it.",
       "dependencies": [
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -2332,7 +2267,7 @@
       "name": "water-number",
       "type": "registry:ui",
       "title": "Water Number",
-      "description": "A number field that fills up. The number is the level of the water behind it: hold plus and it pours in, faster the longer you hold, and it rocks when you stop. Fill it to the top and it slaps against the lid. You can type in it, and arrow keys work.",
+      "description": "A number field that fills with water as the number goes up, and rocks when you stop.",
       "dependencies": [
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -2346,11 +2281,6 @@
           "target": "@ui/sick-ui/components/lib/micro/water-number/water-number.tsx"
         },
         {
-          "path": "src/components/lib/micro/water-number/water.ts",
-          "type": "registry:ui",
-          "target": "@ui/sick-ui/components/lib/micro/water-number/water.ts"
-        },
-        {
           "path": "src/components/lib/shared/use-reduce-motion.ts",
           "type": "registry:ui",
           "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
@@ -2359,6 +2289,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:ui",
           "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/micro/water-number/water.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/water-number/water.ts"
         }
       ],
       "cssVars": {
@@ -2425,7 +2360,7 @@
       "name": "rubber-splitter",
       "type": "registry:ui",
       "title": "Rubber Splitter",
-      "description": "Two panes with a rubber divider. It bends where you hold it, the ends trailing after, and twangs when you let go. Pull past the narrowest and it only gives a little, until the pane snaps shut. Arrow keys move it, and Enter shuts and opens it.",
+      "description": "Two panes with a rubber divider. It bends where you hold it and twangs when you let go.",
       "dependencies": [
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -2492,7 +2427,7 @@
       "name": "tear-calendar",
       "type": "registry:ui",
       "title": "Tear-off Calendar",
-      "description": "A month to choose a day from, on a tear-off pad. Going on tears the page away along its holes and it falls, with the next one there beneath. Going back brings a page up and sticks it on again. Take hold of a page and pull it down, and it comes off in your hand.",
+      "description": "A date picker on a tear-off pad. Each month tears away and falls, with the next one beneath.",
       "dependencies": [
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -2592,7 +2527,7 @@
       "name": "bulk-table",
       "type": "registry:ui",
       "title": "Bulk Table",
-      "description": "A table where the selection is one rubber sheet. Tick a row and it grows out of the checkbox; press and drag to stretch it over more. Delete, and it is squeezed shut and the rows either side knock together. Undo springs it open again.",
+      "description": "A table where the selection is one rubber sheet. Tick a row, then stretch it over more.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",

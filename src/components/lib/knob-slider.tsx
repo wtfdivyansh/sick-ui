@@ -36,9 +36,9 @@ const PRESSED =
 
 /** The pointer. It carries on under the knob, which covers all but its tip. */
 const Pointer = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg width="32" height="20" viewBox="0 0 32 20" fill="none" aria-hidden {...props}>
-    <path d="M0 18C5.4 13.4 9.4 7.2 12.2 2.9C14.1-.1 17.9-.1 19.8 2.9C22.6 7.2 26.6 13.4 32 18V20H0Z" fill="currentColor" />
-    <circle cx="16" cy="5.6" r="2.3" className="fill-white/40 dark:fill-white/45" />
+  <svg width="38" height="20" viewBox="0 0 38 20" fill="none" aria-hidden {...props}>
+    <path d="M0 18C6.4 13.4 11.2 7.2 14.5 2.9C16.7-.1 21.3-.1 23.5 2.9C26.8 7.2 31.6 13.4 38 18V20H0Z" fill="currentColor" />
+    <circle cx="19" cy="5.6" r="2.3" className="fill-white/40 dark:fill-white/45" />
   </svg>
 );
 

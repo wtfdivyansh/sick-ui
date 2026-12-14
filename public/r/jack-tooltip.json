@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "jack-tooltip",
   "title": "Jack-in-the-box Tooltip",
-  "description": "An ordinary button with its tooltip packed inside on a spring. Point at it and the lid pops open and the tip jumps out on a zigzag coil, wobbling and leaning after the pointer. Leave and it is squashed back in, and the lid shuts with one last knock from inside. Works from the keyboard and by touch, and is read out as a real tooltip.",
+  "description": "A tooltip packed inside its button on a spring. Point at it and the lid pops open and it jumps out.",
   "dependencies": [
     "cn@0.5.1",
     "motion@12.43.0"

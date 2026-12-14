@@ -314,12 +314,12 @@ export type PostComposerHandle = {
 /* Tokens and CSS                                                      */
 /* ------------------------------------------------------------------ */
 
-/** DESIGN.md: a nested pan sits one --lib-inset (4px) inside its parent. */
 const NO_FILES: File[] = [];
+/** A nested pan sits 4px inside its parent. */
 const PAN_INSET = 4;
 
 const TOKEN_CLASSES = [
-  // The same stack the signature pad uses (DESIGN.md): the card is the tray,
+  // The card is the tray,
   // the writing surface inside it is the field pan one inset in, and controls,
   // tiles and the drop zone are layer pans on that field. The Post control is
   // ink. Hues are reserved for status (warn / over / danger), never for chrome.
@@ -1629,9 +1629,8 @@ export const PostComposer = React.forwardRef<
             style={{ background: "var(--pc-danger)", opacity: flashOpacity }}
           />
 
-          {/* The field pan inside the tray, exactly as the signature pad nests
-              its pad: one --lib-inset in from the shell, radius stepped down by
-              the same amount. It fades in with the card, so the closed pill
+          {/* The field pan inside the tray: one inset in from the shell, radius
+              stepped down by the same amount. It fades in with the card, so the closed pill
               stays a single pan. */}
           <motion.div
             aria-hidden="true"

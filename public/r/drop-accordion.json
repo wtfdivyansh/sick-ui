@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "drop-accordion",
   "title": "Drop Accordion",
-  "description": "An accordion whose rows have weight. Open one and everything under it is let go: the rows drop, bottom one first, and land on each other with a knock, uncovering the words behind them. Close it and they're thrown back up against it. They never pass through each other, however fast you click.",
+  "description": "An accordion whose rows have weight. Open one and those below drop and land with a knock.",
   "dependencies": [
     "cn@0.5.1",
     "cuelume@0.2.10",

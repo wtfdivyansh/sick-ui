@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "cradle-avatars",
   "title": "Cradle Avatars",
-  "description": "An avatar group that works like a Newton's cradle. Invite someone and they're tossed against the front of the row; the knock runs through everyone, and the last one flies off into the count. Remove someone and the row closes up, with the count giving one back.",
+  "description": "An avatar group like a Newton's cradle. Add someone and the knock runs through the row.",
   "dependencies": [
     "cn@0.5.1",
     "cuelume@0.2.10",

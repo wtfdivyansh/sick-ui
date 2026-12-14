@@ -41,9 +41,8 @@ export type CopyLinkProps = Partial<CopyLinkDials> & {
 };
 
 const COPY_LINK_CSS = `
-/* The library's pan stack, not a palette of its own: a tray pan holding a pad
-   for the link and a field pan for the copy pill, every tone derived from
-   --lib-* (with the design.md values as fallbacks outside the library). */
+/* A tray holding a pad for the link and a field for the copy pill. Every tone
+   comes from --lib-*, with plain fallbacks. */
 :root {
   --cl-ink: var(--lib-ink, #171717);
   --cl-tray: var(--lib-tray, #e8e8ea);

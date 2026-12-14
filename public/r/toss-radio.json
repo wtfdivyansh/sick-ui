@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "toss-radio",
   "title": "Toss Radio",
-  "description": "Radio buttons that share one dot. Choose another and the dot leaves its ring and is thrown across to the new one, which gives a little as it lands. Real radios underneath, so the arrow keys work.",
+  "description": "Radio buttons that share one dot, thrown across to whichever you choose.",
   "dependencies": [
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",

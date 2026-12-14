@@ -10,7 +10,9 @@ import { cn } from "../../../lib/utils";
 
 export function Odometer({ value, up = true, speed = 0.2, reduce, className }: { value: string; /** Which way it's going. */ up?: boolean; /** Seconds a digit takes. */ speed?: number; reduce: boolean; className?: string }) {
   const chars = [...value];
-  const first = chars.findIndex((c) => /\d/.test(c));
+  const at = chars.findIndex((c) => /\d/.test(c));
+  // with no digits left it's all sign, or a "+" on its own would come in beside the one that's there
+  const first = at < 0 ? chars.length : at;
   return (
     <span className={cn("inline-flex whitespace-pre tabular-nums", className)}>
       <span className="sr-only">{value}</span>

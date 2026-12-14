@@ -378,7 +378,6 @@ export default function RollingSidebar({
           visibility: measured && activeIndex >= 0 ? "visible" : "hidden",
         }}
       >
-        {/* The shared ball supplies the reference surface, shadow and marks. */}
         <RollingBall theta={theta} radius={radius} scaleX={scaleX} scaleY={scaleY} />
       </motion.div>
     </nav>

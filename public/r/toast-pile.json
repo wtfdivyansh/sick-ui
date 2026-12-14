@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "toast-pile",
   "title": "Toast Pile",
-  "description": "Toasts that pile up. A new one drops on the others, which give under it and are knocked a little askew. Point at the pile and it spreads out to be read. Pick one up and flick it: it leaves with the speed and the spin your hand gave it. Left alone, they slip off one at a time.",
+  "description": "Toasts that land in a pile. Point at it to spread them out, or flick one away.",
   "dependencies": [
     "cn@0.5.1",
     "cuelume@0.2.10",

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "rubber-splitter",
   "title": "Rubber Splitter",
-  "description": "Two panes with a rubber divider. It bends where you hold it, the ends trailing after, and twangs when you let go. Pull past the narrowest and it only gives a little, until the pane snaps shut. Arrow keys move it, and Enter shuts and opens it.",
+  "description": "Two panes with a rubber divider. It bends where you hold it and twangs when you let go.",
   "dependencies": [
     "cn@0.5.1",
     "cuelume@0.2.10",

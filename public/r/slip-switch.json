@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "slip-switch",
   "title": "Slip Switch",
-  "description": "A switch whose knob holds still while the track is pulled past it, and then both swing back into place together. A real switch underneath.",
+  "description": "A switch whose knob holds still while the track is pulled past it, then both swing back into place.",
   "dependencies": [
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",

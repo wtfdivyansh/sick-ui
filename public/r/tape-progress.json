@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "tape-progress",
   "title": "Tape Progress",
-  "description": "A progress bar that pulls out like a tape measure. The marks are printed on the fill, so they come out with it, and the hook on the end swings with each pull. Cancel and it whips back in and clacks against the start. Finish and it locks, and the marks fade.",
+  "description": "A progress bar that pulls out like a tape measure, and whips back in if you cancel.",
   "dependencies": [
     "cn@0.5.1",
     "cuelume@0.2.10",

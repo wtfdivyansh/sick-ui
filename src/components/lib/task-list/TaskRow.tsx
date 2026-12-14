@@ -319,7 +319,7 @@ export function TaskRow({
      without borrowing the brand colour. */
   const inkColor = dials.dotColor || "var(--tl-text)";
 
-  // A removed row only fades: sliding it sideways made the trash column read
+  // A removed row only fades: sliding it sideways would make the trash column read
   // as if the row were being flung past it.
   return (
     <motion.li

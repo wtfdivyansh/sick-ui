@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "music-pill",
   "title": "Music Pill",
-  "description": "A music player in the colour of whatever's playing: a pill that opens into a card, and a card that turns into what's next. Covers change by pouring in over each other with a liquid edge, and you can pull one across yourself.",
+  "description": "A music player in the colour of the song. The pill opens into a card, and covers pour in over each other.",
   "dependencies": [
     "@scritto/react@0.1.0",
     "@ui-sdk/react@0.1.0-beta.24",

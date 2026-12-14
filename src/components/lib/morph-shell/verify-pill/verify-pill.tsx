@@ -273,6 +273,8 @@ export function VerifyPill({ length = 6, label = "Verify email", onVerify = demo
       // 22 on a 44-high pill is fully round.
       radius={card && !done ? 20 : 22}
       // Green under the bar the boxes have become, at once: nothing of the surface shows while it changes.
+      // Grey, with white boxes on it, so the pill shows on a white page as well as a grey one.
+      fillClassName="bg-[#e8e8ea] dark:bg-[#232326]"
       tint={done ? "bg-emerald-500 transition-none dark:bg-emerald-500" : undefined}
       rootRef={root}
       shellStyle={{ y: settleY, scale: pulse }}
@@ -351,7 +353,7 @@ export function VerifyPill({ length = 6, label = "Verify email", onVerify = demo
                 }}
                 className={cn(
                   "relative grid place-items-center text-lg font-medium tabular-nums transition-[background-color,box-shadow] duration-200",
-                  verified ? "bg-emerald-500 text-white" : wrong ? "bg-red-500/10 text-red-600 dark:text-red-400" : "bg-foreground/[0.05]",
+                  verified ? "bg-emerald-500 text-white" : wrong ? "bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400" : "bg-white dark:bg-white/[0.07]",
                   step === "code" && !wrong && i === Math.min(code.length, length - 1) && "ring-2 ring-foreground/25 ring-inset",
                 )}
                 // Green runs along the row, left to right.

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "homing-select",
   "title": "Homing Select",
-  "description": "A select whose rows drop out from under the button. Choose one and that row itself flies up and becomes the button. A real listbox underneath.",
+  "description": "A select whose rows drop out from under the button. The one you choose flies up and becomes it.",
   "dependencies": [
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",

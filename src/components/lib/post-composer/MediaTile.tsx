@@ -23,7 +23,7 @@ export type MediaTileProps = {
   onRemove: (id: string, index: number) => void;
 };
 
-/** DESIGN.md: the image sits one --lib-inset inside its own pan. */
+/** How far the image sits inside its own pan, in px. */
 const TILE_INSET = 4;
 
 export function MediaTile({

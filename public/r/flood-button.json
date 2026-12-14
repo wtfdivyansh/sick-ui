@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "flood-button",
   "title": "Flood Button",
-  "description": "A follow button that changes outward from wherever you pressed, with the words turning over along the edge of the flood. Press again before it is done and the next one opens on top. A real toggle underneath.",
+  "description": "A follow button whose new colour floods out from wherever you pressed.",
   "dependencies": [
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",

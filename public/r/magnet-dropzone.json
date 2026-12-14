@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "magnet-dropzone",
   "title": "Magnet Dropzone",
-  "description": "A place to drop files that reaches for them. Bring one close and the nearest edge stretches out to meet it. Let go and it is swallowed, and you can see it go down. One it doesn't take makes it shrink back instead. Press it and it is an ordinary file picker.",
+  "description": "A drop zone that reaches out for your file as it gets close, then swallows it.",
   "dependencies": [
     "cn@0.5.1",
     "cuelume@0.2.10",

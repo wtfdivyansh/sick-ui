@@ -8,13 +8,15 @@ import {
   motion,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
   useTransform,
   type MotionStyle,
   type MotionValue,
   type Transition,
 } from "framer-motion";
 import Scritto from "@scritto/react";
+import { box, melt, outline } from "../shared/liquid";
+import { ScrittoLine } from "../shared/scritto-line";
+import { useReduceMotion } from "../shared/use-reduce-motion";
 import { cn } from "../../../lib/utils";
 import { Button } from "@ui-sdk/react/button";
 
@@ -76,10 +78,14 @@ export type GooeyDownloadProps = {
   labelMass?: number;
 
   /* Gooey */
-  blur?: number;
-  contrast?: number;
-  offset?: number;
-  keepFilterAlwaysOn?: boolean;
+  /** How far the liquid reaches to join two surfaces, in px on a 48px pill. */
+  melt?: number;
+  /** Half the thickness of the neck while it is whole, in px on a 48px pill. */
+  neck?: number;
+  /** How much of the neck stays while the drop is out, 0..1. 0 lets it snap off. */
+  tether?: number;
+  /** How much moving liquid stretches and sloshes. 0 keeps every shape rigid. */
+  wobble?: number;
   variant?: GooeyDownloadVariant;
   borderWidth?: number;
 
@@ -101,17 +107,17 @@ export type GooeyDownloadProps = {
 
 export const GOOEY_DOWNLOAD_DEFAULTS = {
   labels: { idle: "Save", downloading: "Saving", done: "Saved" },
-  trayStiffness: 300,
-  trayDamping: 24,
+  trayStiffness: 340,
+  trayDamping: 21,
   trayMass: 0.9,
   doneHold: 1.2,
-  labelStiffness: 500,
-  labelDamping: 30,
+  labelStiffness: 380,
+  labelDamping: 20,
   labelMass: 1,
-  blur: 8,
-  contrast: 20,
-  offset: -9,
-  keepFilterAlwaysOn: true,
+  melt: 18,
+  neck: 11,
+  tether: 0.85,
+  wobble: 1,
   variant: "filled" as GooeyDownloadVariant,
   borderWidth: 2,
   simulatedDuration: 6,
@@ -119,7 +125,7 @@ export const GOOEY_DOWNLOAD_DEFAULTS = {
   showPercentage: false,
   pillPadding: 48,
   height: 56,
-  trayGap: 12,
+  trayGap: 10,
   ringStrokeWidth: 3,
   labelSize: 16,
   successAccent: false,
@@ -135,8 +141,8 @@ const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 const WIDTH_SPRING: Transition = {
   type: "spring",
-  stiffness: 340,
-  damping: 36,
+  stiffness: 380,
+  damping: 26,
   mass: 0.9,
 };
 
@@ -193,178 +199,130 @@ function profileValue(profile: GooeyDownloadProfile, t: number) {
 type AnimControl = ReturnType<typeof animate>;
 
 /* -------------------------------------------------------------------------------------------------
- * Filter defs
- * -----------------------------------------------------------------------------------------------*/
-
-function GooeyFilterDefs({
-  id,
-  blur,
-  contrast,
-  offset,
-}: {
-  id: string;
-  blur: number;
-  contrast: number;
-  offset: number;
-}) {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      className="pointer-events-none absolute"
-      width="0"
-      height="0"
-      style={{ overflow: "hidden" }}
-    >
-      <defs>
-        <filter
-          id={id}
-          x="-60%"
-          y="-60%"
-          width="220%"
-          height="220%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="blur" />
-          <feColorMatrix
-            in="blur"
-            type="matrix"
-            values={`1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${contrast} ${offset}`}
-            result="goo"
-          />
-          {/* Keep the source shapes crisp while the filtered neck fills the gaps. */}
-          <feComposite in="SourceGraphic" in2="goo" operator="atop" result="crisp" />
-        </filter>
-      </defs>
-    </svg>
-  );
-}
-
-/* -------------------------------------------------------------------------------------------------
- * Shapes layer
+ * Liquid
  * -----------------------------------------------------------------------------------------------*/
 
 type ShapeMotion = MotionValue<number> | number;
 
-function TrayBlob({
-  diameter,
-  inset,
-  fill,
-  x,
-  scale,
-  opacity,
-}: {
-  diameter: number;
-  inset: number;
-  fill: string;
-  x: ShapeMotion;
-  scale: ShapeMotion;
-  opacity: ShapeMotion;
-}) {
-  return (
-    <motion.div
-      className="absolute left-0 top-0"
-      style={{
-        width: diameter,
-        height: diameter,
-        x,
-        scale,
-        opacity,
-        willChange: "transform, opacity",
-      }}
-    >
-      <div
-        className="absolute rounded-full"
-        style={{
-          left: inset,
-          top: inset,
-          width: diameter - inset * 2,
-          height: diameter - inset * 2,
-          background: fill,
-          transition: "background-color 280ms ease",
-        }}
-      />
-    </motion.div>
-  );
-}
+/** How big the drop is while it hides in the pill, as a share of its full size. */
+const SEED = 0.7;
 
-type ShapesLayerProps = {
-  filterId: string;
-  filterOn: boolean;
-  expandedWidth: MotionValue<number>;
+const mix = (from: number, to: number, t: number) => from + (to - from) * t;
+
+type LiquidProps = {
   pillWidth: MotionValue<number>;
+  /** 0 hides the drop in the pill, 1 parks it beside the pill. */
+  ext: MotionValue<number>;
+  grow: MotionValue<number>;
+  /** 1 is a whole neck, 0 a broken one. */
+  neck: MotionValue<number>;
+  /** Px the pill's end is pushed out by the drop leaving or landing. */
+  slosh: MotionValue<number>;
   diameter: number;
-  inset: number;
-  pad: number;
-  pillFill: string;
-  tray1Fill: string;
-  x1: ShapeMotion;
-  scale1: ShapeMotion;
-  opacity1: ShapeMotion;
+  trayGap: number;
+  goo: { melt: number; neck: number; wobble: number };
+  border: number;
+  fill: string;
+  stroke: string;
+  still: boolean;
+  stillOpacity: MotionValue<number>;
 };
 
-/**
- * A solid-only copy of the pill and both trays. Everything in here is meant to live behind the
- * SVG filter; the content layer above stays crisp.
- */
-function ShapesLayer({
-  filterId,
-  filterOn,
-  expandedWidth,
+/** The pill, the drop and the neck between them, drawn as one crisp outline. */
+function Liquid({
   pillWidth,
+  ext,
+  grow,
+  neck,
+  slosh,
   diameter,
-  inset,
-  pad,
-  pillFill,
-  tray1Fill,
-  x1,
-  scale1,
-  opacity1,
-}: ShapesLayerProps) {
-  const layerWidth = useTransform(expandedWidth, (width) => width + pad * 2);
-  const innerPillWidth = useTransform(pillWidth, (width) =>
-    Math.max(0, width - inset * 2),
-  );
+  trayGap,
+  goo,
+  border,
+  fill,
+  stroke,
+  still,
+  stillOpacity,
+}: LiquidProps) {
+  const d = useTransform(() => {
+    const half = diameter / 2;
+    // Melt and neck are sized for a 48px pill and follow its height.
+    const size = diameter / 48;
+    const melting = goo.melt * size;
+    const waistline = goo.neck * size;
+    const out = still ? 0 : ext.get();
+    const whole = neck.get();
+    const push = still ? 0 : slosh.get() * goo.wobble;
+    const width = pillWidth.get();
+    const end = width + push;
+    // Pushed longer it gets a little thinner, so it reads as the same amount of liquid.
+    const tall = half - Math.max(-1.5, Math.min(1.5, push * 0.14));
+
+    const dropX = width - half + (diameter + trayGap) * out;
+    const r = half * mix(SEED, 1, grow.get());
+    // Speed stretches the drop along its path.
+    const stretch = 1 + Math.min(0.16, Math.abs(ext.getVelocity()) * 0.014) * goo.wobble;
+    const rx = r * stretch;
+    const ry = r / stretch;
+
+    const wet = clamp01(out * 6);
+    const reach = Math.max(0.01, melting * wet);
+    // The two faces only cling while the neck holds, so the parked drop is fully round.
+    const cling = Math.max(0.01, melting * 0.6 * wet * clamp01(whole * 1.4));
+    const thick = mix(-melting, waistline, whole);
+    // It thins fastest in the middle: an hourglass, then two tips that draw back.
+    const pinch = waistline * 3 * whole * (1 - whole);
+    const from = end - half * 0.5;
+    const to = dropX - r * 0.25;
+    const span = Math.max(1, to - from);
+
+    const field = (x: number, y: number) => {
+      const cy = y - half;
+      let at = box(x - end / 2, cy, end / 2, tall, tall, 2);
+      if (wet > 0) {
+        const scale = Math.hypot((x - dropX) / rx, cy / ry);
+        at = melt(at, (scale - 1) * Math.min(rx, ry), cling);
+        if (to > from) {
+          const t = clamp01((x - from) / span);
+          const waist = thick - pinch * Math.sin(Math.PI * t) ** 2;
+          at = melt(at, Math.hypot(Math.max(from - x, 0, x - to), cy) - waist, reach);
+        }
+      }
+      return at + border / 2;
+    };
+
+    return outline(
+      field,
+      -6,
+      -6,
+      Math.max(end, wet > 0 ? dropX + rx : 0) + 6,
+      diameter + 6,
+    );
+  });
+  const restX = useTransform(pillWidth, (width) => width + trayGap + diameter / 2);
+  const paint = {
+    fill,
+    stroke: border > 0 ? stroke : "none",
+    strokeWidth: border,
+    style: { transition: "fill 280ms ease" },
+  };
 
   return (
-    <motion.div
+    <svg
       aria-hidden="true"
-      className="pointer-events-none absolute"
-      style={{
-        left: -pad,
-        top: -pad,
-        width: layerWidth,
-        height: diameter + pad * 2,
-        zIndex: inset > 0 ? 1 : 0,
-        filter: filterOn ? `url(#${filterId})` : undefined,
-        willChange: filterOn ? "filter" : undefined,
-      }}
+      className="pointer-events-none absolute left-0 top-0 size-px overflow-visible"
     >
-      <motion.div
-        className="absolute"
-        style={{ left: pad, top: pad, width: expandedWidth, height: diameter }}
-      >
-        <motion.div
-          className="absolute rounded-full"
-          style={{
-            left: inset,
-            top: inset,
-            width: innerPillWidth,
-            height: diameter - inset * 2,
-            background: pillFill,
-            transition: "background-color 280ms ease",
-          }}
+      <motion.path d={d} {...paint} />
+      {still && (
+        <motion.circle
+          cx={restX}
+          cy={diameter / 2}
+          r={(diameter - border) / 2}
+          {...paint}
+          style={{ ...paint.style, opacity: stillOpacity }}
         />
-        <TrayBlob
-          diameter={diameter}
-          inset={inset}
-          fill={tray1Fill}
-          x={x1}
-          scale={scale1}
-          opacity={opacity1}
-        />
-      </motion.div>
-    </motion.div>
+      )}
+    </svg>
   );
 }
 
@@ -398,6 +356,8 @@ function ProgressRing({
   const center = diameter / 2;
   const radius = diameter * 0.28;
   const dashOffset = useTransform(progress, (value) => 1 - clamp01(value));
+  // A round cap still draws a dot at zero.
+  const arcOpacity = useTransform(progress, (value) => (value > 0.002 ? 1 : 0));
 
   // The ring and the tick are two glyphs, not one shape: the completion is a
   // plain crossfade between them.
@@ -462,7 +422,7 @@ function ProgressRing({
             strokeLinecap="round"
             strokeDasharray="1 1"
             transform={`rotate(-90 ${center} ${center})`}
-            style={{ stroke: ink, strokeDashoffset: dashOffset }}
+            style={{ stroke: ink, strokeDashoffset: dashOffset, opacity: arcOpacity }}
           />
         </svg>
         {showPercentage ? (
@@ -475,7 +435,7 @@ function ProgressRing({
               lineHeight: 1,
             }}
           >
-            <Scritto value={`${percentage}%`} trend={1} transition={{ duration: 140 }} />
+            <Scritto value={`${percentage}%`} trend={1} transition={{ duration: 240 }} bounce={false} edgeFade="never" />
           </span>
         ) : null}
       </motion.div>
@@ -519,12 +479,14 @@ function ProgressRing({
 
 const LabelSwap = React.memo(function LabelSwap({
   label,
+  trend,
   stiffness,
   damping,
   mass,
   reducedMotion,
 }: {
   label: string;
+  trend: 1 | -1;
   stiffness: number;
   damping: number;
   mass: number;
@@ -536,9 +498,9 @@ const LabelSwap = React.memo(function LabelSwap({
       className="relative block h-full w-full overflow-hidden"
     >
       <span className="absolute inset-0 flex items-center justify-center whitespace-nowrap">
-        <Scritto
+        <ScrittoLine
           value={label}
-          trend={1}
+          trend={trend}
           transition={{ duration: reducedMotion ? 0 : labelRollDuration(stiffness, mass) }}
           bounce={!reducedMotion && damping < 24}
         />
@@ -721,6 +683,8 @@ function ContentLayer({
       >
         <LabelSwap
           label={label}
+          // Saving rolls up, going back to the start rolls down.
+          trend={labelKey === "idle" ? -1 : 1}
           stiffness={labelStiffness}
           damping={labelDamping}
           mass={labelMass}
@@ -782,10 +746,10 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
       labelStiffness = GOOEY_DOWNLOAD_DEFAULTS.labelStiffness,
       labelDamping = GOOEY_DOWNLOAD_DEFAULTS.labelDamping,
       labelMass = GOOEY_DOWNLOAD_DEFAULTS.labelMass,
-      blur = GOOEY_DOWNLOAD_DEFAULTS.blur,
-      contrast = GOOEY_DOWNLOAD_DEFAULTS.contrast,
-      offset = GOOEY_DOWNLOAD_DEFAULTS.offset,
-      keepFilterAlwaysOn = GOOEY_DOWNLOAD_DEFAULTS.keepFilterAlwaysOn,
+      melt: meltReach = GOOEY_DOWNLOAD_DEFAULTS.melt,
+      neck: neckSize = GOOEY_DOWNLOAD_DEFAULTS.neck,
+      tether = GOOEY_DOWNLOAD_DEFAULTS.tether,
+      wobble = GOOEY_DOWNLOAD_DEFAULTS.wobble,
       variant = GOOEY_DOWNLOAD_DEFAULTS.variant,
       borderWidth = GOOEY_DOWNLOAD_DEFAULTS.borderWidth,
       simulatedDuration = GOOEY_DOWNLOAD_DEFAULTS.simulatedDuration,
@@ -800,7 +764,7 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
     },
     ref,
   ) {
-    const reducedMotion = useReducedMotion() ?? false;
+    const reducedMotion = useReduceMotion();
     const labels: Required<GooeyDownloadLabels> = {
       ...GOOEY_DOWNLOAD_DEFAULTS.labels,
       ...labelsProp,
@@ -808,8 +772,6 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
     const isControlled = status !== undefined;
 
     const diameter = height;
-    const filterPad = Math.max(16, blur * 3);
-    const filterId = `gooey-download-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
     const [phase, setPhase] = React.useState<GooeyDownloadPhase>("idle");
     const [labelKey, setLabelKey] = React.useState<LabelKey>("idle");
@@ -830,6 +792,7 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
       trayStiffness,
       trayDamping,
       trayMass,
+      tether,
       doneHold,
       simulatedDuration,
       profile,
@@ -853,6 +816,7 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
       trayStiffness,
       trayDamping,
       trayMass,
+      tether,
       doneHold,
       simulatedDuration,
       profile,
@@ -866,6 +830,8 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
     const pillWidth = useMotionValue(estimatedPillWidth);
     const ext1 = useMotionValue(0);
     const grow1 = useMotionValue(0);
+    const neck = useMotionValue(1);
+    const slosh = useMotionValue(0);
     const [showCheck, setShowCheck] = React.useState(false);
     const hasMeasuredWidthRef = React.useRef(false);
     const widthControlRef = React.useRef<AnimControl | null>(null);
@@ -882,14 +848,16 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
       const extended = ext1.get();
       return pillWidth.get() - diameter + (diameter + trayGap) * extended;
     });
-    const contentOpacity1 = useTransform(grow1, [0.35, 0.9], [0, 1]);
+    const contentOpacity1 = useTransform(grow1, [0.45, 0.9], [0, 1]);
+    const contentScale1 = useTransform(grow1, (value) => mix(SEED, 1, value));
+    // The pill makes room for the drop, so the two stay centred as a pair.
+    const rootWidth = useTransform(
+      () => pillWidth.get() + (diameter + trayGap) * Math.max(0, ext1.get()),
+    );
 
     // Reduced motion: content stays at the resting tray position and only fades.
     const x1: ShapeMotion = reducedMotion ? restX1 : travelX1;
-    const scale1: ShapeMotion = reducedMotion ? 1 : grow1;
-    const shapeOpacity1: ShapeMotion = reducedMotion ? contentOpacity1 : 1;
-    const filterOn =
-      !reducedMotion && (keepFilterAlwaysOn || phase !== "idle");
+    const scale1: ShapeMotion = reducedMotion ? 1 : contentScale1;
 
     const handleMeasure = React.useCallback(
       (width: number, snap = false) => {
@@ -923,7 +891,7 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
         : "var(--gd-track, rgba(250,250,250,0.22))";
     const shapeFill = "var(--gd-fill, #171717)";
     const pageFill = "var(--gd-page, #fafafa)";
-    const outlineFill = "var(--gd-outline, #171717)";
+    const outlined = variant === "outlined";
     const successTint = successAccent && phase === "done";
     const tintedFill = successTint
       ? "color-mix(in srgb, var(--gd-fill, #171717) 70%, var(--gd-success, #16a34a) 30%)"
@@ -976,12 +944,7 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
       return controls;
     }
 
-    async function settle(controls: AnimControl | AnimControl[]) {
-      const list = Array.isArray(controls) ? controls : [controls];
-      await Promise.all(list.map((control) => Promise.resolve(control).catch(() => undefined)));
-    }
-
-    function getTrayTransition(softer: boolean, delay: number): Transition {
+    function getTrayTransition(delay: number): Transition {
       if (reducedMotionRef.current) {
         return { duration: 0.18, ease: EASE_OUT };
       }
@@ -989,10 +952,10 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
       const tuning = tuningRef.current;
       return {
         type: "spring",
-        stiffness: softer ? tuning.trayStiffness * 0.8 : tuning.trayStiffness,
-        damping: softer ? tuning.trayDamping * 1.06 : tuning.trayDamping,
+        stiffness: tuning.trayStiffness,
+        damping: tuning.trayDamping,
         mass: tuning.trayMass,
-        delay: Math.max(0, delay),
+        delay,
       };
     }
 
@@ -1003,9 +966,36 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
     }
 
     async function animateTrayOut(generation: number) {
-      const transition = getTrayTransition(false, 0);
-      await settle([runAnim(ext1, 1, transition), runAnim(grow1, 1, transition)]);
+      const reduce = reducedMotionRef.current;
+      const transition = getTrayTransition(0);
+      // Thrown a little harder than its spring, so it tugs on the neck before settling back.
+      runAnim(ext1, 1, reduce ? transition : { ...transition, velocity: 5 });
+      runAnim(grow1, 1, transition);
+      if (!reduce) {
+        // The neck thins as the drop pulls on it, then fills back in as the two relax. With no
+        // tether it gives way instead, and the pill recoils as it lets go.
+        const hold = tuningRef.current.tether;
+        runAnim(neck, hold, {
+          type: "spring",
+          visualDuration: 0.22,
+          bounce: hold > 0 ? 0.45 : 0,
+          delay: 0.1,
+        });
+        kick(hold > 0 ? -110 : -190, 0.2);
+      }
+      await sleep(reduce ? 180 : 380);
       return isCurrent(generation);
+    }
+
+    /** Knocks the pill's end out (or in) and lets it ring. */
+    function kick(velocity: number, delay: number) {
+      runAnim(slosh, 0, {
+        type: "spring",
+        stiffness: 420,
+        damping: 15,
+        velocity,
+        delay,
+      });
     }
 
     /* ---------------------------------------------------------------- simulation */
@@ -1097,6 +1087,10 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
       // The ring hands over to the tick: scale, blur and opacity crossfade on
       // a bounceless 0.4s spring, so the tick settles in rather than snapping.
       setShowCheck(true);
+      // The drop swells as the tick lands.
+      if (!reduce) {
+        runAnim(grow1, 1, { type: "spring", stiffness: 420, damping: 16, velocity: 5 });
+      }
       await sleep(reduce ? 180 : 400);
 
       if (!isCurrent(generation)) return;
@@ -1128,18 +1122,23 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
         callbacksRef.current.onCancel?.();
       }
 
-      const trayTransition = getTrayTransition(false, 0);
-      await settle([
-        runAnim(ext1, 0, trayTransition),
-        runAnim(grow1, 0, trayTransition),
-      ]);
+      setLabelKey("idle");
+      const reduce = reducedMotionRef.current;
+      if (reduce) {
+        runAnim(ext1, 0, getTrayTransition(0));
+        runAnim(grow1, 0, getTrayTransition(0));
+      } else {
+        // The neck reaches across first, then the drop rides it home and the pill takes the knock.
+        runAnim(neck, 1, { type: "spring", visualDuration: 0.12, bounce: 0 });
+        runAnim(ext1, 0, getTrayTransition(0.05));
+        runAnim(grow1, 0, getTrayTransition(0.05));
+        kick(260, 0.15);
+      }
+      await sleep(reduce ? 180 : 340);
 
       if (!isCurrent(generation)) return;
 
       resetGlyphs();
-      ext1.set(0);
-      grow1.set(0);
-      setLabelKey("idle");
       changePhase("idle");
     }
 
@@ -1157,8 +1156,13 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
       controlsRef.current.clear();
       ext1.stop();
       grow1.stop();
-      ext1.set(0);
-      grow1.set(0);
+      neck.stop();
+      slosh.stop();
+      // Jumped, not set: a set would read as a burst of speed and throw the next start.
+      ext1.jump(0);
+      grow1.jump(0);
+      neck.jump(1);
+      slosh.jump(0);
       resetGlyphs();
       setPressed(false);
       setAnnouncement("");
@@ -1278,7 +1282,7 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
         className={cn("relative inline-block select-none align-middle", className)}
         style={
           {
-            width: pillWidth,
+            width: reducedMotion ? pillWidth : rootWidth,
             height: diameter,
             "--gd-ink": ink,
             "--gd-track-now": track,
@@ -1295,60 +1299,21 @@ export const GooeyDownload = React.forwardRef<GooeyDownloadHandle, GooeyDownload
           onMeasure={handleMeasure}
         />
 
-        <GooeyFilterDefs
-          id={filterId}
-          blur={blur}
-          contrast={contrast}
-          offset={offset}
+        <Liquid
+          pillWidth={pillWidth}
+          ext={ext1}
+          grow={grow1}
+          neck={neck}
+          slosh={slosh}
+          diameter={diameter}
+          trayGap={trayGap}
+          goo={{ melt: meltReach, neck: neckSize, wobble }}
+          border={outlined ? borderWidth : 0}
+          fill={outlined ? tintedInnerFill : tintedFill}
+          stroke="var(--gd-outline, #171717)"
+          still={reducedMotion}
+          stillOpacity={contentOpacity1}
         />
-
-        {variant === "filled" ? (
-          <ShapesLayer
-            filterId={filterId}
-            filterOn={filterOn}
-            expandedWidth={expandedWidth}
-            pillWidth={pillWidth}
-            diameter={diameter}
-            inset={0}
-            pad={filterPad}
-            pillFill={shapeFill}
-            tray1Fill={tintedFill}
-            x1={x1}
-            scale1={scale1}
-            opacity1={shapeOpacity1}
-          />
-        ) : (
-          <>
-            <ShapesLayer
-              filterId={filterId}
-              filterOn={filterOn}
-              expandedWidth={expandedWidth}
-              pillWidth={pillWidth}
-              diameter={diameter}
-              inset={0}
-              pad={filterPad}
-              pillFill={outlineFill}
-              tray1Fill={outlineFill}
-              x1={x1}
-              scale1={scale1}
-              opacity1={shapeOpacity1}
-            />
-            <ShapesLayer
-              filterId={filterId}
-              filterOn={filterOn}
-              expandedWidth={expandedWidth}
-              pillWidth={pillWidth}
-              diameter={diameter}
-              inset={borderWidth}
-              pad={filterPad}
-              pillFill={pageFill}
-              tray1Fill={tintedInnerFill}
-              x1={x1}
-              scale1={scale1}
-              opacity1={shapeOpacity1}
-            />
-          </>
-        )}
 
         <ContentLayer
           phase={phase}

@@ -4,7 +4,6 @@ import { play as cue } from "cuelume";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "../../../lib/utils";
 import { useReduceMotion } from "../shared/use-reduce-motion";
-import { Button } from "@ui-sdk/react/button";
 
 // A header whose active marker is circled in ink, as if by hand: an irregular loop
 // with a wavering, tapering stroke and a slightly rough edge. Choose another link and
@@ -33,16 +32,15 @@ export type InkNavTransitions = {
 };
 
 export const INK_NAV_TRANSITIONS: InkNavTransitions = {
-  travel: 0.16,
-  draw: 0.55,
-  soak: 1.1,
+  travel: 0.03,
+  draw: 0.26,
+  soak: 0.2,
   stroke: 2.6,
   wobble: 0.85,
   rough: 1.4,
   padding: 10,
 };
 
-/** Kept for the earlier name. */
 export type ThreadNavTransitions = InkNavTransitions;
 export const THREAD_NAV_TRANSITIONS = INK_NAV_TRANSITIONS;
 
@@ -92,12 +90,11 @@ export type InkNavProps = {
   items?: string[];
   defaultActive?: number;
   transitions?: Partial<InkNavTransitions>;
-  brand?: string;
   className?: string;
   onChange?: (index: number) => void;
 };
 
-export function InkNav({ items = DEFAULT_ITEMS, defaultActive = 0, transitions, brand = "Loom", className, onChange }: InkNavProps) {
+export function InkNav({ items = DEFAULT_ITEMS, defaultActive = 0, transitions, className, onChange }: InkNavProps) {
   const m = useMemo(() => ({ ...INK_NAV_TRANSITIONS, ...transitions }), [transitions]);
   const reduce = useReduceMotion();
   const uid = useId().replace(/:/g, "");
@@ -285,14 +282,7 @@ export function InkNav({ items = DEFAULT_ITEMS, defaultActive = 0, transitions, 
   };
 
   return (
-    <header className={cn(FONT, "flex w-full max-w-[720px] items-center justify-between gap-6 px-2 py-3", className)}>
-      <span className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] text-[var(--lib-ink)]">
-        <svg viewBox="0 0 20 20" className="size-[18px]" aria-hidden>
-          <path d="M4 14c3-6 6-8 12-8M4 6c4 1 7 4 9 9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-        {brand}
-      </span>
-
+    <header className={cn(FONT, "flex w-full max-w-[720px] items-center justify-center px-2 py-3", className)}>
       <nav ref={nav} aria-label="Main" className="relative flex items-center gap-1 overflow-visible">
         <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
           <defs>
@@ -319,7 +309,7 @@ export function InkNav({ items = DEFAULT_ITEMS, defaultActive = 0, transitions, 
                 choose(i);
               }}
               className={cn(
-                "relative rounded-full px-3.5 py-2 text-[14px] transition-colors duration-200",
+                "relative rounded-full px-3.5 py-2 text-[14px] max-sm:px-2 transition-colors duration-200",
                 on ? "font-medium text-[var(--lib-ink)]" : "text-[var(--lib-muted)] hover:text-[var(--lib-ink)]",
                 FOCUS,
               )}
@@ -329,16 +319,8 @@ export function InkNav({ items = DEFAULT_ITEMS, defaultActive = 0, transitions, 
           );
         })}
       </nav>
-
-      <Button
-        data-cuelume-tap=""
-        className={cn("h-8 cursor-pointer rounded-full bg-[var(--lib-tray)] px-3.5 text-[13px] font-medium text-[var(--lib-ink)] transition-colors hover:bg-[var(--control-hover)]", FOCUS)}
-      >
-        Sign in
-      </Button>
     </header>
   );
 }
 
-/** Kept for the earlier name. */
 export const ThreadNav = InkNav;

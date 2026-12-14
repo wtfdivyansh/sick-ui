@@ -27,7 +27,7 @@ The shadcn MCP server lets assistants such as Claude Code, Cursor, VS Code, Code
 
 - "Show me the components in the @sick registry."
 - "Add @sick/knob-slider and use it for volume."
-- "Install @sick/otpinput on the sign-in page."
+- "Install @sick/verify-pill on the sign-in page."
 
 Ask your assistant to show the diff before it replaces a file you have edited. Sick UI components share some helper files.
 

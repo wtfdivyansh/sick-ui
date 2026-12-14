@@ -1,6 +1,6 @@
 # Working on Sick UI
 
-This repository holds the source of 40 React components and the shadcn registry that installs them. There is no demo app here.
+This repository holds the source of 39 React components and the shadcn registry that installs them. There is no demo app here.
 
 ## Layout
 

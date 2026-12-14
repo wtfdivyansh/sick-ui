@@ -48,7 +48,7 @@ const fade = (reduce: boolean, delay = 0) => ({
   exit: reduce ? { opacity: 0 } : { opacity: 0, y: -4, filter: "blur(4px)", transition: { duration: 0.16 } },
 });
 
-export function FeedbackScore({ product = "wtf ui", onSubmit, className }: FeedbackScoreProps) {
+export function FeedbackScore({ product = "Sick UI", onSubmit, className }: FeedbackScoreProps) {
   const reduce = useReduceMotion();
   const uid = useId().replace(/:/g, "");
   const [score, setScore] = useState<number | null>(null);
@@ -69,8 +69,9 @@ export function FeedbackScore({ product = "wtf ui", onSubmit, className }: Feedb
   return (
     <TrayCard
       label="Feedback"
-      className={cn("max-w-[400px]", className)}
-      panClassName="p-5"
+      // Flat: the pan stands off the tray by tone alone, with no shadow or lit edge on either.
+      className={cn("max-w-[400px] bg-[#f0f0f1]! shadow-none! dark:bg-[var(--lib-tray)]!", className)}
+      panClassName="p-5 shadow-none!"
       footer={
         <>
           <span className={cn(kit.num, "pl-2 text-[13px] text-[var(--lib-muted)]")}>

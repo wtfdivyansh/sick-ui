@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "domino-rating",
   "title": "Domino Rating",
-  "description": "A star rating that falls like dominoes. Pick a score and each star tips into the next, passing its ink on where it hits, until the last one teeters and stands. Lower it and they fall back the other way. Full marks send the knock back down the row. Real radios underneath.",
+  "description": "A star rating that falls like dominoes, each star tipping into the next up to your score.",
   "dependencies": [
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",

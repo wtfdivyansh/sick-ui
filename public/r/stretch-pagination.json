@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "stretch-pagination",
   "title": "Stretch Pagination",
-  "description": "Page numbers with a disc made of something stretchy. The front of it reaches for the page you picked, drawing it out thin over every number on the way, then the back lets go and snaps along after it. Press and hold and it leans. Send it somewhere else halfway and it just goes.",
+  "description": "Page numbers with a stretchy disc that reaches for the page you pick, then snaps along after it.",
   "dependencies": [
     "cn@0.5.1",
     "cuelume@0.2.10",
