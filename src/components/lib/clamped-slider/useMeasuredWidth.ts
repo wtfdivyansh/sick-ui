@@ -28,6 +28,7 @@ export function useMeasuredWidth(
   const minW = useMotionValue(0);
   const maxLabelW = useMotionValue(0);
   const maxLabelLeft = useMotionValue(0);
+  const [, setMeasured] = React.useState(false);
 
   useIsomorphicLayoutEffect(() => {
     let active = true;
@@ -51,6 +52,9 @@ export function useMeasuredWidth(
     };
 
     measure();
+    // Values worked out from these aren't listening yet, so draw once more, before anything is
+    // painted, and they read the first size then.
+    setMeasured(true);
 
     const observer = new ResizeObserver(measure);
     if (laneRef.current) observer.observe(laneRef.current);
