@@ -1,11 +1,11 @@
 # Working on Sick UI
 
-This repository holds the source of 20 React components and the shadcn registry that installs them. There is no demo app here.
+This repository holds the source of 40 React components and the shadcn registry that installs them. There is no demo app here.
 
 ## Layout
 
 - `src/components/lib`: the components. `src/components/*` and `src/lib` hold helpers they share.
-- `registry.json`: every item, its files, packages and CSS variables. Edit this by hand.
+- `registry.json`: every item, its files, packages, CSS variables and shared styles (`css`). Edit this by hand.
 - `public/r`: built from `registry.json`. Never edit it by hand; commit it with the change that caused it.
 - `scripts/check.mjs`: fails on a missing import, an undeclared package, stale output or a source file no item uses.
 

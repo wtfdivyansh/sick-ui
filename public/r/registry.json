@@ -1175,6 +1175,1534 @@
           "content-faint": "var(--gray-a9)"
         }
       }
+    },
+    {
+      "name": "flood-button",
+      "type": "registry:ui",
+      "title": "Flood Button",
+      "description": "A follow button that changes outward from wherever you pressed, with the words turning over along the edge of the flood. Press again before it is done and the next one opens on top. A real toggle underneath.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/flood-button/flood-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/flood-button/flood-button.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-ink": "var(--content)",
+          "micro-1": "#f3f4f6",
+          "micro-2": "#e9ebef",
+          "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+          "micro-chip": "0 1px 2px 0 rgb(20 20 20 / 12%)",
+          "micro-stroke": "rgb(23 23 23 / 14%)",
+          "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+          "m-fill": "var(--micro-1)",
+          "m-over": "var(--micro-2)",
+          "m-lift": "var(--micro-edge)",
+          "m-stroke": "var(--micro-stroke)"
+        },
+        "dark": {
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a",
+          "micro-edge": "0 0 #0000",
+          "micro-chip": "0 0 #0000",
+          "micro-stroke": "transparent",
+          "micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        ":root:not(.dark) .flood-button": {
+          "box-shadow": "var(--micro-edge)",
+          "--m-lift": "0 0 #0000"
+        },
+        ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray, .micro-well) > *": {
+          "--m-fill": "#fff",
+          "--m-over": "#f9fafb",
+          "--m-lift": "var(--micro-chip)",
+          "--m-stroke": "transparent",
+          "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "@layer components": {
+          ".micro-tray": {
+            "background-color": "var(--lib-tray)"
+          },
+          ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray)": {
+            "background-color": "var(--m-fill)",
+            "box-shadow": "var(--m-lift)"
+          }
+        }
+      }
+    },
+    {
+      "name": "thread-checkbox",
+      "type": "registry:ui",
+      "title": "Thread Checkbox",
+      "description": "A checkbox drawn with one line. Tick it and the outline comes loose, runs round the box and pulls itself into the tick; untick it and the line goes back the way it came. A real checkbox underneath.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/thread-checkbox/thread-checkbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/thread-checkbox/thread-checkbox.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-ink": "var(--content)"
+        },
+        "dark": {
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      }
+    },
+    {
+      "name": "slip-switch",
+      "type": "registry:ui",
+      "title": "Slip Switch",
+      "description": "A switch whose knob holds still while the track is pulled past it, and then both swing back into place together. A real switch underneath.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/slip-switch/slip-switch.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/slip-switch/slip-switch.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-ink": "var(--content)"
+        },
+        "dark": {
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      }
+    },
+    {
+      "name": "toss-radio",
+      "type": "registry:ui",
+      "title": "Toss Radio",
+      "description": "Radio buttons that share one dot. Choose another and the dot leaves its ring and is thrown across to the new one, which gives a little as it lands. Real radios underneath, so the arrow keys work.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/toss-radio/toss-radio.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/toss-radio/toss-radio.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#e8e8ea",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      }
+    },
+    {
+      "name": "duck-tabs",
+      "type": "registry:ui",
+      "title": "Duck Tabs",
+      "description": "Tabs whose pill drops to a line, runs along the floor and comes up under the next one, with each label turning exactly at its edge.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/duck-tabs/duck-tabs.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/duck-tabs/duck-tabs.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "micro-1": "#f3f4f6",
+          "micro-2": "#e9ebef",
+          "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+          "micro-chip": "0 1px 2px 0 rgb(20 20 20 / 12%)",
+          "micro-stroke": "rgb(23 23 23 / 14%)",
+          "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+          "m-fill": "var(--micro-1)",
+          "m-over": "var(--micro-2)",
+          "m-lift": "var(--micro-edge)",
+          "m-stroke": "var(--micro-stroke)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a",
+          "micro-edge": "0 0 #0000",
+          "micro-chip": "0 0 #0000",
+          "micro-stroke": "transparent",
+          "micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray, .micro-well) > *": {
+          "--m-fill": "#fff",
+          "--m-over": "#f9fafb",
+          "--m-lift": "var(--micro-chip)",
+          "--m-stroke": "transparent",
+          "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "@layer components": {
+          ".micro-tray": {
+            "background-color": "var(--lib-tray)"
+          },
+          ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray)": {
+            "background-color": "var(--m-fill)",
+            "box-shadow": "var(--m-lift)"
+          }
+        }
+      }
+    },
+    {
+      "name": "homing-select",
+      "type": "registry:ui",
+      "title": "Homing Select",
+      "description": "A select whose rows drop out from under the button. Choose one and that row itself flies up and becomes the button. A real listbox underneath.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/homing-select/homing-select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/homing-select/homing-select.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#e8e8ea",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "micro-1": "#f3f4f6",
+          "micro-2": "#e9ebef",
+          "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+          "micro-chip": "0 1px 2px 0 rgb(20 20 20 / 12%)",
+          "micro-stroke": "rgb(23 23 23 / 14%)",
+          "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+          "m-fill": "var(--micro-1)",
+          "m-over": "var(--micro-2)",
+          "m-lift": "var(--micro-edge)",
+          "m-stroke": "var(--micro-stroke)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "micro-edge": "0 0 #0000",
+          "micro-chip": "0 0 #0000",
+          "micro-stroke": "transparent",
+          "micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray, .micro-well) > *": {
+          "--m-fill": "#fff",
+          "--m-over": "#f9fafb",
+          "--m-lift": "var(--micro-chip)",
+          "--m-stroke": "transparent",
+          "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "@utility micro-on": {
+          ":root:not(.dark) &": {
+            "background-color": "#fff",
+            "box-shadow": "var(--micro-chip)"
+          }
+        },
+        "@layer components": {
+          ".micro-tray": {
+            "background-color": "var(--lib-tray)"
+          },
+          ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray)": {
+            "background-color": "var(--m-fill)",
+            "box-shadow": "var(--m-lift)"
+          }
+        }
+      }
+    },
+    {
+      "name": "jack-tooltip",
+      "type": "registry:ui",
+      "title": "Jack-in-the-box Tooltip",
+      "description": "An ordinary button with its tooltip packed inside on a spring. Point at it and the lid pops open and the tip jumps out on a zigzag coil, wobbling and leaning after the pointer. Leave and it is squashed back in, and the lid shuts with one last knock from inside. Works from the keyboard and by touch, and is read out as a real tooltip.",
+      "dependencies": [
+        "cn@0.5.1",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/jack-tooltip/jack-tooltip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/jack-tooltip/jack-tooltip.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "micro-edge-in": "inset 0 0 0 0.5px rgb(23 23 23 / 14%)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "micro-edge-in": "0 0 #0000"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      }
+    },
+    {
+      "name": "trapdoor-field",
+      "type": "registry:ui",
+      "title": "Trapdoor Field",
+      "description": "A text field with a false floor. Clear it and the bottom edge gives way flap by flap, starting under the button, and the letters drop out and tumble away. The flaps clap shut and it's a plain field again. It's empty the moment you press, so you can type straight over the fall.",
+      "dependencies": [
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/trapdoor-field/trapdoor-field.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/trapdoor-field/trapdoor-field.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "micro-edge-in": "inset 0 0 0 0.5px rgb(23 23 23 / 14%)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "micro-edge-in": "0 0 #0000"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      }
+    },
+    {
+      "name": "domino-rating",
+      "type": "registry:ui",
+      "title": "Domino Rating",
+      "description": "A star rating that falls like dominoes. Pick a score and each star tips into the next, passing its ink on where it hits, until the last one teeters and stands. Lower it and they fall back the other way. Full marks send the knock back down the row. Real radios underneath.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/domino-rating/domino-rating.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/domino-rating/domino-rating.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "lib-ink": "var(--content)"
+        },
+        "dark": {
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      }
+    },
+    {
+      "name": "cradle-avatars",
+      "type": "registry:ui",
+      "title": "Cradle Avatars",
+      "description": "An avatar group that works like a Newton's cradle. Invite someone and they're tossed against the front of the row; the knock runs through everyone, and the last one flies off into the count. Remove someone and the row closes up, with the count giving one back.",
+      "dependencies": [
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/cradle-avatars/cradle-avatars.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/cradle-avatars/cradle-avatars.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "micro-1": "#f3f4f6",
+          "micro-2": "#e9ebef",
+          "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+          "micro-chip": "0 1px 2px 0 rgb(20 20 20 / 12%)",
+          "micro-stroke": "rgb(23 23 23 / 14%)",
+          "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+          "m-fill": "var(--micro-1)",
+          "m-over": "var(--micro-2)",
+          "m-lift": "var(--micro-edge)",
+          "m-stroke": "var(--micro-stroke)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "micro-edge": "0 0 #0000",
+          "micro-chip": "0 0 #0000",
+          "micro-stroke": "transparent",
+          "micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray, .micro-well) > *": {
+          "--m-fill": "#fff",
+          "--m-over": "#f9fafb",
+          "--m-lift": "var(--micro-chip)",
+          "--m-stroke": "transparent",
+          "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "@layer components": {
+          ".micro-raised": {
+            "background-color": "color-mix(in oklab, var(--lib-ink) var(--raised, 9%), var(--ground))"
+          },
+          ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray)": {
+            "background-color": "var(--m-fill)",
+            "box-shadow": "var(--m-lift)"
+          }
+        }
+      }
+    },
+    {
+      "name": "stretch-pagination",
+      "type": "registry:ui",
+      "title": "Stretch Pagination",
+      "description": "Page numbers with a disc made of something stretchy. The front of it reaches for the page you picked, drawing it out thin over every number on the way, then the back lets go and snaps along after it. Press and hold and it leans. Send it somewhere else halfway and it just goes.",
+      "dependencies": [
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/stretch-pagination/stretch-pagination.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/stretch-pagination/stretch-pagination.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      }
+    },
+    {
+      "name": "drop-accordion",
+      "type": "registry:ui",
+      "title": "Drop Accordion",
+      "description": "An accordion whose rows have weight. Open one and everything under it is let go: the rows drop, bottom one first, and land on each other with a knock, uncovering the words behind them. Close it and they're thrown back up against it. They never pass through each other, however fast you click.",
+      "dependencies": [
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/drop-accordion/drop-accordion.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/drop-accordion/drop-accordion.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "micro-1": "#f3f4f6",
+          "micro-2": "#e9ebef",
+          "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+          "micro-stroke": "rgb(23 23 23 / 14%)",
+          "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+          "m-fill": "var(--micro-1)",
+          "m-over": "var(--micro-2)",
+          "m-lift": "var(--micro-edge)",
+          "m-stroke": "var(--micro-stroke)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a",
+          "micro-edge": "0 0 #0000",
+          "micro-stroke": "transparent",
+          "micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        ":root:not(.dark) .micro-panel > *": {
+          "--m-fill": "var(--micro-1)",
+          "--m-over": "var(--micro-2)",
+          "--m-lift": "0 0 #0000",
+          "--m-stroke": "transparent",
+          "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "@layer components": {
+          ".micro-well, .micro-panel": {
+            "background-color": "var(--panel, color-mix(in oklab, var(--lib-ink) var(--raised, 9%), var(--ground)))"
+          },
+          ":root:not(.dark) .micro-panel": {
+            "background-color": "#fff",
+            "box-shadow": "var(--micro-edge)"
+          }
+        }
+      }
+    },
+    {
+      "name": "tape-progress",
+      "type": "registry:ui",
+      "title": "Tape Progress",
+      "description": "A progress bar that pulls out like a tape measure. The marks are printed on the fill, so they come out with it, and the hook on the end swings with each pull. Cancel and it whips back in and clacks against the start. Finish and it locks, and the marks fade.",
+      "dependencies": [
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/tape-progress/tape-progress.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/tape-progress/tape-progress.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        "@utility micro-tint": {
+          ":root:not(.dark) &": {
+            "background-color": "rgb(17 24 39 / 5%)"
+          }
+        }
+      }
+    },
+    {
+      "name": "folder-breadcrumb",
+      "type": "registry:ui",
+      "title": "Folder Breadcrumb",
+      "description": "A breadcrumb that is a stack of folders. Every step of the path is a folder with its tab showing behind the next. Go back and the ones in front are let go and drop out of sight, uncovering the one you picked. Go deeper and a new one slides up in front. Long paths squeeze the tabs at the back.",
+      "dependencies": [
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/folder-breadcrumb/folder-breadcrumb.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/folder-breadcrumb/folder-breadcrumb.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a",
+          "micro-edge": "0 0 #0000"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        "@layer components": {
+          ":root:not(.dark) .folder-breadcrumb-root": {
+            "background-color": "#fff",
+            "box-shadow": "var(--micro-edge)"
+          }
+        }
+      }
+    },
+    {
+      "name": "toast-pile",
+      "type": "registry:ui",
+      "title": "Toast Pile",
+      "description": "Toasts that pile up. A new one drops on the others, which give under it and are knocked a little askew. Point at the pile and it spreads out to be read. Pick one up and flick it: it leaves with the speed and the spin your hand gave it. Left alone, they slip off one at a time.",
+      "dependencies": [
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/toast-pile/toast-pile.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/toast-pile/toast-pile.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "tomato-a10": "#d72400da",
+          "green-a10": "#008647d4",
+          "focus-ring": "var(--blue-a8)",
+          "success-text": "var(--green-a10)",
+          "critical-text": "var(--tomato-a10)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#e8e8ea",
+          "lib-field": "#ffffff",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "micro-1": "#f3f4f6",
+          "micro-2": "#e9ebef",
+          "micro-float": "0 0 0 0.5px rgb(23 23 23 / 12%), 0 6px 20px -4px rgb(20 20 20 / 16%)",
+          "m-fill": "var(--micro-1)",
+          "m-over": "var(--micro-2)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "tomato-a10": "#ff6847eb",
+          "green-a10": "#43fea4ab",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a",
+          "micro-float": "0 0 #0000"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        "@utility micro-pick": {
+          ":root:not(.dark) &": {
+            "background-color": "var(--m-fill)"
+          }
+        },
+        "@utility micro-hover": {
+          ":root:not(.dark) &": {
+            "background-color": "var(--m-over)"
+          }
+        }
+      }
+    },
+    {
+      "name": "magnet-dropzone",
+      "type": "registry:ui",
+      "title": "Magnet Dropzone",
+      "description": "A place to drop files that reaches for them. Bring one close and the nearest edge stretches out to meet it. Let go and it is swallowed, and you can see it go down. One it doesn't take makes it shrink back instead. Press it and it is an ordinary file picker.",
+      "dependencies": [
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/magnet-dropzone/magnet-dropzone.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/magnet-dropzone/magnet-dropzone.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/membrane.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/membrane.ts"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "tomato-a10": "#d72400da",
+          "green-a10": "#008647d4",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "success-text": "var(--green-a10)",
+          "critical-text": "var(--tomato-a10)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "micro-1": "#f3f4f6",
+          "micro-2": "#e9ebef",
+          "micro-chip": "0 1px 2px 0 rgb(20 20 20 / 12%)",
+          "micro-stroke": "rgb(23 23 23 / 14%)",
+          "m-fill": "var(--micro-1)",
+          "m-over": "var(--micro-2)",
+          "m-stroke": "var(--micro-stroke)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "tomato-a10": "#ff6847eb",
+          "green-a10": "#43fea4ab",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "micro-chip": "0 0 #0000",
+          "micro-stroke": "transparent"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        "@utility micro-on": {
+          ":root:not(.dark) &": {
+            "background-color": "#fff",
+            "box-shadow": "var(--micro-chip)"
+          }
+        },
+        "@utility micro-hover": {
+          ":root:not(.dark) &": {
+            "background-color": "var(--m-over)"
+          }
+        },
+        "@utility micro-tint": {
+          ":root:not(.dark) &": {
+            "background-color": "rgb(17 24 39 / 5%)"
+          }
+        },
+        "@layer components": {
+          ".micro-shape": {
+            "fill": "color-mix(in oklab, var(--lib-ink) var(--raised, 9%), var(--ground))"
+          },
+          ":root:not(.dark) .micro-shape": {
+            "fill": "var(--m-fill)",
+            "stroke": "var(--m-stroke)",
+            "stroke-width": "0.75px"
+          }
+        }
+      }
+    },
+    {
+      "name": "water-number",
+      "type": "registry:ui",
+      "title": "Water Number",
+      "description": "A number field that fills up. The number is the level of the water behind it: hold plus and it pours in, faster the longer you hold, and it rocks when you stop. Fill it to the top and it slaps against the lid. You can type in it, and arrow keys work.",
+      "dependencies": [
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/water-number/water-number.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/water-number/water-number.tsx"
+        },
+        {
+          "path": "src/components/lib/micro/water-number/water.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/water-number/water.ts"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "lib-ink": "var(--content)",
+          "micro-1": "#f3f4f6",
+          "micro-2": "#e9ebef",
+          "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+          "micro-chip": "0 1px 2px 0 rgb(20 20 20 / 12%)",
+          "micro-stroke": "rgb(23 23 23 / 14%)",
+          "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+          "m-fill": "var(--micro-1)",
+          "m-over": "var(--micro-2)",
+          "m-lift": "var(--micro-edge)",
+          "m-stroke": "var(--micro-stroke)"
+        },
+        "dark": {
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "micro-edge": "0 0 #0000",
+          "micro-chip": "0 0 #0000",
+          "micro-stroke": "transparent",
+          "micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray, .micro-well) > *": {
+          "--m-fill": "#fff",
+          "--m-over": "#f9fafb",
+          "--m-lift": "var(--micro-chip)",
+          "--m-stroke": "transparent",
+          "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "@utility micro-tint": {
+          ":root:not(.dark) &": {
+            "background-color": "rgb(17 24 39 / 5%)"
+          }
+        },
+        "@layer components": {
+          ".micro-raised": {
+            "background-color": "color-mix(in oklab, var(--lib-ink) var(--raised, 9%), var(--ground))"
+          },
+          ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray)": {
+            "background-color": "var(--m-fill)",
+            "box-shadow": "var(--m-lift)"
+          }
+        }
+      }
+    },
+    {
+      "name": "rubber-splitter",
+      "type": "registry:ui",
+      "title": "Rubber Splitter",
+      "description": "Two panes with a rubber divider. It bends where you hold it, the ends trailing after, and twangs when you let go. Pull past the narrowest and it only gives a little, until the pane snaps shut. Arrow keys move it, and Enter shuts and opens it.",
+      "dependencies": [
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/rubber-splitter/rubber-splitter.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/rubber-splitter/rubber-splitter.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "lib-ink": "var(--content)",
+          "micro-1": "#f3f4f6",
+          "micro-stroke": "rgb(23 23 23 / 14%)",
+          "m-fill": "var(--micro-1)",
+          "m-stroke": "var(--micro-stroke)"
+        },
+        "dark": {
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "micro-stroke": "transparent"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        "@layer components": {
+          ".micro-shape": {
+            "fill": "color-mix(in oklab, var(--lib-ink) var(--raised, 9%), var(--ground))"
+          },
+          ":root:not(.dark) .micro-shape": {
+            "fill": "var(--m-fill)",
+            "stroke": "var(--m-stroke)",
+            "stroke-width": "0.75px"
+          }
+        }
+      }
+    },
+    {
+      "name": "tear-calendar",
+      "type": "registry:ui",
+      "title": "Tear-off Calendar",
+      "description": "A month to choose a day from, on a tear-off pad. Going on tears the page away along its holes and it falls, with the next one there beneath. Going back brings a page up and sticks it on again. Take hold of a page and pull it down, and it comes off in your hand.",
+      "dependencies": [
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/tear-calendar/tear-calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/tear-calendar/tear-calendar.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-field": "#ffffff",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "micro-1": "#f3f4f6",
+          "micro-2": "#e9ebef",
+          "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+          "micro-chip": "0 1px 2px 0 rgb(20 20 20 / 12%)",
+          "micro-stroke": "rgb(23 23 23 / 14%)",
+          "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+          "m-fill": "var(--micro-1)",
+          "m-over": "var(--micro-2)",
+          "m-lift": "var(--micro-edge)",
+          "m-stroke": "var(--micro-stroke)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-field": "#26262a",
+          "micro-edge": "0 0 #0000",
+          "micro-chip": "0 0 #0000",
+          "micro-stroke": "transparent",
+          "micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "theme": {
+          "color-focus-ring": "var(--focus-ring)"
+        }
+      },
+      "css": {
+        ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray, .micro-well) > *": {
+          "--m-fill": "#fff",
+          "--m-over": "#f9fafb",
+          "--m-lift": "var(--micro-chip)",
+          "--m-stroke": "transparent",
+          "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "@utility micro-hover": {
+          ":root:not(.dark) &": {
+            "background-color": "var(--m-over)"
+          }
+        },
+        "@utility micro-tint": {
+          ":root:not(.dark) &": {
+            "background-color": "rgb(17 24 39 / 5%)"
+          }
+        },
+        "@layer components": {
+          ".micro-raised": {
+            "background-color": "color-mix(in oklab, var(--lib-ink) var(--raised, 9%), var(--ground))"
+          },
+          ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray)": {
+            "background-color": "var(--m-fill)",
+            "box-shadow": "var(--m-lift)"
+          }
+        }
+      }
+    },
+    {
+      "name": "bulk-table",
+      "type": "registry:ui",
+      "title": "Bulk Table",
+      "description": "A table where the selection is one rubber sheet. Tick a row and it grows out of the checkbox; press and drag to stretch it over more. Delete, and it is squeezed shut and the rows either side knock together. Undo springs it open again.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "lucide-react@1.66.0",
+        "motion@12.43.0"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/micro/bulk-table/bulk-table.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/micro/bulk-table/bulk-table.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/odometer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/odometer.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/tick-box.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/tick-box.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "tomato-9": "#e54d2e",
+          "tomato-a10": "#d72400da",
+          "ground": "#fff",
+          "focus-ring": "var(--blue-a8)",
+          "critical": "var(--tomato-9)",
+          "critical-text": "var(--tomato-a10)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#e8e8ea",
+          "lib-layer": "#d8d8dc",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)",
+          "micro-1": "#f3f4f6",
+          "micro-2": "#e9ebef",
+          "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+          "micro-chip": "0 1px 2px 0 rgb(20 20 20 / 12%)",
+          "micro-stroke": "rgb(23 23 23 / 14%)",
+          "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+          "m-fill": "var(--micro-1)",
+          "m-over": "var(--micro-2)",
+          "m-lift": "var(--micro-edge)",
+          "m-stroke": "var(--micro-stroke)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "tomato-9": "#e54d2e",
+          "tomato-a10": "#ff6847eb",
+          "ground": "oklch(15% 0 0)",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "lib-layer": "#2d2d32",
+          "micro-edge": "0 0 #0000",
+          "micro-chip": "0 0 #0000",
+          "micro-stroke": "transparent",
+          "micro-goo-edge": "drop-shadow(0 0 #0000)"
+        }
+      },
+      "css": {
+        ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray, .micro-well) > *": {
+          "--m-fill": "#fff",
+          "--m-over": "#f9fafb",
+          "--m-lift": "var(--micro-chip)",
+          "--m-stroke": "transparent",
+          "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+        },
+        "@utility micro-pick": {
+          ":root:not(.dark) &": {
+            "background-color": "var(--m-fill)"
+          }
+        },
+        "@utility micro-tint": {
+          ":root:not(.dark) &": {
+            "background-color": "rgb(17 24 39 / 5%)"
+          }
+        },
+        "@layer components": {
+          ".micro-well, .micro-panel": {
+            "background-color": "var(--panel, color-mix(in oklab, var(--lib-ink) var(--raised, 9%), var(--ground)))"
+          },
+          ":root:not(.dark) .micro-well": {
+            "background-color": "var(--micro-1)",
+            "box-shadow": "var(--micro-edge)"
+          }
+        }
+      }
     }
   ]
 }

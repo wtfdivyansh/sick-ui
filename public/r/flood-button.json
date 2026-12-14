@@ -1,0 +1,93 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "flood-button",
+  "title": "Flood Button",
+  "description": "A follow button that changes outward from wherever you pressed, with the words turning over along the edge of the flood. Press again before it is done and the next one opens on top. A real toggle underneath.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "cn@0.5.1",
+    "cuelume@0.2.10",
+    "motion@12.43.0"
+  ],
+  "files": [
+    {
+      "path": "src/components/lib/micro/flood-button/flood-button.tsx",
+      "content": "\"use client\";\n\nimport { play as cue } from \"cuelume\";\nimport * as React from \"react\";\nimport { motion, type Transition } from \"motion/react\";\nimport { Toggle } from \"@ui-sdk/react/toggle\";\nimport { useReduceMotion } from \"../../shared/use-reduce-motion\";\nimport { cn } from \"../../../../lib/utils\";\n\nconst FOCUS =\n  \"outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus-ring [-webkit-tap-highlight-color:transparent]\";\nconst NOW: Transition = { duration: 0 };\n\nconst useIsoLayoutEffect = typeof window === \"undefined\" ? React.useEffect : React.useLayoutEffect;\n\ntype Coat = { key: number; on: boolean; x: number; y: number; reach: number };\n\n/**\n * The new state opens up from wherever you pressed, and the words turn over along its edge. Press\n * again before it's done and the next one opens on top of it.\n */\nexport function FloodButton({\n  defaultPressed = false,\n  onPressedChange,\n  off = \"Follow\",\n  on = \"Following\",\n  className,\n}: {\n  defaultPressed?: boolean;\n  onPressedChange?: (pressed: boolean) => void;\n  off?: string;\n  on?: string;\n  className?: string;\n}) {\n  const reduce = useReduceMotion();\n  const [pressed, setPressed] = React.useState(defaultPressed);\n  const [coats, setCoats] = React.useState<Coat[]>([{ key: 0, on: defaultPressed, x: 0, y: 0, reach: 0 }]);\n  const [width, setWidth] = React.useState<number>();\n  const at = React.useRef<{ x: number; y: number } | null>(null);\n  const button = React.useRef<HTMLButtonElement>(null);\n  const ruler = React.useRef<HTMLSpanElement>(null);\n\n  useIsoLayoutEffect(() => {\n    if (ruler.current) setWidth(ruler.current.offsetWidth);\n  }, [pressed, on, off]);\n\n  const face = (isOn: boolean) => (\n    <>\n      <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden className=\"size-4 shrink-0\">\n        <path\n          d={isOn ? \"m3.5 8.4 3 3 6-6.6\" : \"M8 3.5v9M3.5 8h9\"}\n          stroke=\"currentColor\"\n          strokeWidth=\"1.8\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n        />\n      </svg>\n      {isOn ? on : off}\n    </>\n  );\n  const row = \"flex h-9 w-max items-center gap-1.5 pr-4 pl-3 text-[14px] font-medium whitespace-nowrap\";\n\n  return (\n    <Toggle\n      ref={button}\n      pressed={pressed}\n      // Pressed or not is announced by itself, so the name stays put.\n      aria-label={off}\n      onPointerDown={(event) => {\n        const box = event.currentTarget.getBoundingClientRect();\n        at.current = { x: event.clientX - box.left, y: event.clientY - box.top };\n      }}\n      onKeyDown={() => {\n        at.current = null;\n      }}\n      onPressedChange={(next) => {\n        cue(\"toggle\", { direction: next ? \"forward\" : \"back\" });\n        const wide = button.current?.offsetWidth ?? 0;\n        const from = at.current ?? { x: wide / 2, y: 18 };\n        // To the furthest corner, with room for a longer word.\n        const reach = Math.hypot(Math.max(from.x, wide - from.x) + 28, 36);\n        setPressed(next);\n        setCoats((all) => [...all, { key: all[all.length - 1].key + 1, on: next, reach, ...from }]);\n        onPressedChange?.(next);\n      }}\n      className={cn(\"flood-button relative rounded-full transition-transform duration-150 ease-out select-none active:scale-[0.97]\", FOCUS, className)}\n    >\n      <motion.span\n        className=\"relative block h-9 overflow-hidden rounded-full\"\n        initial={false}\n        animate={{ width }}\n        transition={reduce ? NOW : { type: \"spring\", visualDuration: 0.3, bounce: 0.25 }}\n      >\n        <span ref={ruler} className={cn(row, \"invisible\")}>\n          {face(pressed)}\n        </span>\n        {coats.map((coat, i) => (\n          <motion.span\n            key={coat.key}\n            aria-hidden\n            className={cn(\n              \"absolute inset-0 flex justify-center\",\n              coat.on ? \"bg-(--lib-ink) text-(--lib-field)\" : \"micro-tray text-(--lib-ink)\",\n            )}\n            initial={i === 0 ? false : { clipPath: `circle(0px at ${coat.x}px ${coat.y}px)` }}\n            animate={i === 0 ? undefined : { clipPath: `circle(${coat.reach}px at ${coat.x}px ${coat.y}px)` }}\n            transition={reduce ? NOW : { duration: 0.44, ease: [0.35, 0.1, 0.35, 1] }}\n            // Once it covers everything, whatever was under it can go.\n            onAnimationComplete={() => setCoats((all) => all.filter((other) => other.key >= coat.key))}\n          >\n            <motion.span\n              className={row}\n              style={{ originX: 0.5, originY: 0.5 }}\n              initial={i === 0 || reduce ? false : { scale: 0.72 }}\n              animate={{ scale: 1 }}\n              transition={{ type: \"spring\", visualDuration: 0.36, bounce: 0.35 }}\n            >\n              {face(coat.on)}\n            </motion.span>\n          </motion.span>\n        ))}\n      </motion.span>\n    </Toggle>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/micro/flood-button/flood-button.tsx"
+    },
+    {
+      "path": "src/components/lib/shared/use-reduce-motion.ts",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { useReducedMotion } from \"motion/react\";\n\n/**\n * Whether to cut motion short, from the system's reduced-motion setting. Unlike\n * Motion's useReducedMotion, it answers false until the page has hydrated: the server\n * can't know the setting, so the first client render has to match what it rendered,\n * or React reports a hydration mismatch. Anything rendered differently under reduced\n * motion (an initial state, a press effect) switches over just after.\n */\nexport function useReduceMotion() {\n  const reduce = useReducedMotion();\n  const [hydrated, setHydrated] = useState(false);\n  useEffect(() => setHydrated(true), []);\n  return hydrated && !!reduce;\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "content": "import { createCn } from \"cn/config\";\n\nconst colors = [\n  \"ground\",\n  \"canvas\",\n  \"plate\",\n  \"plate-sunk\",\n  \"popup\",\n  \"card\",\n  \"well\",\n  \"contrast\",\n  \"control\",\n  \"control-hover\",\n  \"control-press\",\n  \"control-on-well\",\n  \"control-on-invert\",\n  \"control-on-plate-soft\",\n  \"control-on-plate-soft-hover\",\n  \"control-on-plate-bold\",\n  \"control-on-plate-bold-hover\",\n  \"ghost-hover\",\n  \"ghost-press\",\n  \"invert\",\n  \"invert-hover\",\n  \"invert-press\",\n  \"on-invert\",\n  \"signal\",\n  \"signal-hover\",\n  \"signal-press\",\n  \"signal-off\",\n  \"signal-soft\",\n  \"signal-soft-hover\",\n  \"signal-soft-press\",\n  \"signal-text\",\n  \"on-signal\",\n  \"on-signal-soft\",\n  \"signal-edge\",\n  \"signal-edge-soft\",\n  \"focus-ring\",\n  \"success\",\n  \"success-hover\",\n  \"success-press\",\n  \"success-soft\",\n  \"success-soft-hover\",\n  \"success-soft-press\",\n  \"success-text\",\n  \"on-success\",\n  \"on-success-soft\",\n  \"success-edge\",\n  \"success-edge-soft\",\n  \"caution\",\n  \"caution-hover\",\n  \"caution-press\",\n  \"caution-soft\",\n  \"caution-soft-hover\",\n  \"caution-soft-press\",\n  \"caution-text\",\n  \"on-caution\",\n  \"on-caution-soft\",\n  \"caution-edge\",\n  \"caution-edge-soft\",\n  \"critical\",\n  \"critical-hover\",\n  \"critical-press\",\n  \"critical-soft\",\n  \"critical-soft-hover\",\n  \"critical-soft-press\",\n  \"critical-text\",\n  \"on-critical\",\n  \"on-critical-soft\",\n  \"critical-edge\",\n  \"critical-edge-soft\",\n  \"control-off\",\n  \"content\",\n  \"content-muted\",\n  \"content-muted-solid\",\n  \"content-faint\",\n  \"content-off\",\n  \"content-prose\",\n  \"on-contrast\",\n  \"on-contrast-muted\",\n  \"edge-on-contrast\",\n  \"edge\",\n  \"edge-soft\",\n  \"edge-strong\",\n  \"edge-strong-solid\",\n  \"edge-invert\",\n  \"white-fill\",\n  \"black-fill\",\n  \"white-transparent\",\n  \"black-transparent\",\n  \"provider-bitbucket\",\n  \"provider-cloudflare\",\n  \"provider-aws\",\n];\n\nconst textSizes = [\n  \"caption-xs\",\n  \"caption-sm\",\n  \"caption-base\",\n  \"caption-lg\",\n  \"body-sm\",\n  \"body-base\",\n  \"body-lg\",\n  \"heading-1\",\n  \"heading-2\",\n  \"heading-3\",\n  \"heading-4\",\n  \"heading-5\",\n  \"heading-6\",\n  \"code-xs\",\n  \"code-sm\",\n];\n\nexport const cn = createCn({\n  extend: {\n    theme: {\n      color: colors,\n      font: [\"departure\", \"geist\"],\n      radius: [\"xs\", \"sm\", \"md\", \"lg\", \"xl\", \"2xl\", \"3xl\", \"4xl\", \"5xl\", \"chip\", \"control\", \"pan\", \"pan-inner\", \"sheet\", \"bar\"],\n      spacing: [\"hair\", \"inset\", \"tight\", \"snug\", \"cozy\", \"roomy\", \"loose\", \"section\", \"gutter\", \"control-xs\", \"control-sm\", \"control-md\", \"control-lg\"],\n      shadow: [\"hairline\", \"raised\", \"floating\", \"overlay\"],\n      ease: [\"out-quad\", \"out-cubic\", \"out-quint\", \"in-out-cubic\", \"glide\", \"snap\", \"pop\", \"sway\"],\n    },\n    classGroups: {\n      \"font-size\": [{ text: textSizes }],\n    },\n  },\n});\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/lib/utils.ts"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-focus-ring": "var(--focus-ring)"
+    },
+    "light": {
+      "gray-a12": "#000000df",
+      "blue-a8": "#0084e6a1",
+      "blue-a9": "#0090ff",
+      "focus-ring": "var(--blue-a8)",
+      "content": "var(--gray-a12)",
+      "lib-tray": "#e8e8ea",
+      "lib-field": "#ffffff",
+      "lib-ink": "var(--content)",
+      "micro-1": "#f3f4f6",
+      "micro-2": "#e9ebef",
+      "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+      "micro-chip": "0 1px 2px 0 rgb(20 20 20 / 12%)",
+      "micro-stroke": "rgb(23 23 23 / 14%)",
+      "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+      "m-fill": "var(--micro-1)",
+      "m-over": "var(--micro-2)",
+      "m-lift": "var(--micro-edge)",
+      "m-stroke": "var(--micro-stroke)"
+    },
+    "dark": {
+      "gray-a12": "#ffffffed",
+      "blue-a8": "#3094feb9",
+      "blue-a9": "#0090ff",
+      "focus-ring": "var(--blue-a9)",
+      "content": "var(--gray-a12)",
+      "lib-tray": "#1b1b1e",
+      "lib-field": "#26262a",
+      "micro-edge": "0 0 #0000",
+      "micro-chip": "0 0 #0000",
+      "micro-stroke": "transparent",
+      "micro-goo-edge": "drop-shadow(0 0 #0000)"
+    }
+  },
+  "css": {
+    ":root:not(.dark) .flood-button": {
+      "box-shadow": "var(--micro-edge)",
+      "--m-lift": "0 0 #0000"
+    },
+    ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray, .micro-well) > *": {
+      "--m-fill": "#fff",
+      "--m-over": "#f9fafb",
+      "--m-lift": "var(--micro-chip)",
+      "--m-stroke": "transparent",
+      "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+    },
+    "@layer components": {
+      ".micro-tray": {
+        "background-color": "var(--lib-tray)"
+      },
+      ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray)": {
+        "background-color": "var(--m-fill)",
+        "box-shadow": "var(--m-lift)"
+      }
+    }
+  },
+  "type": "registry:ui"
+}

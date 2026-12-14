@@ -1,0 +1,94 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "duck-tabs",
+  "title": "Duck Tabs",
+  "description": "Tabs whose pill drops to a line, runs along the floor and comes up under the next one, with each label turning exactly at its edge.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "cn@0.5.1",
+    "cuelume@0.2.10",
+    "motion@12.43.0"
+  ],
+  "files": [
+    {
+      "path": "src/components/lib/micro/duck-tabs/duck-tabs.tsx",
+      "content": "\"use client\";\n\nimport { play as cue } from \"cuelume\";\nimport * as React from \"react\";\nimport { animate, motion, useMotionValue, useTransform, type Transition } from \"motion/react\";\nimport { SegmentedControl, SegmentedControlItem } from \"@ui-sdk/react/segmented-control\";\nimport { useReduceMotion } from \"../../shared/use-reduce-motion\";\nimport { cn } from \"../../../../lib/utils\";\n\nconst FOCUS =\n  \"outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus-ring [-webkit-tap-highlight-color:transparent]\";\n\nconst THIN = 0.11;\n\n/** The pill drops to a line, runs along the floor and comes up under the new tab. */\nexport function DuckTabs({\n  options,\n  defaultValue = options[0],\n  onValueChange,\n  label,\n}: {\n  options: string[];\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  label: string;\n}) {\n  const reduce = useReduceMotion();\n  const [value, setValue] = React.useState(defaultValue);\n  const index = Math.max(0, options.indexOf(value));\n  const count = options.length;\n  const left = useMotionValue(index);\n  const right = useMotionValue(index);\n  const tall = useMotionValue(1);\n\n  React.useEffect(() => {\n    if (left.get() === index && right.get() === index) return;\n    if (reduce) {\n      left.set(index);\n      right.set(index);\n      tall.set(1);\n      return;\n    }\n    // The edge in front sets off first, so the line stretches as it goes.\n    const on = index > (left.get() + right.get()) / 2;\n    const run = (delay: number): Transition => ({ type: \"spring\", visualDuration: 0.2, bounce: 0, delay });\n    const moves = [\n      animate(on ? right : left, index, run(0.07)),\n      animate(on ? left : right, index, run(0.14)),\n      animate(tall, [tall.get(), THIN, THIN, 1], {\n        duration: 0.56,\n        times: [0, 0.23, 0.5, 1],\n        ease: [\"easeIn\", \"linear\", [0.3, 1.6, 0.5, 1]],\n      }),\n    ];\n    return () => moves.forEach((move) => move.stop());\n  }, [index, reduce, left, right, tall]);\n\n  // The same labels again in the selected colours, cut to the pill, so they turn exactly at its edge.\n  const clipPath = useTransform(() => {\n    const height = Math.min(1.06, tall.get());\n    const l = (left.get() / count) * 100;\n    const r = (1 - (right.get() + 1) / count) * 100;\n    return `inset(${((1 - height) * 100).toFixed(2)}% ${r.toFixed(2)}% 0% ${l.toFixed(2)}% round ${Math.min(9, height * 15).toFixed(1)}px)`;\n  });\n  const cell = \"flex h-[30px] items-center justify-center px-3.5 text-[13px] font-medium\";\n  const grid = { gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` };\n\n  return (\n    <SegmentedControl\n      value={value}\n      aria-label={label}\n      onValueChange={(next) => {\n        if (next === null) return;\n        cue(\"select\");\n        setValue(next);\n        onValueChange?.(next);\n      }}\n      className=\"rounded-xl micro-tray p-[3px] select-none\"\n    >\n      <div className=\"relative grid\" style={grid}>\n        {options.map((option) => (\n          <SegmentedControlItem\n            key={option}\n            value={option}\n            className={cn(cell, \"cursor-pointer rounded-[9px] text-(--lib-muted) transition-colors duration-150 hover:text-(--lib-ink)\", FOCUS)}\n          >\n            {option}\n          </SegmentedControlItem>\n        ))}\n        <motion.div\n          aria-hidden\n          className=\"pointer-events-none absolute inset-0 grid bg-(--lib-ink) text-(--lib-field)\"\n          style={{ ...grid, clipPath }}\n        >\n          {options.map((option) => (\n            <span key={option} className={cell}>\n              {option}\n            </span>\n          ))}\n        </motion.div>\n      </div>\n    </SegmentedControl>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/micro/duck-tabs/duck-tabs.tsx"
+    },
+    {
+      "path": "src/components/lib/shared/use-reduce-motion.ts",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { useReducedMotion } from \"motion/react\";\n\n/**\n * Whether to cut motion short, from the system's reduced-motion setting. Unlike\n * Motion's useReducedMotion, it answers false until the page has hydrated: the server\n * can't know the setting, so the first client render has to match what it rendered,\n * or React reports a hydration mismatch. Anything rendered differently under reduced\n * motion (an initial state, a press effect) switches over just after.\n */\nexport function useReduceMotion() {\n  const reduce = useReducedMotion();\n  const [hydrated, setHydrated] = useState(false);\n  useEffect(() => setHydrated(true), []);\n  return hydrated && !!reduce;\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "content": "import { createCn } from \"cn/config\";\n\nconst colors = [\n  \"ground\",\n  \"canvas\",\n  \"plate\",\n  \"plate-sunk\",\n  \"popup\",\n  \"card\",\n  \"well\",\n  \"contrast\",\n  \"control\",\n  \"control-hover\",\n  \"control-press\",\n  \"control-on-well\",\n  \"control-on-invert\",\n  \"control-on-plate-soft\",\n  \"control-on-plate-soft-hover\",\n  \"control-on-plate-bold\",\n  \"control-on-plate-bold-hover\",\n  \"ghost-hover\",\n  \"ghost-press\",\n  \"invert\",\n  \"invert-hover\",\n  \"invert-press\",\n  \"on-invert\",\n  \"signal\",\n  \"signal-hover\",\n  \"signal-press\",\n  \"signal-off\",\n  \"signal-soft\",\n  \"signal-soft-hover\",\n  \"signal-soft-press\",\n  \"signal-text\",\n  \"on-signal\",\n  \"on-signal-soft\",\n  \"signal-edge\",\n  \"signal-edge-soft\",\n  \"focus-ring\",\n  \"success\",\n  \"success-hover\",\n  \"success-press\",\n  \"success-soft\",\n  \"success-soft-hover\",\n  \"success-soft-press\",\n  \"success-text\",\n  \"on-success\",\n  \"on-success-soft\",\n  \"success-edge\",\n  \"success-edge-soft\",\n  \"caution\",\n  \"caution-hover\",\n  \"caution-press\",\n  \"caution-soft\",\n  \"caution-soft-hover\",\n  \"caution-soft-press\",\n  \"caution-text\",\n  \"on-caution\",\n  \"on-caution-soft\",\n  \"caution-edge\",\n  \"caution-edge-soft\",\n  \"critical\",\n  \"critical-hover\",\n  \"critical-press\",\n  \"critical-soft\",\n  \"critical-soft-hover\",\n  \"critical-soft-press\",\n  \"critical-text\",\n  \"on-critical\",\n  \"on-critical-soft\",\n  \"critical-edge\",\n  \"critical-edge-soft\",\n  \"control-off\",\n  \"content\",\n  \"content-muted\",\n  \"content-muted-solid\",\n  \"content-faint\",\n  \"content-off\",\n  \"content-prose\",\n  \"on-contrast\",\n  \"on-contrast-muted\",\n  \"edge-on-contrast\",\n  \"edge\",\n  \"edge-soft\",\n  \"edge-strong\",\n  \"edge-strong-solid\",\n  \"edge-invert\",\n  \"white-fill\",\n  \"black-fill\",\n  \"white-transparent\",\n  \"black-transparent\",\n  \"provider-bitbucket\",\n  \"provider-cloudflare\",\n  \"provider-aws\",\n];\n\nconst textSizes = [\n  \"caption-xs\",\n  \"caption-sm\",\n  \"caption-base\",\n  \"caption-lg\",\n  \"body-sm\",\n  \"body-base\",\n  \"body-lg\",\n  \"heading-1\",\n  \"heading-2\",\n  \"heading-3\",\n  \"heading-4\",\n  \"heading-5\",\n  \"heading-6\",\n  \"code-xs\",\n  \"code-sm\",\n];\n\nexport const cn = createCn({\n  extend: {\n    theme: {\n      color: colors,\n      font: [\"departure\", \"geist\"],\n      radius: [\"xs\", \"sm\", \"md\", \"lg\", \"xl\", \"2xl\", \"3xl\", \"4xl\", \"5xl\", \"chip\", \"control\", \"pan\", \"pan-inner\", \"sheet\", \"bar\"],\n      spacing: [\"hair\", \"inset\", \"tight\", \"snug\", \"cozy\", \"roomy\", \"loose\", \"section\", \"gutter\", \"control-xs\", \"control-sm\", \"control-md\", \"control-lg\"],\n      shadow: [\"hairline\", \"raised\", \"floating\", \"overlay\"],\n      ease: [\"out-quad\", \"out-cubic\", \"out-quint\", \"in-out-cubic\", \"glide\", \"snap\", \"pop\", \"sway\"],\n    },\n    classGroups: {\n      \"font-size\": [{ text: textSizes }],\n    },\n  },\n});\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/lib/utils.ts"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-focus-ring": "var(--focus-ring)"
+    },
+    "light": {
+      "gray-a11": "#0000009b",
+      "gray-a12": "#000000df",
+      "blue-a8": "#0084e6a1",
+      "blue-a9": "#0090ff",
+      "focus-ring": "var(--blue-a8)",
+      "content": "var(--gray-a12)",
+      "content-muted": "var(--gray-a11)",
+      "lib-tray": "#e8e8ea",
+      "lib-field": "#ffffff",
+      "lib-ink": "var(--content)",
+      "lib-muted": "var(--content-muted)",
+      "micro-1": "#f3f4f6",
+      "micro-2": "#e9ebef",
+      "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+      "micro-chip": "0 1px 2px 0 rgb(20 20 20 / 12%)",
+      "micro-stroke": "rgb(23 23 23 / 14%)",
+      "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+      "m-fill": "var(--micro-1)",
+      "m-over": "var(--micro-2)",
+      "m-lift": "var(--micro-edge)",
+      "m-stroke": "var(--micro-stroke)"
+    },
+    "dark": {
+      "gray-a11": "#ffffffaf",
+      "gray-a12": "#ffffffed",
+      "blue-a8": "#3094feb9",
+      "blue-a9": "#0090ff",
+      "focus-ring": "var(--blue-a9)",
+      "content": "var(--gray-a12)",
+      "content-muted": "var(--gray-a11)",
+      "lib-tray": "#1b1b1e",
+      "lib-field": "#26262a",
+      "micro-edge": "0 0 #0000",
+      "micro-chip": "0 0 #0000",
+      "micro-stroke": "transparent",
+      "micro-goo-edge": "drop-shadow(0 0 #0000)"
+    }
+  },
+  "css": {
+    ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray, .micro-well) > *": {
+      "--m-fill": "#fff",
+      "--m-over": "#f9fafb",
+      "--m-lift": "var(--micro-chip)",
+      "--m-stroke": "transparent",
+      "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+    },
+    "@layer components": {
+      ".micro-tray": {
+        "background-color": "var(--lib-tray)"
+      },
+      ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray)": {
+        "background-color": "var(--m-fill)",
+        "box-shadow": "var(--m-lift)"
+      }
+    }
+  },
+  "type": "registry:ui"
+}

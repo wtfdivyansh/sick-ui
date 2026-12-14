@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "slip-switch",
+  "title": "Slip Switch",
+  "description": "A switch whose knob holds still while the track is pulled past it, and then both swing back into place together. A real switch underneath.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "cn@0.5.1",
+    "cuelume@0.2.10",
+    "motion@12.43.0"
+  ],
+  "files": [
+    {
+      "path": "src/components/lib/micro/slip-switch/slip-switch.tsx",
+      "content": "\"use client\";\n\nimport { play as cue } from \"cuelume\";\nimport * as React from \"react\";\nimport { animate, motion, useMotionValue, type Transition } from \"motion/react\";\nimport { Switch } from \"@ui-sdk/react/switch\";\nimport { useReduceMotion } from \"../../shared/use-reduce-motion\";\nimport { cn } from \"../../../../lib/utils\";\n\nconst FOCUS =\n  \"outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus-ring [-webkit-tap-highlight-color:transparent]\";\n\nconst TRAVEL = 20;\n\n/** The knob holds still and the track is pulled past it. Then both swing back into place. */\nexport function SlipSwitch({\n  defaultChecked = false,\n  onCheckedChange,\n  label,\n}: {\n  defaultChecked?: boolean;\n  onCheckedChange?: (checked: boolean) => void;\n  label?: string;\n}) {\n  const reduce = useReduceMotion();\n  const [checked, setChecked] = React.useState(defaultChecked);\n  const knob = useMotionValue(defaultChecked ? TRAVEL : 0);\n  const shift = useMotionValue(0);\n\n  React.useEffect(() => {\n    const to = checked ? TRAVEL : 0;\n    const from = knob.get();\n    if (from === to) return;\n    if (reduce) {\n      knob.set(to);\n      return;\n    }\n    // Same time, same curve, opposite ways: on the page the knob doesn't move at all.\n    const slip: Transition = { duration: 0.17, ease: [0.3, 0, 0.2, 1] };\n    const moves = [animate(knob, to, slip), animate(shift, shift.get() - (to - from), slip)];\n    let gone = false;\n    moves[1].then(() => {\n      if (gone) return;\n      moves.push(animate(shift, 0, { type: \"spring\", stiffness: 420, damping: 19, velocity: 0 }));\n    });\n    return () => {\n      gone = true;\n      moves.forEach((move) => move.stop());\n    };\n  }, [checked, knob, shift, reduce]);\n\n  return (\n    <Switch\n      checked={checked}\n      aria-label={label}\n      onCheckedChange={(next) => {\n        cue(\"toggle\", { direction: next ? \"forward\" : \"back\" });\n        setChecked(next);\n        onCheckedChange?.(next);\n      }}\n      className={cn(\"block cursor-pointer rounded-full p-1.5\", FOCUS)}\n    >\n      <motion.span\n        className={cn(\n          \"block h-7 w-12 rounded-full p-[3px] transition-colors duration-200\",\n          checked ? \"bg-(--lib-ink)\" : \"bg-[color-mix(in_oklab,var(--lib-ink)_22%,var(--lib-tray))]\",\n        )}\n        style={{ x: shift }}\n      >\n        <motion.span className=\"block size-[22px] rounded-full bg-(--lib-field)!\" style={{ x: knob }} />\n      </motion.span>\n    </Switch>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/micro/slip-switch/slip-switch.tsx"
+    },
+    {
+      "path": "src/components/lib/shared/use-reduce-motion.ts",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { useReducedMotion } from \"motion/react\";\n\n/**\n * Whether to cut motion short, from the system's reduced-motion setting. Unlike\n * Motion's useReducedMotion, it answers false until the page has hydrated: the server\n * can't know the setting, so the first client render has to match what it rendered,\n * or React reports a hydration mismatch. Anything rendered differently under reduced\n * motion (an initial state, a press effect) switches over just after.\n */\nexport function useReduceMotion() {\n  const reduce = useReducedMotion();\n  const [hydrated, setHydrated] = useState(false);\n  useEffect(() => setHydrated(true), []);\n  return hydrated && !!reduce;\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "content": "import { createCn } from \"cn/config\";\n\nconst colors = [\n  \"ground\",\n  \"canvas\",\n  \"plate\",\n  \"plate-sunk\",\n  \"popup\",\n  \"card\",\n  \"well\",\n  \"contrast\",\n  \"control\",\n  \"control-hover\",\n  \"control-press\",\n  \"control-on-well\",\n  \"control-on-invert\",\n  \"control-on-plate-soft\",\n  \"control-on-plate-soft-hover\",\n  \"control-on-plate-bold\",\n  \"control-on-plate-bold-hover\",\n  \"ghost-hover\",\n  \"ghost-press\",\n  \"invert\",\n  \"invert-hover\",\n  \"invert-press\",\n  \"on-invert\",\n  \"signal\",\n  \"signal-hover\",\n  \"signal-press\",\n  \"signal-off\",\n  \"signal-soft\",\n  \"signal-soft-hover\",\n  \"signal-soft-press\",\n  \"signal-text\",\n  \"on-signal\",\n  \"on-signal-soft\",\n  \"signal-edge\",\n  \"signal-edge-soft\",\n  \"focus-ring\",\n  \"success\",\n  \"success-hover\",\n  \"success-press\",\n  \"success-soft\",\n  \"success-soft-hover\",\n  \"success-soft-press\",\n  \"success-text\",\n  \"on-success\",\n  \"on-success-soft\",\n  \"success-edge\",\n  \"success-edge-soft\",\n  \"caution\",\n  \"caution-hover\",\n  \"caution-press\",\n  \"caution-soft\",\n  \"caution-soft-hover\",\n  \"caution-soft-press\",\n  \"caution-text\",\n  \"on-caution\",\n  \"on-caution-soft\",\n  \"caution-edge\",\n  \"caution-edge-soft\",\n  \"critical\",\n  \"critical-hover\",\n  \"critical-press\",\n  \"critical-soft\",\n  \"critical-soft-hover\",\n  \"critical-soft-press\",\n  \"critical-text\",\n  \"on-critical\",\n  \"on-critical-soft\",\n  \"critical-edge\",\n  \"critical-edge-soft\",\n  \"control-off\",\n  \"content\",\n  \"content-muted\",\n  \"content-muted-solid\",\n  \"content-faint\",\n  \"content-off\",\n  \"content-prose\",\n  \"on-contrast\",\n  \"on-contrast-muted\",\n  \"edge-on-contrast\",\n  \"edge\",\n  \"edge-soft\",\n  \"edge-strong\",\n  \"edge-strong-solid\",\n  \"edge-invert\",\n  \"white-fill\",\n  \"black-fill\",\n  \"white-transparent\",\n  \"black-transparent\",\n  \"provider-bitbucket\",\n  \"provider-cloudflare\",\n  \"provider-aws\",\n];\n\nconst textSizes = [\n  \"caption-xs\",\n  \"caption-sm\",\n  \"caption-base\",\n  \"caption-lg\",\n  \"body-sm\",\n  \"body-base\",\n  \"body-lg\",\n  \"heading-1\",\n  \"heading-2\",\n  \"heading-3\",\n  \"heading-4\",\n  \"heading-5\",\n  \"heading-6\",\n  \"code-xs\",\n  \"code-sm\",\n];\n\nexport const cn = createCn({\n  extend: {\n    theme: {\n      color: colors,\n      font: [\"departure\", \"geist\"],\n      radius: [\"xs\", \"sm\", \"md\", \"lg\", \"xl\", \"2xl\", \"3xl\", \"4xl\", \"5xl\", \"chip\", \"control\", \"pan\", \"pan-inner\", \"sheet\", \"bar\"],\n      spacing: [\"hair\", \"inset\", \"tight\", \"snug\", \"cozy\", \"roomy\", \"loose\", \"section\", \"gutter\", \"control-xs\", \"control-sm\", \"control-md\", \"control-lg\"],\n      shadow: [\"hairline\", \"raised\", \"floating\", \"overlay\"],\n      ease: [\"out-quad\", \"out-cubic\", \"out-quint\", \"in-out-cubic\", \"glide\", \"snap\", \"pop\", \"sway\"],\n    },\n    classGroups: {\n      \"font-size\": [{ text: textSizes }],\n    },\n  },\n});\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/lib/utils.ts"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-focus-ring": "var(--focus-ring)"
+    },
+    "light": {
+      "gray-a12": "#000000df",
+      "blue-a8": "#0084e6a1",
+      "blue-a9": "#0090ff",
+      "focus-ring": "var(--blue-a8)",
+      "content": "var(--gray-a12)",
+      "lib-tray": "#e8e8ea",
+      "lib-field": "#ffffff",
+      "lib-ink": "var(--content)"
+    },
+    "dark": {
+      "gray-a12": "#ffffffed",
+      "blue-a8": "#3094feb9",
+      "blue-a9": "#0090ff",
+      "focus-ring": "var(--blue-a9)",
+      "content": "var(--gray-a12)",
+      "lib-tray": "#1b1b1e",
+      "lib-field": "#26262a"
+    }
+  },
+  "type": "registry:ui"
+}

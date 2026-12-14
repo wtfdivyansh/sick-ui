@@ -1,0 +1,98 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "homing-select",
+  "title": "Homing Select",
+  "description": "A select whose rows drop out from under the button. Choose one and that row itself flies up and becomes the button. A real listbox underneath.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "cn@0.5.1",
+    "cuelume@0.2.10",
+    "motion@12.43.0"
+  ],
+  "files": [
+    {
+      "path": "src/components/lib/micro/homing-select/homing-select.tsx",
+      "content": "\"use client\";\n\nimport { play as cue } from \"cuelume\";\nimport * as React from \"react\";\nimport { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from \"@ui-sdk/react/select\";\nimport { useReduceMotion } from \"../../shared/use-reduce-motion\";\nimport { cn } from \"../../../../lib/utils\";\n\nconst FOCUS =\n  \"outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus-ring [-webkit-tap-highlight-color:transparent]\";\n\nconst Chevron = ({ className }: { className?: string }) => (\n  <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden className={cn(\"size-4 shrink-0\", className)}>\n    <path d=\"m4.5 6.5 3.5 3.5 3.5-3.5\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n  </svg>\n);\n\nconst GAP = 6;\n\n/**\n * The rows drop out from under the button, the furthest going furthest, and close up into a list.\n * Pick one and that row itself flies up and becomes the button.\n */\nexport function HomingSelect({\n  options,\n  defaultValue = options[0],\n  onValueChange,\n  label,\n}: {\n  options: string[];\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  label: string;\n}) {\n  const [value, setValue] = React.useState(defaultValue);\n  const reduce = useReduceMotion();\n  // The button keeps the old name until the row has landed on it.\n  const [shown, setShown] = React.useState(defaultValue);\n  const [open, setOpen] = React.useState(false);\n  React.useEffect(() => {\n    if (shown === value) return;\n    // By now the row covers the button, so the name changes underneath it.\n    // Reopened before that, there is no row coming, so it changes at once.\n    const timer = window.setTimeout(() => setShown(value), open || reduce ? 0 : 230);\n    return () => window.clearTimeout(timer);\n  }, [open, shown, value, reduce]);\n  const pan = \"flex h-9 w-full items-center justify-between rounded-[11px] micro-tray text-[14px] font-medium text-(--lib-ink)\";\n\n  return (\n    <Select\n      value={value}\n      open={open}\n      onOpenChange={(next) => {\n        cue(next ? \"open\" : \"close\", { emphasis: \"subtle\" });\n        setOpen(next);\n      }}\n      onValueChange={(next) => {\n        if (next === null) return;\n        setValue(next);\n        if (!open) setShown(next);\n        onValueChange?.(next);\n      }}\n    >\n      <SelectTrigger aria-label={label} className={cn(pan, \"w-40 cursor-pointer pr-2.5 pl-3.5 select-none\", FOCUS)}>\n        <SelectValue>{shown}</SelectValue>\n        <Chevron className={cn(\"text-(--lib-muted) transition-transform duration-200\", open && \"rotate-180\")} />\n      </SelectTrigger>\n      <SelectContent\n        sideOffset={GAP}\n        align=\"start\"\n        className={cn(\n          \"group/list z-50 w-40 overflow-visible border-0 bg-transparent p-0 outline-none\",\n          // Stays until the row is home, then goes in one frame.\n          \"data-ending-style:opacity-0 data-ending-style:transition-opacity data-ending-style:delay-[300ms] data-ending-style:duration-[10ms] motion-reduce:data-ending-style:delay-0\",\n          // While it's open nothing shows above the list, so the rows seem to come from under the button.\n          \"data-[side=bottom]:data-open:[clip-path:inset(-1px_-8px_-40px)] data-[side=top]:data-open:[clip-path:inset(-40px_-8px_-1px)]\",\n        )}\n        style={{ \"--rows\": options.length } as React.CSSProperties}\n      >\n        {options.map((option, i) => (\n          <SelectItem\n            key={option}\n            value={option}\n            // The list doesn't mark a new choice while it closes, and this one has somewhere to be.\n            data-home={option === value ? \"\" : undefined}\n            style={{ \"--i\": i } as React.CSSProperties}\n            className={cn(\n              pan,\n              \"relative cursor-pointer rounded-none p-1 outline-none select-none first:rounded-t-[11px] last:rounded-b-[11px]\",\n              // How far each row is from the button, whichever side the list is on.\n              \"[--home:calc((var(--i)+1)*-36px)] group-data-[side=top]/list:[--home:calc((var(--rows)-var(--i))*36px)]\",\n              \"transition-[translate,border-radius] duration-[420ms] ease-[cubic-bezier(0.3,1.35,0.45,1)] motion-reduce:transition-none\",\n              \"group-data-starting-style/list:translate-y-(--home) group-data-starting-style/list:rounded-[11px]\",\n              // Going: the chosen one flies to the button, over the rest, which fade where they are.\n              \"group-data-ending-style/list:data-home:z-10 group-data-ending-style/list:data-home:rounded-[11px]\",\n              \"group-data-ending-style/list:data-home:duration-[300ms] group-data-ending-style/list:data-home:ease-[cubic-bezier(0.3,1.25,0.5,1)]\",\n              \"group-data-[side=bottom]/list:group-data-ending-style/list:data-home:translate-y-[calc(var(--home)-6px)]\",\n              \"group-data-[side=top]/list:group-data-ending-style/list:data-home:translate-y-[calc(var(--home)+6px)]\",\n              \"group-data-ending-style/list:not-data-home:scale-95 group-data-ending-style/list:not-data-home:opacity-0 group-data-ending-style/list:not-data-home:transition-[scale,opacity] group-data-ending-style/list:not-data-home:duration-150 group-data-ending-style/list:not-data-home:ease-out\",\n              // Covers the gap above as the rows spread, so the list never comes apart.\n              \"before:absolute before:inset-x-0 before:-top-1 before:h-[5px] before:bg-(--micro-1) dark:before:bg-(--lib-tray) first:before:hidden group-data-ending-style/list:before:hidden\",\n              \"group/row\",\n            )}\n          >\n            <span className=\"flex h-7 flex-1 items-center justify-between rounded-[7px] pr-1.5 pl-2.5 transition-colors duration-100 group-data-highlighted/row:bg-[color-mix(in_oklab,var(--lib-ink)_8%,var(--lib-tray))] group-data-highlighted/row:micro-on group-data-ending-style/list:bg-transparent! group-data-ending-style/list:shadow-none! group-data-ending-style/list:duration-200\">\n              {option}\n              <Chevron className=\"rotate-180 text-(--lib-muted) opacity-0 transition-[rotate,opacity] duration-200 group-data-ending-style/list:rotate-0 group-data-ending-style/list:opacity-100\" />\n            </span>\n          </SelectItem>\n        ))}\n      </SelectContent>\n    </Select>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/micro/homing-select/homing-select.tsx"
+    },
+    {
+      "path": "src/components/lib/shared/use-reduce-motion.ts",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { useReducedMotion } from \"motion/react\";\n\n/**\n * Whether to cut motion short, from the system's reduced-motion setting. Unlike\n * Motion's useReducedMotion, it answers false until the page has hydrated: the server\n * can't know the setting, so the first client render has to match what it rendered,\n * or React reports a hydration mismatch. Anything rendered differently under reduced\n * motion (an initial state, a press effect) switches over just after.\n */\nexport function useReduceMotion() {\n  const reduce = useReducedMotion();\n  const [hydrated, setHydrated] = useState(false);\n  useEffect(() => setHydrated(true), []);\n  return hydrated && !!reduce;\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "content": "import { createCn } from \"cn/config\";\n\nconst colors = [\n  \"ground\",\n  \"canvas\",\n  \"plate\",\n  \"plate-sunk\",\n  \"popup\",\n  \"card\",\n  \"well\",\n  \"contrast\",\n  \"control\",\n  \"control-hover\",\n  \"control-press\",\n  \"control-on-well\",\n  \"control-on-invert\",\n  \"control-on-plate-soft\",\n  \"control-on-plate-soft-hover\",\n  \"control-on-plate-bold\",\n  \"control-on-plate-bold-hover\",\n  \"ghost-hover\",\n  \"ghost-press\",\n  \"invert\",\n  \"invert-hover\",\n  \"invert-press\",\n  \"on-invert\",\n  \"signal\",\n  \"signal-hover\",\n  \"signal-press\",\n  \"signal-off\",\n  \"signal-soft\",\n  \"signal-soft-hover\",\n  \"signal-soft-press\",\n  \"signal-text\",\n  \"on-signal\",\n  \"on-signal-soft\",\n  \"signal-edge\",\n  \"signal-edge-soft\",\n  \"focus-ring\",\n  \"success\",\n  \"success-hover\",\n  \"success-press\",\n  \"success-soft\",\n  \"success-soft-hover\",\n  \"success-soft-press\",\n  \"success-text\",\n  \"on-success\",\n  \"on-success-soft\",\n  \"success-edge\",\n  \"success-edge-soft\",\n  \"caution\",\n  \"caution-hover\",\n  \"caution-press\",\n  \"caution-soft\",\n  \"caution-soft-hover\",\n  \"caution-soft-press\",\n  \"caution-text\",\n  \"on-caution\",\n  \"on-caution-soft\",\n  \"caution-edge\",\n  \"caution-edge-soft\",\n  \"critical\",\n  \"critical-hover\",\n  \"critical-press\",\n  \"critical-soft\",\n  \"critical-soft-hover\",\n  \"critical-soft-press\",\n  \"critical-text\",\n  \"on-critical\",\n  \"on-critical-soft\",\n  \"critical-edge\",\n  \"critical-edge-soft\",\n  \"control-off\",\n  \"content\",\n  \"content-muted\",\n  \"content-muted-solid\",\n  \"content-faint\",\n  \"content-off\",\n  \"content-prose\",\n  \"on-contrast\",\n  \"on-contrast-muted\",\n  \"edge-on-contrast\",\n  \"edge\",\n  \"edge-soft\",\n  \"edge-strong\",\n  \"edge-strong-solid\",\n  \"edge-invert\",\n  \"white-fill\",\n  \"black-fill\",\n  \"white-transparent\",\n  \"black-transparent\",\n  \"provider-bitbucket\",\n  \"provider-cloudflare\",\n  \"provider-aws\",\n];\n\nconst textSizes = [\n  \"caption-xs\",\n  \"caption-sm\",\n  \"caption-base\",\n  \"caption-lg\",\n  \"body-sm\",\n  \"body-base\",\n  \"body-lg\",\n  \"heading-1\",\n  \"heading-2\",\n  \"heading-3\",\n  \"heading-4\",\n  \"heading-5\",\n  \"heading-6\",\n  \"code-xs\",\n  \"code-sm\",\n];\n\nexport const cn = createCn({\n  extend: {\n    theme: {\n      color: colors,\n      font: [\"departure\", \"geist\"],\n      radius: [\"xs\", \"sm\", \"md\", \"lg\", \"xl\", \"2xl\", \"3xl\", \"4xl\", \"5xl\", \"chip\", \"control\", \"pan\", \"pan-inner\", \"sheet\", \"bar\"],\n      spacing: [\"hair\", \"inset\", \"tight\", \"snug\", \"cozy\", \"roomy\", \"loose\", \"section\", \"gutter\", \"control-xs\", \"control-sm\", \"control-md\", \"control-lg\"],\n      shadow: [\"hairline\", \"raised\", \"floating\", \"overlay\"],\n      ease: [\"out-quad\", \"out-cubic\", \"out-quint\", \"in-out-cubic\", \"glide\", \"snap\", \"pop\", \"sway\"],\n    },\n    classGroups: {\n      \"font-size\": [{ text: textSizes }],\n    },\n  },\n});\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/lib/utils.ts"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-focus-ring": "var(--focus-ring)"
+    },
+    "light": {
+      "gray-a11": "#0000009b",
+      "gray-a12": "#000000df",
+      "blue-a8": "#0084e6a1",
+      "blue-a9": "#0090ff",
+      "focus-ring": "var(--blue-a8)",
+      "content": "var(--gray-a12)",
+      "content-muted": "var(--gray-a11)",
+      "lib-tray": "#e8e8ea",
+      "lib-ink": "var(--content)",
+      "lib-muted": "var(--content-muted)",
+      "micro-1": "#f3f4f6",
+      "micro-2": "#e9ebef",
+      "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+      "micro-chip": "0 1px 2px 0 rgb(20 20 20 / 12%)",
+      "micro-stroke": "rgb(23 23 23 / 14%)",
+      "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+      "m-fill": "var(--micro-1)",
+      "m-over": "var(--micro-2)",
+      "m-lift": "var(--micro-edge)",
+      "m-stroke": "var(--micro-stroke)"
+    },
+    "dark": {
+      "gray-a11": "#ffffffaf",
+      "gray-a12": "#ffffffed",
+      "blue-a8": "#3094feb9",
+      "blue-a9": "#0090ff",
+      "focus-ring": "var(--blue-a9)",
+      "content": "var(--gray-a12)",
+      "content-muted": "var(--gray-a11)",
+      "lib-tray": "#1b1b1e",
+      "micro-edge": "0 0 #0000",
+      "micro-chip": "0 0 #0000",
+      "micro-stroke": "transparent",
+      "micro-goo-edge": "drop-shadow(0 0 #0000)"
+    }
+  },
+  "css": {
+    ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray, .micro-well) > *": {
+      "--m-fill": "#fff",
+      "--m-over": "#f9fafb",
+      "--m-lift": "var(--micro-chip)",
+      "--m-stroke": "transparent",
+      "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+    },
+    "@utility micro-on": {
+      ":root:not(.dark) &": {
+        "background-color": "#fff",
+        "box-shadow": "var(--micro-chip)"
+      }
+    },
+    "@layer components": {
+      ".micro-tray": {
+        "background-color": "var(--lib-tray)"
+      },
+      ":root:not(.dark) :is(.micro-raised, .micro-item, .micro-tray)": {
+        "background-color": "var(--m-fill)",
+        "box-shadow": "var(--m-lift)"
+      }
+    }
+  },
+  "type": "registry:ui"
+}

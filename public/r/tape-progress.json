@@ -1,0 +1,67 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tape-progress",
+  "title": "Tape Progress",
+  "description": "A progress bar that pulls out like a tape measure. The marks are printed on the fill, so they come out with it, and the hook on the end swings with each pull. Cancel and it whips back in and clacks against the start. Finish and it locks, and the marks fade.",
+  "dependencies": [
+    "cn@0.5.1",
+    "cuelume@0.2.10",
+    "lucide-react@1.66.0",
+    "motion@12.43.0"
+  ],
+  "files": [
+    {
+      "path": "src/components/lib/micro/tape-progress/tape-progress.tsx",
+      "content": "\"use client\";\n\nimport { Check, RotateCcw, X } from \"lucide-react\";\nimport { animate, AnimatePresence, motion, useMotionValue, useTransform } from \"motion/react\";\nimport { play as cue } from \"cuelume\";\nimport * as React from \"react\";\nimport { useReduceMotion } from \"../../shared/use-reduce-motion\";\nimport { cn } from \"../../../../lib/utils\";\n\nexport type TapeProgressProps = {\n  /** What is under way. */\n  label: string;\n  /** How far along it is, 0 to 100. */\n  value: number;\n  /** Stopped before the end: the tape is let go. */\n  cancelled?: boolean;\n  onCancel?: () => void;\n  onRetry?: () => void;\n  className?: string;\n};\n\n/** One mark every two per cent, a longer one every ten. */\nconst MARKS = Array.from({ length: 49 }, (_, i) => (i + 1) * 2);\n\n/**\n * A progress bar that pulls out like a tape measure. The marks are printed on the fill, so they come\n * out with it. Cancel and it whips back in and clacks against the start; finish and it locks.\n */\nexport function TapeProgress({ label, value, cancelled = false, onCancel, onRetry, className }: TapeProgressProps) {\n  const reduce = useReduceMotion();\n  const to = cancelled ? 0 : Math.min(100, Math.max(0, value));\n  const done = !cancelled && to >= 100;\n\n  /** How much tape is out, 0 to 1. */\n  const out = useMotionValue(to / 100);\n  const knock = useMotionValue(0);\n  const tab = useMotionValue(0);\n  const tape = useTransform(out, (p) => `${(Math.min(1, p) - 1) * 100}%`);\n  const end = useTransform(out, (p) => `${Math.min(1, p) * 100}%`);\n  const read = useTransform(out, (p) => `${Math.round(Math.min(1, Math.max(0, p)) * 100)}%`);\n\n  const was = React.useRef({ cancelled, done });\n  React.useEffect(() => {\n    const before = was.current;\n    was.current = { cancelled, done };\n    if (reduce) {\n      out.jump(to / 100);\n      return;\n    }\n    if (cancelled) {\n      if (before.cancelled) return;\n      // Wound in by a spring: slow to start, flat out by the time it hits.\n      const far = out.get();\n      const time = 0.16 + far * 0.2;\n      const slack = 0.012 + far * 0.022;\n      animate(out, [null, 0, slack, 0], {\n        duration: time + 0.16,\n        times: [0, time / (time + 0.16), (time + 0.07) / (time + 0.16), 1],\n        ease: [[0.6, 0, 0.9, 0.55], \"easeOut\", \"easeIn\"],\n      });\n      const hard = 2 + far * 5;\n      animate(knock, [0, -hard, hard * 0.35, 0], { delay: time, duration: 0.34, times: [0, 0.2, 0.55, 1], ease: \"easeOut\" });\n      animate(tab, [0, 24, 0, -20, 9, 0], { duration: time + 0.4, times: [0, 0.25, time / (time + 0.4), 0.75, 0.88, 1] });\n      const clack = window.setTimeout(() => cue(\"type\", { emphasis: \"strong\" }), time * 1000);\n      return () => window.clearTimeout(clack);\n    }\n    if (done) {\n      if (before.done) return;\n      animate(out, 1, { duration: 0.2, ease: [0.5, 0, 0.9, 0.6] });\n      animate(knock, [0, 4, -1.5, 0], { delay: 0.2, duration: 0.32, times: [0, 0.22, 0.6, 1], ease: \"easeOut\" });\n      animate(tab, 0, { duration: 0.1 });\n      const lock = window.setTimeout(() => cue(\"success\"), 200);\n      return () => window.clearTimeout(lock);\n    }\n    // Each pull draws it on and lets the hook swing a little.\n    const pull = to / 100 - out.get();\n    animate(out, to / 100, { type: \"spring\", visualDuration: 0.34, bounce: 0.12 });\n    if (pull > 0.015) animate(tab, [null, -Math.min(14, 4 + pull * 90), 4, 0], { duration: 0.5, times: [0, 0.25, 0.6, 1] });\n  }, [to, cancelled, done, reduce, out, knock, tab]);\n\n  const act = cancelled ? onRetry : done ? undefined : onCancel;\n  const Icon = cancelled ? RotateCcw : done ? Check : X;\n  const state = cancelled ? \"cancelled\" : done ? \"done\" : \"running\";\n\n  return (\n    <div className={cn(\"w-full text-[14px] text-(--lib-ink)\", className)}>\n      <div className=\"flex items-baseline justify-between gap-4\">\n        <span className=\"min-w-0 truncate font-medium\">{label}</span>\n        <span className=\"shrink-0 text-(--lib-muted)\">\n          {state === \"cancelled\" ? \"Cancelled\" : state === \"done\" ? \"Done\" : <motion.span className=\"tabular-nums\">{read}</motion.span>}\n        </span>\n      </div>\n      <div className=\"mt-1.5 flex items-center gap-2.5\">\n        <motion.div\n          role=\"progressbar\"\n          aria-label={label}\n          aria-valuemin={0}\n          aria-valuemax={100}\n          aria-valuenow={Math.round(to)}\n          aria-valuetext={state === \"cancelled\" ? \"Cancelled\" : undefined}\n          className=\"relative h-3.5 flex-1\"\n          style={{ x: knock }}\n        >\n          <div className=\"absolute inset-0 overflow-hidden rounded-[5px] bg-[color-mix(in_oklab,var(--lib-ink)_12%,transparent)]\">\n            <motion.div className=\"absolute inset-0 bg-(--lib-ink) will-change-transform\" style={{ x: tape }}>\n              {/* Counted from the hook, the way they are on a tape. */}\n              <motion.div className=\"absolute inset-0\" initial={false} animate={{ opacity: done ? 0 : 1 }} transition={{ duration: 0.25 }}>\n                {MARKS.map((at) => (\n                  <span\n                    key={at}\n                    className=\"absolute bottom-0 w-px bg-(--ground) opacity-45\"\n                    style={{ right: `${at}%`, height: at % 10 ? 4 : 8 }}\n                  />\n                ))}\n              </motion.div>\n            </motion.div>\n          </div>\n          {/* the hook on the end */}\n          <motion.div aria-hidden className=\"pointer-events-none absolute inset-0 will-change-transform\" style={{ x: end }}>\n            <motion.span\n              className=\"absolute -top-[3px] -left-[3px] h-5 w-1 origin-top rounded-full bg-(--lib-ink)\"\n              style={{ rotate: tab }}\n              initial={false}\n              animate={{ scaleY: done ? 0.7 : 1, opacity: done ? 0 : 1 }}\n              transition={{ duration: 0.15, delay: done ? 0.2 : 0 }}\n            />\n          </motion.div>\n        </motion.div>\n        <button\n          type=\"button\"\n          aria-label={state === \"cancelled\" ? \"Try again\" : state === \"done\" ? \"Done\" : \"Cancel\"}\n          aria-disabled={!act || undefined}\n          onClick={act}\n          className=\"relative grid size-8 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-[10px] text-(--lib-muted) outline-2 outline-transparent transition-colors hover:bg-[color-mix(in_oklab,var(--lib-ink)_9%,transparent)] hover:micro-tint hover:text-(--lib-ink) focus-visible:outline-focus-ring aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-(--lib-ink)\"\n        >\n          <AnimatePresence initial={false} mode=\"popLayout\">\n            <motion.span\n              key={state}\n              className=\"grid place-items-center\"\n              initial={reduce ? { opacity: 0 } : { scale: 0.4, opacity: 0, rotate: cancelled ? 90 : 0 }}\n              animate={{ scale: 1, opacity: 1, rotate: 0 }}\n              exit={reduce ? { opacity: 0 } : { scale: 0.4, opacity: 0 }}\n              transition={{ type: \"spring\", visualDuration: 0.18, bounce: 0.3, delay: done ? 0.18 : 0 }}\n            >\n              <Icon aria-hidden className=\"size-4\" strokeWidth={2.4} />\n            </motion.span>\n          </AnimatePresence>\n        </button>\n      </div>\n    </div>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/micro/tape-progress/tape-progress.tsx"
+    },
+    {
+      "path": "src/components/lib/shared/use-reduce-motion.ts",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { useReducedMotion } from \"motion/react\";\n\n/**\n * Whether to cut motion short, from the system's reduced-motion setting. Unlike\n * Motion's useReducedMotion, it answers false until the page has hydrated: the server\n * can't know the setting, so the first client render has to match what it rendered,\n * or React reports a hydration mismatch. Anything rendered differently under reduced\n * motion (an initial state, a press effect) switches over just after.\n */\nexport function useReduceMotion() {\n  const reduce = useReducedMotion();\n  const [hydrated, setHydrated] = useState(false);\n  useEffect(() => setHydrated(true), []);\n  return hydrated && !!reduce;\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "content": "import { createCn } from \"cn/config\";\n\nconst colors = [\n  \"ground\",\n  \"canvas\",\n  \"plate\",\n  \"plate-sunk\",\n  \"popup\",\n  \"card\",\n  \"well\",\n  \"contrast\",\n  \"control\",\n  \"control-hover\",\n  \"control-press\",\n  \"control-on-well\",\n  \"control-on-invert\",\n  \"control-on-plate-soft\",\n  \"control-on-plate-soft-hover\",\n  \"control-on-plate-bold\",\n  \"control-on-plate-bold-hover\",\n  \"ghost-hover\",\n  \"ghost-press\",\n  \"invert\",\n  \"invert-hover\",\n  \"invert-press\",\n  \"on-invert\",\n  \"signal\",\n  \"signal-hover\",\n  \"signal-press\",\n  \"signal-off\",\n  \"signal-soft\",\n  \"signal-soft-hover\",\n  \"signal-soft-press\",\n  \"signal-text\",\n  \"on-signal\",\n  \"on-signal-soft\",\n  \"signal-edge\",\n  \"signal-edge-soft\",\n  \"focus-ring\",\n  \"success\",\n  \"success-hover\",\n  \"success-press\",\n  \"success-soft\",\n  \"success-soft-hover\",\n  \"success-soft-press\",\n  \"success-text\",\n  \"on-success\",\n  \"on-success-soft\",\n  \"success-edge\",\n  \"success-edge-soft\",\n  \"caution\",\n  \"caution-hover\",\n  \"caution-press\",\n  \"caution-soft\",\n  \"caution-soft-hover\",\n  \"caution-soft-press\",\n  \"caution-text\",\n  \"on-caution\",\n  \"on-caution-soft\",\n  \"caution-edge\",\n  \"caution-edge-soft\",\n  \"critical\",\n  \"critical-hover\",\n  \"critical-press\",\n  \"critical-soft\",\n  \"critical-soft-hover\",\n  \"critical-soft-press\",\n  \"critical-text\",\n  \"on-critical\",\n  \"on-critical-soft\",\n  \"critical-edge\",\n  \"critical-edge-soft\",\n  \"control-off\",\n  \"content\",\n  \"content-muted\",\n  \"content-muted-solid\",\n  \"content-faint\",\n  \"content-off\",\n  \"content-prose\",\n  \"on-contrast\",\n  \"on-contrast-muted\",\n  \"edge-on-contrast\",\n  \"edge\",\n  \"edge-soft\",\n  \"edge-strong\",\n  \"edge-strong-solid\",\n  \"edge-invert\",\n  \"white-fill\",\n  \"black-fill\",\n  \"white-transparent\",\n  \"black-transparent\",\n  \"provider-bitbucket\",\n  \"provider-cloudflare\",\n  \"provider-aws\",\n];\n\nconst textSizes = [\n  \"caption-xs\",\n  \"caption-sm\",\n  \"caption-base\",\n  \"caption-lg\",\n  \"body-sm\",\n  \"body-base\",\n  \"body-lg\",\n  \"heading-1\",\n  \"heading-2\",\n  \"heading-3\",\n  \"heading-4\",\n  \"heading-5\",\n  \"heading-6\",\n  \"code-xs\",\n  \"code-sm\",\n];\n\nexport const cn = createCn({\n  extend: {\n    theme: {\n      color: colors,\n      font: [\"departure\", \"geist\"],\n      radius: [\"xs\", \"sm\", \"md\", \"lg\", \"xl\", \"2xl\", \"3xl\", \"4xl\", \"5xl\", \"chip\", \"control\", \"pan\", \"pan-inner\", \"sheet\", \"bar\"],\n      spacing: [\"hair\", \"inset\", \"tight\", \"snug\", \"cozy\", \"roomy\", \"loose\", \"section\", \"gutter\", \"control-xs\", \"control-sm\", \"control-md\", \"control-lg\"],\n      shadow: [\"hairline\", \"raised\", \"floating\", \"overlay\"],\n      ease: [\"out-quad\", \"out-cubic\", \"out-quint\", \"in-out-cubic\", \"glide\", \"snap\", \"pop\", \"sway\"],\n    },\n    classGroups: {\n      \"font-size\": [{ text: textSizes }],\n    },\n  },\n});\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/lib/utils.ts"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-focus-ring": "var(--focus-ring)"
+    },
+    "light": {
+      "gray-a11": "#0000009b",
+      "gray-a12": "#000000df",
+      "blue-a8": "#0084e6a1",
+      "blue-a9": "#0090ff",
+      "ground": "#fff",
+      "focus-ring": "var(--blue-a8)",
+      "content": "var(--gray-a12)",
+      "content-muted": "var(--gray-a11)",
+      "lib-ink": "var(--content)",
+      "lib-muted": "var(--content-muted)"
+    },
+    "dark": {
+      "gray-a11": "#ffffffaf",
+      "gray-a12": "#ffffffed",
+      "blue-a8": "#3094feb9",
+      "blue-a9": "#0090ff",
+      "ground": "oklch(15% 0 0)",
+      "focus-ring": "var(--blue-a9)",
+      "content": "var(--gray-a12)",
+      "content-muted": "var(--gray-a11)"
+    }
+  },
+  "css": {
+    "@utility micro-tint": {
+      ":root:not(.dark) &": {
+        "background-color": "rgb(17 24 39 / 5%)"
+      }
+    }
+  },
+  "type": "registry:ui"
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drop-accordion",
+  "title": "Drop Accordion",
+  "description": "An accordion whose rows have weight. Open one and everything under it is let go: the rows drop, bottom one first, and land on each other with a knock, uncovering the words behind them. Close it and they're thrown back up against it. They never pass through each other, however fast you click.",
+  "dependencies": [
+    "cn@0.5.1",
+    "cuelume@0.2.10",
+    "lucide-react@1.66.0",
+    "motion@12.43.0"
+  ],
+  "files": [
+    {
+      "path": "src/components/lib/micro/drop-accordion/drop-accordion.tsx",
+      "content": "\"use client\";\n\nimport { Plus } from \"lucide-react\";\nimport { animate, motion, motionValue, useTransform, type MotionValue } from \"motion/react\";\nimport { play as cue } from \"cuelume\";\nimport * as React from \"react\";\nimport { useReduceMotion } from \"../../shared/use-reduce-motion\";\nimport { cn } from \"../../../../lib/utils\";\n\nexport type DropAccordionItem = { id: string; title: string; content: React.ReactNode };\n\nexport type DropAccordionProps = {\n  items: DropAccordionItem[];\n  /** The row open at first. */\n  defaultOpen?: string | null;\n  onOpenChange?: (id: string | null) => void;\n  className?: string;\n};\n\nconst ROW = 48;\nconst GAP = 4;\n/** Seconds between one row letting go and the next one up. */\nconst LAG = 0.028;\n\nconst useIsomorphicLayoutEffect = typeof window === \"undefined\" ? React.useEffect : React.useLayoutEffect;\n\n/** Where row `i` is drawn: where it is heading, but never up inside the ones above it. */\nfunction useTop(aims: MotionValue<number>[], i: number) {\n  return useTransform(() => {\n    let y = aims[0].get();\n    for (let k = 1; k <= i; k++) y = Math.max(aims[k].get(), y + ROW + GAP);\n    return y;\n  });\n}\n\nfunction Row({\n  item,\n  index,\n  aims,\n  open,\n  live,\n  onToggle,\n  measure,\n}: {\n  item: DropAccordionItem;\n  index: number;\n  aims: MotionValue<number>[];\n  open: boolean;\n  /** Open, or the last one that was. The others stay blank when the rows part on the way past. */\n  live: boolean;\n  onToggle: () => void;\n  measure: (el: HTMLElement | null) => void;\n}) {\n  const id = React.useId();\n  const top = useTop(aims, index);\n  const below = useTop(aims, index + 1);\n  const room = useTransform(() => Math.max(0, below.get() - top.get() - ROW));\n  const shown = useTransform(room, (r): \"visible\" | \"hidden\" => (r > GAP + 0.5 ? \"visible\" : \"hidden\"));\n  return (\n    <motion.div className=\"absolute inset-x-0 top-0\" style={{ y: top }}>\n      <h3 className=\"m-0\">\n        <button\n          type=\"button\"\n          id={`${id}-button`}\n          aria-expanded={open}\n          aria-controls={`${id}-panel`}\n          onClick={onToggle}\n          className=\"relative z-1 flex w-full cursor-pointer touch-manipulation items-center justify-between gap-3 rounded-[14px] bg-(--lib-field) pr-4 pl-4 text-left text-[15px] font-medium text-(--lib-ink) outline-2 -outline-offset-2 outline-transparent select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-focus-ring\"\n          style={{ height: ROW }}\n        >\n          <span className=\"truncate\">{item.title}</span>\n          <Plus\n            aria-hidden\n            strokeWidth={2.25}\n            className={cn(\n              \"size-4 shrink-0 text-(--lib-muted) transition-transform duration-300 ease-[cubic-bezier(.3,1.6,.5,1)] motion-reduce:transition-none\",\n              open && \"rotate-45\",\n            )}\n          />\n        </button>\n      </h3>\n      {/* The words don't move: the rows underneath fall away from in front of them. */}\n      <motion.div className=\"absolute inset-x-0 overflow-hidden\" style={{ top: ROW, height: room, visibility: shown }}>\n        <div\n          ref={measure}\n          id={`${id}-panel`}\n          role=\"region\"\n          aria-labelledby={`${id}-button`}\n          inert={!open}\n          className={cn(\"px-4 pt-3 pb-4 text-[14px] leading-[1.55] text-pretty text-(--lib-muted) transition-opacity duration-100\", !live && \"opacity-0\")}\n        >\n          {item.content}\n        </div>\n      </motion.div>\n    </motion.div>\n  );\n}\n\n/**\n * An accordion whose rows have weight. Open one and everything below it is let go: the rows drop,\n * bottom one first, and land on each other with a knock. Close it and they are thrown back up\n * against it. Rows never pass through each other, whatever they are interrupted by.\n */\nexport function DropAccordion({ items, defaultOpen = null, onOpenChange, className }: DropAccordionProps) {\n  const [open, setOpen] = React.useState<string | null>(defaultOpen);\n  return (\n    // A different set of rows is a different stack.\n    <Stack\n      key={items.map((item) => item.id).join()}\n      items={items}\n      open={open}\n      onToggle={(id) => {\n        const next = open === id ? null : id;\n        cue(\"toggle\", { direction: next ? \"forward\" : \"back\" });\n        setOpen(next);\n        onOpenChange?.(next);\n      }}\n      className={className}\n    />\n  );\n}\n\nfunction Stack({\n  items,\n  open,\n  onToggle,\n  className,\n}: {\n  items: DropAccordionItem[];\n  open: string | null;\n  onToggle: (id: string) => void;\n  className?: string;\n}) {\n  const reduce = useReduceMotion();\n  const count = items.length;\n  const at = items.findIndex((item) => item.id === open);\n  const [turn, setTurn] = React.useState<{ open: string | null; last: string | null }>({ open, last: null });\n  if (turn.open !== open) setTurn({ open, last: turn.open });\n  const panels = React.useRef<(HTMLElement | null)[]>([]);\n  // Measured once it is on the page, and again whenever the words wrap differently.\n  const [tall, setTall] = React.useState<number[]>(() => items.map(() => 0));\n\n  useIsomorphicLayoutEffect(() => {\n    const read = () =>\n      setTall((before) => {\n        const next = panels.current.slice(0, count).map((el) => el?.offsetHeight ?? 0);\n        return next.every((h, i) => h === before[i]) ? before : next;\n      });\n    read();\n    const watch = new ResizeObserver(read);\n    panels.current.forEach((el) => el && watch.observe(el));\n    return () => watch.disconnect();\n  }, [count]);\n\n  /** Where row `i` rests; row `count` is the floor. */\n  const rest = React.useCallback((i: number) => i * (ROW + GAP) + (at >= 0 && i > at ? tall[at] : 0), [at, tall]);\n\n  // Each row heads for its own place, in `aims`. The last of them is the floor.\n  const [aims] = React.useState(() => Array.from({ length: count + 1 }, (_, i) => motionValue(i * (ROW + GAP))));\n  const floor = useTop(aims, count);\n  const height = useTransform(floor, (y) => y - GAP);\n  const was = React.useRef<{ at: number; ready: boolean }>({ at, ready: false });\n\n  useIsomorphicLayoutEffect(() => {\n    const before = was.current;\n    const ready = tall.some(Boolean);\n    const turned = before.ready && before.at !== at;\n    was.current = { at, ready };\n    if (!turned || reduce) {\n      aims.forEach((aim, i) => aim.jump(rest(i)));\n      return;\n    }\n    aims.forEach((aim, i) => {\n      const to = rest(i);\n      const far = to - aim.get();\n      if (Math.abs(far) < 0.5) {\n        if (aim.isAnimating()) aim.jump(to);\n        return;\n      }\n      const fall = Math.min(0.3, 0.12 + Math.sqrt(Math.abs(far)) * 0.0105);\n      if (far > 0) {\n        // Let go from the bottom up. Falling is distance by time squared; then one low bounce.\n        const hop = Math.min(9, 3 + far * 0.05) * (i === count ? 0.35 : 1);\n        animate(aim, [null, to, to - hop, to], {\n          delay: (count - i) * LAG,\n          duration: fall + 0.2,\n          times: [0, fall / (fall + 0.2), (fall + 0.09) / (fall + 0.2), 1],\n          ease: [[0.33, 0, 0.67, 0.33], \"easeOut\", \"easeIn\"],\n        });\n      } else {\n        // Thrown up from the top down. Each stops dead against the one above and drops back a touch.\n        animate(aim, [null, to, to + 5, to], {\n          delay: Math.max(0, i - 1 - Math.max(0, at)) * LAG * 0.7,\n          duration: fall + 0.22,\n          times: [0, fall / (fall + 0.22), (fall + 0.1) / (fall + 0.22), 1],\n          ease: [[0.4, 0.2, 0.7, 0.8], \"easeOut\", \"easeInOut\"],\n        });\n      }\n    });\n  }, [at, tall, reduce, rest, aims, count]);\n\n  return (\n    <div className={cn(\"w-full rounded-[20px] micro-panel [--panel:var(--lib-tray)] p-1.5\", className)}>\n      <motion.div className=\"relative\" style={{ height }}>\n        {items.map((item, i) => (\n          <Row\n            key={item.id}\n            item={item}\n            index={i}\n            aims={aims}\n            open={item.id === open}\n            live={item.id === open || item.id === turn.last}\n            onToggle={() => onToggle(item.id)}\n            measure={(el) => {\n              panels.current[i] = el;\n            }}\n          />\n        ))}\n      </motion.div>\n    </div>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/micro/drop-accordion/drop-accordion.tsx"
+    },
+    {
+      "path": "src/components/lib/shared/use-reduce-motion.ts",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { useReducedMotion } from \"motion/react\";\n\n/**\n * Whether to cut motion short, from the system's reduced-motion setting. Unlike\n * Motion's useReducedMotion, it answers false until the page has hydrated: the server\n * can't know the setting, so the first client render has to match what it rendered,\n * or React reports a hydration mismatch. Anything rendered differently under reduced\n * motion (an initial state, a press effect) switches over just after.\n */\nexport function useReduceMotion() {\n  const reduce = useReducedMotion();\n  const [hydrated, setHydrated] = useState(false);\n  useEffect(() => setHydrated(true), []);\n  return hydrated && !!reduce;\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "content": "import { createCn } from \"cn/config\";\n\nconst colors = [\n  \"ground\",\n  \"canvas\",\n  \"plate\",\n  \"plate-sunk\",\n  \"popup\",\n  \"card\",\n  \"well\",\n  \"contrast\",\n  \"control\",\n  \"control-hover\",\n  \"control-press\",\n  \"control-on-well\",\n  \"control-on-invert\",\n  \"control-on-plate-soft\",\n  \"control-on-plate-soft-hover\",\n  \"control-on-plate-bold\",\n  \"control-on-plate-bold-hover\",\n  \"ghost-hover\",\n  \"ghost-press\",\n  \"invert\",\n  \"invert-hover\",\n  \"invert-press\",\n  \"on-invert\",\n  \"signal\",\n  \"signal-hover\",\n  \"signal-press\",\n  \"signal-off\",\n  \"signal-soft\",\n  \"signal-soft-hover\",\n  \"signal-soft-press\",\n  \"signal-text\",\n  \"on-signal\",\n  \"on-signal-soft\",\n  \"signal-edge\",\n  \"signal-edge-soft\",\n  \"focus-ring\",\n  \"success\",\n  \"success-hover\",\n  \"success-press\",\n  \"success-soft\",\n  \"success-soft-hover\",\n  \"success-soft-press\",\n  \"success-text\",\n  \"on-success\",\n  \"on-success-soft\",\n  \"success-edge\",\n  \"success-edge-soft\",\n  \"caution\",\n  \"caution-hover\",\n  \"caution-press\",\n  \"caution-soft\",\n  \"caution-soft-hover\",\n  \"caution-soft-press\",\n  \"caution-text\",\n  \"on-caution\",\n  \"on-caution-soft\",\n  \"caution-edge\",\n  \"caution-edge-soft\",\n  \"critical\",\n  \"critical-hover\",\n  \"critical-press\",\n  \"critical-soft\",\n  \"critical-soft-hover\",\n  \"critical-soft-press\",\n  \"critical-text\",\n  \"on-critical\",\n  \"on-critical-soft\",\n  \"critical-edge\",\n  \"critical-edge-soft\",\n  \"control-off\",\n  \"content\",\n  \"content-muted\",\n  \"content-muted-solid\",\n  \"content-faint\",\n  \"content-off\",\n  \"content-prose\",\n  \"on-contrast\",\n  \"on-contrast-muted\",\n  \"edge-on-contrast\",\n  \"edge\",\n  \"edge-soft\",\n  \"edge-strong\",\n  \"edge-strong-solid\",\n  \"edge-invert\",\n  \"white-fill\",\n  \"black-fill\",\n  \"white-transparent\",\n  \"black-transparent\",\n  \"provider-bitbucket\",\n  \"provider-cloudflare\",\n  \"provider-aws\",\n];\n\nconst textSizes = [\n  \"caption-xs\",\n  \"caption-sm\",\n  \"caption-base\",\n  \"caption-lg\",\n  \"body-sm\",\n  \"body-base\",\n  \"body-lg\",\n  \"heading-1\",\n  \"heading-2\",\n  \"heading-3\",\n  \"heading-4\",\n  \"heading-5\",\n  \"heading-6\",\n  \"code-xs\",\n  \"code-sm\",\n];\n\nexport const cn = createCn({\n  extend: {\n    theme: {\n      color: colors,\n      font: [\"departure\", \"geist\"],\n      radius: [\"xs\", \"sm\", \"md\", \"lg\", \"xl\", \"2xl\", \"3xl\", \"4xl\", \"5xl\", \"chip\", \"control\", \"pan\", \"pan-inner\", \"sheet\", \"bar\"],\n      spacing: [\"hair\", \"inset\", \"tight\", \"snug\", \"cozy\", \"roomy\", \"loose\", \"section\", \"gutter\", \"control-xs\", \"control-sm\", \"control-md\", \"control-lg\"],\n      shadow: [\"hairline\", \"raised\", \"floating\", \"overlay\"],\n      ease: [\"out-quad\", \"out-cubic\", \"out-quint\", \"in-out-cubic\", \"glide\", \"snap\", \"pop\", \"sway\"],\n    },\n    classGroups: {\n      \"font-size\": [{ text: textSizes }],\n    },\n  },\n});\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/lib/utils.ts"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-focus-ring": "var(--focus-ring)"
+    },
+    "light": {
+      "gray-a11": "#0000009b",
+      "gray-a12": "#000000df",
+      "blue-a8": "#0084e6a1",
+      "blue-a9": "#0090ff",
+      "ground": "#fff",
+      "focus-ring": "var(--blue-a8)",
+      "content": "var(--gray-a12)",
+      "content-muted": "var(--gray-a11)",
+      "lib-tray": "#e8e8ea",
+      "lib-field": "#ffffff",
+      "lib-ink": "var(--content)",
+      "lib-muted": "var(--content-muted)",
+      "micro-1": "#f3f4f6",
+      "micro-2": "#e9ebef",
+      "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)",
+      "micro-stroke": "rgb(23 23 23 / 14%)",
+      "micro-goo-edge": "drop-shadow(0 0 0.4px rgb(23 23 23 / 32%)) drop-shadow(0 1px 1px rgb(20 20 20 / 5%))",
+      "m-fill": "var(--micro-1)",
+      "m-over": "var(--micro-2)",
+      "m-lift": "var(--micro-edge)",
+      "m-stroke": "var(--micro-stroke)"
+    },
+    "dark": {
+      "gray-a11": "#ffffffaf",
+      "gray-a12": "#ffffffed",
+      "blue-a8": "#3094feb9",
+      "blue-a9": "#0090ff",
+      "ground": "oklch(15% 0 0)",
+      "focus-ring": "var(--blue-a9)",
+      "content": "var(--gray-a12)",
+      "content-muted": "var(--gray-a11)",
+      "lib-tray": "#1b1b1e",
+      "lib-field": "#26262a",
+      "micro-edge": "0 0 #0000",
+      "micro-stroke": "transparent",
+      "micro-goo-edge": "drop-shadow(0 0 #0000)"
+    }
+  },
+  "css": {
+    ":root:not(.dark) .micro-panel > *": {
+      "--m-fill": "var(--micro-1)",
+      "--m-over": "var(--micro-2)",
+      "--m-lift": "0 0 #0000",
+      "--m-stroke": "transparent",
+      "--micro-goo-edge": "drop-shadow(0 0 #0000)"
+    },
+    "@layer components": {
+      ".micro-well, .micro-panel": {
+        "background-color": "var(--panel, color-mix(in oklab, var(--lib-ink) var(--raised, 9%), var(--ground)))"
+      },
+      ":root:not(.dark) .micro-panel": {
+        "background-color": "#fff",
+        "box-shadow": "var(--micro-edge)"
+      }
+    }
+  },
+  "type": "registry:ui"
+}

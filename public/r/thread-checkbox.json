@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "thread-checkbox",
+  "title": "Thread Checkbox",
+  "description": "A checkbox drawn with one line. Tick it and the outline comes loose, runs round the box and pulls itself into the tick; untick it and the line goes back the way it came. A real checkbox underneath.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "cn@0.5.1",
+    "cuelume@0.2.10",
+    "motion@12.43.0"
+  ],
+  "files": [
+    {
+      "path": "src/components/lib/micro/thread-checkbox/thread-checkbox.tsx",
+      "content": "\"use client\";\n\nimport { play as cue } from \"cuelume\";\nimport * as React from \"react\";\nimport { animate, motion, useMotionValue, useTransform } from \"motion/react\";\nimport { Checkbox } from \"@ui-sdk/react/checkbox\";\nimport { useReduceMotion } from \"../../shared/use-reduce-motion\";\nimport { cn } from \"../../../../lib/utils\";\n\nconst FOCUS =\n  \"outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus-ring [-webkit-tap-highlight-color:transparent]\";\n\n// One line: round the box from a third of the way down its left side, back to there, in, and through the tick.\nconst ROUND = 65.7;\nconst WAY_IN = 6.25;\nconst TICK = 14;\nconst LINE = ROUND + WAY_IN + TICK;\nconst THREAD =\n  \"M1.5 8.5V14.5A6 6 0 0 0 7.5 20.5H14.5A6 6 0 0 0 20.5 14.5V7.5A6 6 0 0 0 14.5 1.5H7.5A6 6 0 0 0 1.5 7.5V8.5C1.5 10.5 4 10.3 6.6 11.3L10 14.8L15.6 7.6\";\n\n/** The outline of the box comes loose, runs round and pulls itself into the tick. */\nexport function ThreadCheckbox({\n  defaultChecked = false,\n  onCheckedChange,\n  children,\n}: {\n  defaultChecked?: boolean;\n  onCheckedChange?: (checked: boolean) => void;\n  children: React.ReactNode;\n}) {\n  const reduce = useReduceMotion();\n  const [checked, setChecked] = React.useState(defaultChecked);\n  const pull = useMotionValue(defaultChecked ? 1 : 0);\n\n  React.useEffect(() => {\n    const to = checked ? 1 : 0;\n    if (reduce) {\n      pull.set(to);\n      return;\n    }\n    const controls = animate(pull, to, { duration: checked ? 0.46 : 0.4, ease: [0.45, 0.05, 0.2, 1] });\n    return () => controls.stop();\n  }, [checked, pull, reduce]);\n\n  // The tail follows the head; the head is already at the end of the box when it sets off.\n  const tail = useTransform(pull, (t) => -(ROUND + WAY_IN) * t);\n  const dash = useTransform(pull, (t) => {\n    const head = ROUND + (LINE - ROUND) * Math.min(1, t * 1.35);\n    return `${head - (ROUND + WAY_IN) * t} 200`;\n  });\n  const fill = useTransform(pull, [0.3, 0.95], [0, 1]);\n  const size = useTransform(pull, [0.3, 1], [0.55, 1]);\n  const stroke = useTransform(\n    pull,\n    (t) => `color-mix(in oklab, var(--lib-field) ${Math.round(Math.min(1, Math.max(0, (t - 0.45) / 0.3)) * 100)}%, var(--thread))`,\n  );\n\n  return (\n    <label className=\"flex cursor-pointer items-center gap-2.5 text-[14px] font-medium text-(--lib-ink) select-none\">\n      <Checkbox\n        checked={checked}\n        onCheckedChange={(next) => {\n          cue(\"select\", { direction: next ? \"forward\" : \"back\" });\n          setChecked(!!next);\n          onCheckedChange?.(!!next);\n        }}\n        className={cn(\"block size-[22px] shrink-0 rounded-[7px]\", FOCUS)}\n      >\n        <svg\n          viewBox=\"0 0 22 22\"\n          fill=\"none\"\n          aria-hidden\n          className=\"size-full overflow-visible [--thread:color-mix(in_oklab,var(--lib-ink)_42%,var(--lib-tray))]\"\n        >\n          <motion.rect x=\"0.5\" y=\"0.5\" width=\"21\" height=\"21\" rx=\"7\" fill=\"var(--lib-ink)\" style={{ opacity: fill, scale: size }} />\n          <motion.path\n            d={THREAD}\n            strokeWidth=\"2\"\n            strokeLinecap=\"round\"\n            strokeLinejoin=\"round\"\n            style={{ stroke, strokeDasharray: dash, strokeDashoffset: tail }}\n          />\n        </svg>\n      </Checkbox>\n      {children}\n    </label>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/micro/thread-checkbox/thread-checkbox.tsx"
+    },
+    {
+      "path": "src/components/lib/shared/use-reduce-motion.ts",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { useReducedMotion } from \"motion/react\";\n\n/**\n * Whether to cut motion short, from the system's reduced-motion setting. Unlike\n * Motion's useReducedMotion, it answers false until the page has hydrated: the server\n * can't know the setting, so the first client render has to match what it rendered,\n * or React reports a hydration mismatch. Anything rendered differently under reduced\n * motion (an initial state, a press effect) switches over just after.\n */\nexport function useReduceMotion() {\n  const reduce = useReducedMotion();\n  const [hydrated, setHydrated] = useState(false);\n  useEffect(() => setHydrated(true), []);\n  return hydrated && !!reduce;\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "content": "import { createCn } from \"cn/config\";\n\nconst colors = [\n  \"ground\",\n  \"canvas\",\n  \"plate\",\n  \"plate-sunk\",\n  \"popup\",\n  \"card\",\n  \"well\",\n  \"contrast\",\n  \"control\",\n  \"control-hover\",\n  \"control-press\",\n  \"control-on-well\",\n  \"control-on-invert\",\n  \"control-on-plate-soft\",\n  \"control-on-plate-soft-hover\",\n  \"control-on-plate-bold\",\n  \"control-on-plate-bold-hover\",\n  \"ghost-hover\",\n  \"ghost-press\",\n  \"invert\",\n  \"invert-hover\",\n  \"invert-press\",\n  \"on-invert\",\n  \"signal\",\n  \"signal-hover\",\n  \"signal-press\",\n  \"signal-off\",\n  \"signal-soft\",\n  \"signal-soft-hover\",\n  \"signal-soft-press\",\n  \"signal-text\",\n  \"on-signal\",\n  \"on-signal-soft\",\n  \"signal-edge\",\n  \"signal-edge-soft\",\n  \"focus-ring\",\n  \"success\",\n  \"success-hover\",\n  \"success-press\",\n  \"success-soft\",\n  \"success-soft-hover\",\n  \"success-soft-press\",\n  \"success-text\",\n  \"on-success\",\n  \"on-success-soft\",\n  \"success-edge\",\n  \"success-edge-soft\",\n  \"caution\",\n  \"caution-hover\",\n  \"caution-press\",\n  \"caution-soft\",\n  \"caution-soft-hover\",\n  \"caution-soft-press\",\n  \"caution-text\",\n  \"on-caution\",\n  \"on-caution-soft\",\n  \"caution-edge\",\n  \"caution-edge-soft\",\n  \"critical\",\n  \"critical-hover\",\n  \"critical-press\",\n  \"critical-soft\",\n  \"critical-soft-hover\",\n  \"critical-soft-press\",\n  \"critical-text\",\n  \"on-critical\",\n  \"on-critical-soft\",\n  \"critical-edge\",\n  \"critical-edge-soft\",\n  \"control-off\",\n  \"content\",\n  \"content-muted\",\n  \"content-muted-solid\",\n  \"content-faint\",\n  \"content-off\",\n  \"content-prose\",\n  \"on-contrast\",\n  \"on-contrast-muted\",\n  \"edge-on-contrast\",\n  \"edge\",\n  \"edge-soft\",\n  \"edge-strong\",\n  \"edge-strong-solid\",\n  \"edge-invert\",\n  \"white-fill\",\n  \"black-fill\",\n  \"white-transparent\",\n  \"black-transparent\",\n  \"provider-bitbucket\",\n  \"provider-cloudflare\",\n  \"provider-aws\",\n];\n\nconst textSizes = [\n  \"caption-xs\",\n  \"caption-sm\",\n  \"caption-base\",\n  \"caption-lg\",\n  \"body-sm\",\n  \"body-base\",\n  \"body-lg\",\n  \"heading-1\",\n  \"heading-2\",\n  \"heading-3\",\n  \"heading-4\",\n  \"heading-5\",\n  \"heading-6\",\n  \"code-xs\",\n  \"code-sm\",\n];\n\nexport const cn = createCn({\n  extend: {\n    theme: {\n      color: colors,\n      font: [\"departure\", \"geist\"],\n      radius: [\"xs\", \"sm\", \"md\", \"lg\", \"xl\", \"2xl\", \"3xl\", \"4xl\", \"5xl\", \"chip\", \"control\", \"pan\", \"pan-inner\", \"sheet\", \"bar\"],\n      spacing: [\"hair\", \"inset\", \"tight\", \"snug\", \"cozy\", \"roomy\", \"loose\", \"section\", \"gutter\", \"control-xs\", \"control-sm\", \"control-md\", \"control-lg\"],\n      shadow: [\"hairline\", \"raised\", \"floating\", \"overlay\"],\n      ease: [\"out-quad\", \"out-cubic\", \"out-quint\", \"in-out-cubic\", \"glide\", \"snap\", \"pop\", \"sway\"],\n    },\n    classGroups: {\n      \"font-size\": [{ text: textSizes }],\n    },\n  },\n});\n",
+      "type": "registry:ui",
+      "target": "@ui/sick-ui/lib/utils.ts"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-focus-ring": "var(--focus-ring)"
+    },
+    "light": {
+      "gray-a12": "#000000df",
+      "blue-a8": "#0084e6a1",
+      "blue-a9": "#0090ff",
+      "focus-ring": "var(--blue-a8)",
+      "content": "var(--gray-a12)",
+      "lib-tray": "#e8e8ea",
+      "lib-field": "#ffffff",
+      "lib-ink": "var(--content)"
+    },
+    "dark": {
+      "gray-a12": "#ffffffed",
+      "blue-a8": "#3094feb9",
+      "blue-a9": "#0090ff",
+      "focus-ring": "var(--blue-a9)",
+      "content": "var(--gray-a12)",
+      "lib-tray": "#1b1b1e",
+      "lib-field": "#26262a"
+    }
+  },
+  "type": "registry:ui"
+}

@@ -11,6 +11,7 @@ Notable changes to Sick UI. Newest first.
 
 ### Added
 
+- 20 micro-interactions: Bulk Table, Cradle Avatars, Domino Rating, Drop Accordion, Duck Tabs, Flood Button, Folder Breadcrumb, Homing Select, Jack-in-the-box Tooltip, Magnet Dropzone, Rubber Splitter, Slip Switch, Stretch Pagination, Tape Progress, Tear-off Calendar, Thread Checkbox, Toast Pile, Toss Radio, Trapdoor Field and Water Number.
 - Third-party notices for Motion Primitives and Radix Colors.
 - MCP guide, code of conduct, changelog and instructions for coding agents.
 

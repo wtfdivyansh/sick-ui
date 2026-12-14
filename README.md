@@ -1,6 +1,6 @@
 # Sick UI
 
-20 animated React components that move like real objects. Install one with the shadcn CLI and the source is yours to change.
+40 animated React components that move like real objects. Install one with the shadcn CLI and the source is yours to change.
 
 <table>
   <tr>
@@ -39,7 +39,7 @@ To install by name instead, add Sick UI to `components.json`, next to any regist
 npx shadcn@4.23.0 add @sick/rolling-switch
 ```
 
-The CLI also installs the packages a component needs. Some components add Tailwind variables to your stylesheet. Add `--dry-run` to see the changes first.
+The CLI also installs the packages a component needs. Some components add Tailwind variables and a few shared styles to your stylesheet. Add `--dry-run` to see the changes first.
 
 ## Import it
 
@@ -81,6 +81,33 @@ Dark mode follows the `.dark` class on a parent element.
 | [Spotlight Search](src/components/lib/spotlight-search/SpotlightSearch.tsx) | Search with category shortcuts | `spotlight-search` | `SpotlightSearch` |
 | [Task List](src/components/lib/task-list/TaskList.tsx) | Tasks crossed out with a pen stroke | `task-list` | `TaskList` |
 | [Verify Pill](src/components/lib/morph-shell/verify-pill/verify-pill.tsx) | A pill that opens into a code, then a check | `verify-pill` | `VerifyPill` |
+
+### Micro-interactions
+
+Everyday controls, each with one physical movement.
+
+| Component | What it does | Install name | Import |
+| --- | --- | --- | --- |
+| [Bulk Table](src/components/lib/micro/bulk-table/bulk-table.tsx) | A table whose selection stretches like a rubber sheet | `bulk-table` | `BulkTable` |
+| [Cradle Avatars](src/components/lib/micro/cradle-avatars/cradle-avatars.tsx) | An avatar group that knocks like a Newton's cradle | `cradle-avatars` | `CradleAvatars` |
+| [Domino Rating](src/components/lib/micro/domino-rating/domino-rating.tsx) | Stars that tip into each other like dominoes | `domino-rating` | `DominoRating` |
+| [Drop Accordion](src/components/lib/micro/drop-accordion/drop-accordion.tsx) | Rows with weight that drop to uncover the answer | `drop-accordion` | `DropAccordion` |
+| [Duck Tabs](src/components/lib/micro/duck-tabs/duck-tabs.tsx) | A pill that ducks under and comes up at the next tab | `duck-tabs` | `DuckTabs` |
+| [Flood Button](src/components/lib/micro/flood-button/flood-button.tsx) | A follow button that floods from where you pressed | `flood-button` | `FloodButton` |
+| [Folder Breadcrumb](src/components/lib/micro/folder-breadcrumb/folder-breadcrumb.tsx) | A path shown as a stack of folders | `folder-breadcrumb` | `FolderBreadcrumb` |
+| [Homing Select](src/components/lib/micro/homing-select/homing-select.tsx) | The row you choose flies up and becomes the button | `homing-select` | `HomingSelect` |
+| [Jack-in-the-box Tooltip](src/components/lib/micro/jack-tooltip/jack-tooltip.tsx) | A tooltip that springs out of its button | `jack-tooltip` | `JackTooltip` |
+| [Magnet Dropzone](src/components/lib/micro/magnet-dropzone/magnet-dropzone.tsx) | A drop area that reaches for your files | `magnet-dropzone` | `MagnetDropzone` |
+| [Rubber Splitter](src/components/lib/micro/rubber-splitter/rubber-splitter.tsx) | Two panes with a divider that bends and twangs | `rubber-splitter` | `RubberSplitter` |
+| [Slip Switch](src/components/lib/micro/slip-switch/slip-switch.tsx) | A switch whose track slides past the knob | `slip-switch` | `SlipSwitch` |
+| [Stretch Pagination](src/components/lib/micro/stretch-pagination/stretch-pagination.tsx) | A page marker that stretches to the next number | `stretch-pagination` | `StretchPagination` |
+| [Tape Progress](src/components/lib/micro/tape-progress/tape-progress.tsx) | A progress bar that pulls out like a tape measure | `tape-progress` | `TapeProgress` |
+| [Tear-off Calendar](src/components/lib/micro/tear-calendar/tear-calendar.tsx) | A date picker whose months tear off | `tear-calendar` | `TearCalendar` |
+| [Thread Checkbox](src/components/lib/micro/thread-checkbox/thread-checkbox.tsx) | The outline unwinds and becomes the tick | `thread-checkbox` | `ThreadCheckbox` |
+| [Toast Pile](src/components/lib/micro/toast-pile/toast-pile.tsx) | Toasts that pile up and can be flicked away | `toast-pile` | `ToastPile` |
+| [Toss Radio](src/components/lib/micro/toss-radio/toss-radio.tsx) | One dot, thrown to the option you choose | `toss-radio` | `TossRadio` |
+| [Trapdoor Field](src/components/lib/micro/trapdoor-field/trapdoor-field.tsx) | Clear it and the letters fall through the floor | `trapdoor-field` | `TrapdoorField` |
+| [Water Number](src/components/lib/micro/water-number/water-number.tsx) | A number field that fills with water | `water-number` | `WaterNumber` |
 
 Props are typed at the top of each source file. Some components need your data, such as `songs` for Music Pill.
 
