@@ -47,9 +47,9 @@
       "dc-dot-active": "var(--lib-ink)",
       "dc-focus": "var(--focus-ring)",
       "dc-gallery-scrim": "linear-gradient( to top, color-mix(in srgb, var(--lib-ink) 45%, transparent), transparent )",
-      "lib-tray": "#e8e8ea",
+      "lib-tray": "#f0f0f1",
       "lib-field": "#ffffff",
-      "lib-layer": "#d8d8dc",
+      "lib-layer": "#e4e4e7",
       "lib-ink": "var(--content)",
       "lib-muted": "var(--content-muted)"
     },

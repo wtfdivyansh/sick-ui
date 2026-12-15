@@ -43,9 +43,9 @@
       "gray-a12": "#000000df",
       "content": "var(--gray-a12)",
       "content-muted": "var(--gray-a11)",
-      "lib-tray": "#e8e8ea",
+      "lib-tray": "#f0f0f1",
       "lib-field": "#ffffff",
-      "lib-layer": "#d8d8dc",
+      "lib-layer": "#e4e4e7",
       "lib-ink": "var(--content)",
       "lib-muted": "var(--content-muted)"
     },

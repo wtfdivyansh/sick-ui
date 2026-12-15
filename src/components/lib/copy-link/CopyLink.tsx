@@ -45,7 +45,7 @@ const COPY_LINK_CSS = `
    comes from --lib-*, with plain fallbacks. */
 :root {
   --cl-ink: var(--lib-ink, #171717);
-  --cl-tray: var(--lib-tray, #e8e8ea);
+  --cl-tray: var(--lib-tray, #f0f0f1);
   --cl-field: var(--lib-field, #ffffff);
   --cl-pad: var(--lib-pad, #ffffff);
 

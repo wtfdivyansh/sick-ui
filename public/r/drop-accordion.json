@@ -42,7 +42,7 @@
       "focus-ring": "var(--blue-a8)",
       "content": "var(--gray-a12)",
       "content-muted": "var(--gray-a11)",
-      "lib-tray": "#e8e8ea",
+      "lib-tray": "#f0f0f1",
       "lib-field": "#ffffff",
       "lib-ink": "var(--content)",
       "lib-muted": "var(--content-muted)",

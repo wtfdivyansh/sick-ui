@@ -129,7 +129,7 @@
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
           "lib-pad": "#ffffff",
           "lib-ink": "var(--content)",
@@ -230,8 +230,8 @@
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "lib-tray": "#e8e8ea",
-          "lib-layer": "#d8d8dc",
+          "lib-tray": "#f0f0f1",
+          "lib-layer": "#e4e4e7",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)"
         },
@@ -432,9 +432,9 @@
           "gray-a12": "#000000df",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
-          "lib-layer": "#d8d8dc",
+          "lib-layer": "#e4e4e7",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)"
         },
@@ -623,7 +623,7 @@
           "gd-track": "color-mix(in srgb, var(--lib-ink) 20%, transparent)",
           "gd-outline": "var(--lib-ink)",
           "gd-success": "#1f8a4c",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
           "lib-ink": "var(--content)"
         },
@@ -743,9 +743,9 @@
           "dc-dot-active": "var(--lib-ink)",
           "dc-focus": "var(--focus-ring)",
           "dc-gallery-scrim": "linear-gradient( to top, color-mix(in srgb, var(--lib-ink) 45%, transparent), transparent )",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
-          "lib-layer": "#d8d8dc",
+          "lib-layer": "#e4e4e7",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)"
         },
@@ -803,6 +803,11 @@
           "path": "src/components/lib/shared/use-reduce-motion.ts",
           "type": "registry:ui",
           "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/components/lib/shared/use-room.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-room.ts"
         },
         {
           "path": "src/components/lib/morph-kit/glyphs.tsx",
@@ -866,6 +871,11 @@
           "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
         },
         {
+          "path": "src/components/lib/shared/use-room.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-room.ts"
+        },
+        {
           "path": "src/components/lib/morph-kit/glyphs.tsx",
           "type": "registry:ui",
           "target": "@ui/sick-ui/components/lib/morph-kit/glyphs.tsx"
@@ -916,6 +926,11 @@
           "path": "src/components/lib/shared/use-reduce-motion.ts",
           "type": "registry:ui",
           "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/components/lib/shared/use-room.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-room.ts"
         },
         {
           "path": "src/components/lib/shared/inline-dialog-parts.tsx",
@@ -1032,6 +1047,75 @@
         },
         "dark": {
           "green-9": "#30a46c"
+        }
+      }
+    },
+    {
+      "name": "stargazers",
+      "type": "registry:ui",
+      "title": "Stargazers",
+      "description": "Everyone who starred a GitHub repo leaves a golden star as liquid orbs that splash into avatars.",
+      "dependencies": [
+        "@scritto/react@0.1.0",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "cn@0.5.1",
+        "cuelume@0.2.10",
+        "motion@12.43.0",
+        "react-icons@5.7.0",
+        "react-use-measure@2.1.7"
+      ],
+      "files": [
+        {
+          "path": "src/components/lib/stargazers/stargazers.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/stargazers/stargazers.tsx"
+        },
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/lib/utils.ts"
+        },
+        {
+          "path": "src/components/lib/shared/use-reduce-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/use-reduce-motion.ts"
+        },
+        {
+          "path": "src/components/lib/stargazers/face.tsx",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/stargazers/face.tsx"
+        },
+        {
+          "path": "src/components/lib/stargazers/goo.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/stargazers/goo.ts"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "gray-a11": "#0000009b",
+          "gray-a12": "#000000df",
+          "blue-a8": "#0084e6a1",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a8)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#f0f0f1",
+          "lib-field": "#ffffff",
+          "lib-ink": "var(--content)",
+          "lib-muted": "var(--content-muted)"
+        },
+        "dark": {
+          "gray-a11": "#ffffffaf",
+          "gray-a12": "#ffffffed",
+          "blue-a8": "#3094feb9",
+          "blue-a9": "#0090ff",
+          "focus-ring": "var(--blue-a9)",
+          "content": "var(--gray-a12)",
+          "content-muted": "var(--gray-a11)",
+          "lib-tray": "#1b1b1e",
+          "lib-field": "#26262a"
         }
       }
     },
@@ -1163,7 +1247,7 @@
           "blue-a9": "#0090ff",
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
           "lib-ink": "var(--content)",
           "micro-1": "#f3f4f6",
@@ -1253,7 +1337,7 @@
           "blue-a9": "#0090ff",
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
           "lib-ink": "var(--content)"
         },
@@ -1307,7 +1391,7 @@
           "blue-a9": "#0090ff",
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
           "lib-ink": "var(--content)"
         },
@@ -1363,7 +1447,7 @@
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)"
         },
@@ -1420,7 +1504,7 @@
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)",
@@ -1511,7 +1595,7 @@
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)",
           "micro-1": "#f3f4f6",
@@ -1916,7 +2000,7 @@
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)",
@@ -2068,7 +2152,7 @@
           "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)",
@@ -2141,7 +2225,7 @@
           "critical-text": "var(--tomato-a10)",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "lib-tray": "#e8e8ea",
+          "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)",
@@ -2600,8 +2684,8 @@
           "critical-text": "var(--tomato-a10)",
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
-          "lib-tray": "#e8e8ea",
-          "lib-layer": "#d8d8dc",
+          "lib-tray": "#f0f0f1",
+          "lib-layer": "#e4e4e7",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)",
           "micro-1": "#f3f4f6",

@@ -1,6 +1,6 @@
 # Sick UI
 
-39 animated React components that move like real objects. Install one with the shadcn CLI and the source is yours to change.
+40 animated React components that move like real objects. Install one with the shadcn CLI and the source is yours to change.
 
 <table>
   <tr>
@@ -78,6 +78,7 @@ Dark mode follows the `.dark` class on a parent element.
 | [Rolling Switch](src/components/lib/rolling-switch.tsx) | A switch whose knob rolls across the track | `rolling-switch` | default |
 | [Signature Pad](src/components/lib/signature-pad/SignaturePad.tsx) | A button that opens into an ink pad | `signature-pad` | default |
 | [Spotlight Search](src/components/lib/spotlight-search/SpotlightSearch.tsx) | Search with category shortcuts | `spotlight-search` | `SpotlightSearch` |
+| [Stargazers](src/components/lib/stargazers/stargazers.tsx) | Everyone who starred a repo bursts out of a golden star | `stargazers` | `Stargazers` |
 | [Task List](src/components/lib/task-list/TaskList.tsx) | Tasks crossed out with a pen stroke | `task-list` | `TaskList` |
 | [Verify Pill](src/components/lib/morph-shell/verify-pill/verify-pill.tsx) | A pill that opens into a code, then a check | `verify-pill` | `VerifyPill` |
 

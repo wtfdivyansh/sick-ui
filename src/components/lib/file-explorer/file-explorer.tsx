@@ -20,6 +20,7 @@ import {
 import { sleek } from "../sleek/sleek";
 import { cn } from "../../../lib/utils";
 import { useReduceMotion } from "../shared/use-reduce-motion";
+import { useRoom } from "../shared/use-room";
 import { useAct } from "../morph-kit/glyphs";
 import { Listbox, ListboxItem } from "@ui-sdk/react/listbox";
 import { InlineMenu, InlineMenuContent, InlineMenuItem, InlineMenuTrigger } from "../shared/inline-menu-parts";
@@ -99,7 +100,7 @@ const EASE_OUT = [0.32, 0.72, 0, 1] as const;
 
 /* ─── Geometry ──────────────────────────────────────────────────────────── */
 
-// 400 × 350 in every folder.
+// 400 × 350 in every folder, and narrower where there's less room.
 const W = 400;
 const HEAD = 48;
 const INSET = 6;
@@ -184,15 +185,23 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 type Flight = { n: number; id: string; name: string; from: { x: number; y: number }; to: { x: number; y: number }; up: boolean };
 type Spot = { x: number; shown: boolean };
 
-/** Where every crumb of a path sits: deep paths fold everything between the root and the last two into the dots. */
-function layoutCrumbs(path: string[], width: (id: string) => number) {
+/** Where every crumb of a path sits. Deep paths fold everything between the root and the last two into the
+    dots; in a narrow card, whatever doesn't fit folds too. */
+function layoutCrumbs(path: string[], width: (id: string) => number, room: number, maxName: number) {
+  let tail = path.length > 4 ? 2 : Math.max(1, path.length - 1);
+  let out = placeCrumbs(path, width, tail, maxName);
+  while (out.end > room - 8 && tail > 1) out = placeCrumbs(path, width, --tail, maxName);
+  return out;
+}
+/** The root, the dots if anything's folded, then the last `tail` folders. */
+function placeCrumbs(path: string[], width: (id: string) => number, tail: number, maxName: number) {
   const x0 = path.length > 1 ? CRUMBS_X.deep : CRUMBS_X.root;
-  const folded = path.length > 4;
+  const folded = path.length > tail + 1;
   const spots: Record<string, Spot> = {};
   let x = x0;
   let dotsX = 0;
   path.forEach((id, i) => {
-    const hide = folded && i > 0 && i < path.length - 2;
+    const hide = folded && i > 0 && i < path.length - tail;
     if (hide) {
       if (!dotsX) {
         dotsX = x;
@@ -202,9 +211,9 @@ function layoutCrumbs(path: string[], width: (id: string) => number) {
       return;
     }
     spots[id] = { x, shown: true };
-    x += (i === 0 ? 0 : SEP) + Math.min(width(id), MAX_NAME) + PAD_X * 2;
+    x += (i === 0 ? 0 : SEP) + Math.min(width(id), maxName) + PAD_X * 2;
   });
-  return { spots, folded, dotsX };
+  return { spots, folded, dotsX, end: x };
 }
 /** Where a crumb's name text starts. */
 const textX = (spot: Spot, first: boolean) => spot.x + (first ? 0 : SEP) + PAD_X;
@@ -228,6 +237,9 @@ export function FileExplorer({ transitions, className }: FileExplorerProps) {
   const count = useRef(0);
   const flights = useRef(0);
   const root = useRef<HTMLElement>(null);
+  const room = useRoom(root, W);
+  const tight = room < 360;
+  const maxName = tight ? 84 : MAX_NAME;
   const list = useRef<HTMLDivElement>(null);
   const refocus = useRef(false);
   // after moving folders, keep keyboard focus in the list instead of losing it with the old rows
@@ -242,7 +254,7 @@ export function FileExplorer({ transitions, className }: FileExplorerProps) {
   const cur = path[path.length - 1];
   const items = kids(cur);
   const selected = sel ? items.find((n) => n.id === sel) : undefined;
-  const crumbs = layoutCrumbs(path, width);
+  const crumbs = layoutCrumbs(path, width, room, maxName);
 
   /* moving */
   const fly = (id: string, from: { x: number; y: number }, to: { x: number; y: number }, up: boolean) => {
@@ -252,7 +264,7 @@ export function FileExplorer({ transitions, className }: FileExplorerProps) {
   };
   const openFolder = (id: string, from?: { x: number; y: number }) => {
     const next = [...path, id];
-    const spot = layoutCrumbs(next, width).spots[id];
+    const spot = layoutCrumbs(next, width, room, maxName).spots[id];
     const i = items.findIndex((n) => n.id === id);
     fly(id, from ?? { x: ROW_TEXT_X, y: rowTextY(Math.max(0, i)) }, { x: textX(spot, false), y: CRUMB_TEXT_Y }, true);
     keepFocus();
@@ -335,7 +347,7 @@ export function FileExplorer({ transitions, className }: FileExplorerProps) {
         ref={root}
         aria-label="Files"
         className={cn(sleek, FONT, "relative select-none [-webkit-touch-callout:none]", className)}
-        style={{ width: W, height: H, opacity: ready ? 1 : 0 }}
+        style={{ width: room, height: H, opacity: ready ? 1 : 0 }}
       >
         <span className="sr-only" aria-live="polite">
           {announce}
@@ -382,6 +394,7 @@ export function FileExplorer({ transitions, className }: FileExplorerProps) {
                   first={i === 0}
                   last={i === path.length - 1}
                   spot={crumbs.spots[id]}
+                  maxName={maxName}
                   dotsX={crumbs.dotsX}
                   waiting={flight?.up === true && flight.id === id}
                   onClick={() => goTo(i)}
@@ -411,7 +424,7 @@ export function FileExplorer({ transitions, className }: FileExplorerProps) {
           {/* the folder's contents */}
           <div
             className="absolute overflow-hidden rounded-[14px] bg-[var(--sk-card)]"
-            style={{ left: INSET, top: HEAD, width: W - INSET * 2, height: CARD_H, boxShadow: "0 0 0 1px var(--sk-border), var(--sk-shadow)" }}
+            style={{ left: INSET, top: HEAD, width: room - INSET * 2, height: CARD_H, boxShadow: "0 0 0 1px var(--sk-border), var(--sk-shadow)" }}
           >
             <AnimatePresence initial={false} custom={dir}>
               <Listbox
@@ -474,7 +487,8 @@ export function FileExplorer({ transitions, className }: FileExplorerProps) {
                 >
                   <span className="truncate text-[var(--sk-ink)]">{nameOf(selected.id)}</span>
                   <span className="shrink-0 text-[var(--sk-muted)]">
-                    {selected.kind === "folder" ? plural(kids(selected.id).length, "item") : selected.size} · {selected.edited}
+                    {selected.kind === "folder" ? plural(kids(selected.id).length, "item") : selected.size}
+                    {tight ? null : ` · ${selected.edited}`}
                   </span>
                 </motion.span>
               ) : (
@@ -489,7 +503,7 @@ export function FileExplorer({ transitions, className }: FileExplorerProps) {
                   <span className="tabular-nums">
                     <NumberFlow value={items.length} animated={!reduce} /> {items.length === 1 ? "item" : "items"}
                   </span>
-                  <span className="text-[var(--sk-muted)]" aria-hidden>{path.length > 1 ? "↵ open · ⌫ back" : "↵ open"}</span>
+                  {tight ? null : <span className="text-[var(--sk-muted)]" aria-hidden>{path.length > 1 ? "↵ open · ⌫ back" : "↵ open"}</span>}
                 </motion.span>
               )}
             </AnimatePresence>
@@ -513,7 +527,7 @@ export function FileExplorer({ transitions, className }: FileExplorerProps) {
             key={flight.n}
             aria-hidden
             className="pointer-events-none absolute top-0 left-0 z-30 block truncate text-[14.5px] leading-5 whitespace-nowrap text-[var(--sk-ink)]"
-            style={{ maxWidth: MAX_NAME }}
+            style={{ maxWidth: maxName }}
             initial={{ x: flight.from.x, y: flight.from.y }}
             animate={{ x: flight.to.x, y: flight.to.y }}
             transition={m.flight}
@@ -540,6 +554,7 @@ function Crumb({
   first,
   last,
   spot,
+  maxName,
   dotsX,
   waiting,
   onClick,
@@ -551,6 +566,7 @@ function Crumb({
   first: boolean;
   last: boolean;
   spot: Spot;
+  maxName: number;
   dotsX: number;
   waiting: boolean;
   onClick: () => void;
@@ -589,7 +605,7 @@ function Crumb({
       >
         <span
           className="block truncate text-[14.5px] leading-5 whitespace-nowrap transition-colors duration-200"
-          style={{ maxWidth: MAX_NAME, color: last ? "var(--sk-ink)" : "var(--sk-muted)", visibility: waiting ? "hidden" : "visible" }}
+          style={{ maxWidth: maxName, color: last ? "var(--sk-ink)" : "var(--sk-muted)", visibility: waiting ? "hidden" : "visible" }}
         >
           {name}
         </span>

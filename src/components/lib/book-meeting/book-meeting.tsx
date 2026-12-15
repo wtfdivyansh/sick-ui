@@ -32,6 +32,7 @@ import { sleek } from "../sleek/sleek";
 import { cn } from "../../../lib/utils";
 import { Spinner } from "../shared/swap-parts";
 import { useReduceMotion } from "../shared/use-reduce-motion";
+import { useRoom } from "../shared/use-room";
 import { useAct } from "../morph-kit/glyphs";
 import { Slider, SliderThumb, SliderTrack } from "@ui-sdk/react/slider";
 import { Button } from "@ui-sdk/react/button";
@@ -85,6 +86,13 @@ export const BOOK_MEETING_TRANSITIONS: BookMeetingTransitions = {
 
 const MotionConfig = createContext<BookMeetingTransitions>(BOOK_MEETING_TRANSITIONS);
 const useMeetingMotion = () => useContext(MotionConfig);
+/** How wide the open card is here. */
+const Room = createContext(388);
+/** The width inside a row. */
+const useInner = () => useContext(Room) - INSET * 2 - 2 - 32;
+const useTight = () => useContext(Room) < 360;
+/** The smallest phones: only what can't be left out. */
+const useTiny = () => useContext(Room) < 280;
 
 export type BookMeetingProps = {
   host?: string;
@@ -112,7 +120,6 @@ const EXP = 196; // what the open row adds
 const CARD_H = ORDER.length * ROW + EXP + 2;
 const FOOT = 60;
 const H = HEAD + CARD_H + FOOT;
-const INNER = W - INSET * 2 - 2 - 32; // content width inside a row
 const S_H = 56;
 
 /* ─── Data ──────────────────────────────────────────────────────────────── */
@@ -296,8 +303,11 @@ export function BookMeeting({ host = "Ava Chen", transitions, className }: BookM
   }, []);
 
   /* geometry per state */
-  const stripW = Math.round(60 + Math.max(titleW, subW) + 18 + (booked ? 70 : 0));
-  const size = open ? { w: W, h: H } : { w: stripW, h: S_H };
+  const root = useRef<HTMLElement>(null);
+  const room = useRoom(root, W);
+  const tight = room < 360;
+  const stripW = Math.min(room, Math.round(60 + Math.max(titleW, subW) + 18 + (booked ? 70 : 0)));
+  const size = open ? { w: room, h: H } : { w: stripW, h: S_H };
   const t: Transition = reduce || !ready ? { duration: 0 } : m.morph;
   const fadeIn = { duration: m.fadeIn, ease: EASE_OUT, delay: m.fadeDelay };
   const fadeOut = { duration: m.fadeOut, ease: EASE_OUT };
@@ -324,7 +334,9 @@ export function BookMeeting({ host = "Ava Chen", transitions, className }: BookM
 
   return (
     <MotionConfig.Provider value={m}>
+      <Room.Provider value={room}>
       <motion.section
+        ref={root}
         aria-label="Book a meeting"
         className={cn(sleek, FONT, "relative select-none [-webkit-touch-callout:none]", className)}
         initial={false}
@@ -352,7 +364,7 @@ export function BookMeeting({ host = "Ava Chen", transitions, className }: BookM
               <motion.div
                 key="open"
                 className="absolute top-0 left-0"
-                style={{ width: W, height: H }}
+                style={{ width: room, height: H }}
                 initial={reduce ? { opacity: 0 } : { opacity: 0, filter: blur }}
                 animate={{ opacity: 1, filter: "blur(0px)", transition: fadeIn }}
                 exit={reduce ? { opacity: 0 } : { opacity: 0, filter: blur, transition: fadeOut }}
@@ -365,7 +377,7 @@ export function BookMeeting({ host = "Ava Chen", transitions, className }: BookM
                 {/* the card of rows */}
                 <div
                   className="absolute flex flex-col overflow-hidden rounded-[14px] bg-[var(--sk-card)]"
-                  style={{ left: INSET, top: HEAD, width: W - INSET * 2, height: CARD_H, boxShadow: "0 0 0 1px var(--sk-border), var(--sk-shadow)" }}
+                  style={{ left: INSET, top: HEAD, width: room - INSET * 2, height: CARD_H, boxShadow: "0 0 0 1px var(--sk-border), var(--sk-shadow)" }}
                 >
                   <Row
                     id="date"
@@ -382,9 +394,9 @@ export function BookMeeting({ host = "Ava Chen", transitions, className }: BookM
                     open={row === "time"}
                     onOpen={editable ? openRow : undefined}
                     icon={<PiClockFill className="size-[18px]" aria-hidden />}
-                    aside={`${dur} min`}
+                    aside={tight ? "" : `${dur} min`}
                     head={
-                      <span className="flex items-center gap-3">
+                      <span className={cn("flex items-center", tight ? "gap-2 whitespace-nowrap" : "gap-3")}>
                         <Field on={row === "time" && editable} warn={conflict && row === "time"}>
                           <TimeFlow min={live} trend={trend} reduce={reduce} />
                         </Field>
@@ -513,6 +525,7 @@ export function BookMeeting({ host = "Ava Chen", transitions, className }: BookM
           </Measure>
         </motion.span>
       </motion.section>
+      </Room.Provider>
     </MotionConfig.Provider>
   );
 }
@@ -539,6 +552,7 @@ function Row({
   const m = useMeetingMotion();
   const reduce = useReduceMotion();
   const tappable = !!onOpen && !open;
+  const tiny = useTiny();
   return (
     <motion.div
       className="relative shrink-0 overflow-hidden border-[var(--sk-divider)] not-first:border-t"
@@ -558,8 +572,8 @@ function Row({
         style={{ height: ROW - 1 }}
       >
         <span className="grid w-5 shrink-0 place-items-center text-[var(--sk-icon)]">{icon}</span>
-        <span className="min-w-0 flex-1">{head}</span>
-        <span className="shrink-0 text-[13px] text-[var(--sk-subtle)] tabular-nums">{aside}</span>
+        <span className="min-w-0 flex-1 whitespace-nowrap">{head}</span>
+        <span className="shrink-0 text-[13px] text-[var(--sk-subtle)] tabular-nums">{tiny && id !== "meet" ? "" : aside}</span>
       </Button>
       <AnimatePresence initial={false}>
         {open && (
@@ -616,6 +630,8 @@ function Hint({ children, warn }: { children: ReactNode; warn?: boolean }) {
 }
 
 function DateBody({ day, host, onPick, reduce }: { day: number; host: string; onPick: (i: number) => void; reduce: boolean }) {
+  const tight = useTight();
+  const tiny = useTiny();
   const d = DAYS[day];
   return (
     <div className="relative size-full">
@@ -649,7 +665,7 @@ function DateBody({ day, host, onPick, reduce }: { day: number; host: string; on
         <span>5 PM</span>
       </div>
       <div className="absolute inset-x-0" style={{ top: 164 }}>
-        <Hint>Drag or tap a day. Dots show how free {host} is.</Hint>
+        <Hint>{tiny ? "Drag or tap a day." : tight ? "Drag or tap. More dots, more free." : `Drag or tap a day. Dots show how free ${host} is.`}</Hint>
       </div>
     </div>
   );
@@ -679,10 +695,12 @@ function TimeBody({
   reduce: boolean;
 }) {
   const m = useMeetingMotion();
+  const tight = useTight();
+  const tiny = useTiny();
   return (
     <div className="relative size-full">
       <div className="absolute inset-x-0 top-0 flex h-8 items-center justify-between">
-        <span className="text-[12.5px] text-[var(--sk-muted)]">Length</span>
+        <span className={cn("text-[12.5px] text-[var(--sk-muted)]", tiny && "sr-only")}>Length</span>
         <SegmentedControl
           aria-label="Length"
           value={String(dur)}
@@ -694,8 +712,9 @@ function TimeBody({
               key={n}
               value={String(n)}
               className={cn(
-                "relative h-7 cursor-pointer rounded-[7px] px-2.5 text-[12.5px] tabular-nums transition-colors duration-200",
+                "relative h-7 cursor-pointer rounded-[7px] text-[12.5px] tabular-nums transition-colors duration-200",
                 FOCUS,
+                tight ? "px-2" : "px-2.5",
                 n === dur ? "text-[var(--sk-ink)]" : "text-[var(--sk-muted)] hover:text-[var(--sk-ink)]",
               )}
             >
@@ -707,7 +726,7 @@ function TimeBody({
                   transition={reduce ? { duration: 0 } : m.morph}
                 />
               )}
-              <span className="relative">{n} min</span>
+              <span className="relative">{tight ? `${n}m` : `${n} min`}</span>
             </SegmentedControlItem>
           ))}
         </SegmentedControl>
@@ -726,7 +745,7 @@ function TimeBody({
               exit={{ opacity: 0, y: -3 }}
               transition={{ duration: 0.16 }}
             >
-              {conflict ? `${host} is busy then. Let go and it moves to the nearest free time.` : "Drag the timeline under the block, or tap a time. Striped times are busy."}
+              {conflict ? `${host} is busy then. Let go and it moves to ${tight ? "a" : "the nearest"} free time.` : tight ? "Drag the timeline, or tap a time. Striped times are busy." : "Drag the timeline under the block, or tap a time. Striped times are busy."}
             </motion.span>
           </AnimatePresence>
         </Hint>
@@ -782,6 +801,7 @@ function NoteBody({
 }
 
 function MeetBody({ booked, host, first, reduce }: { booked: boolean; host: string; first: string; reduce: boolean }) {
+  const tight = useTight();
   const m = useMeetingMotion();
   const [copied, setCopied] = useState(false);
   const { act, handlers } = useAct();
@@ -794,7 +814,7 @@ function MeetBody({ booked, host, first, reduce }: { booked: boolean; host: stri
     <div className="relative size-full">
       <div className="absolute inset-x-0 top-0 flex h-10 items-center justify-between gap-3 rounded-[10px] bg-[var(--sk-sunken)] pr-1 pl-3 [box-shadow:inset_0_0_0_1px_var(--sk-border)]">
         <span className="truncate text-[13.5px] text-[var(--sk-ink)] tabular-nums">
-          meet.google.com/
+          {tight ? null : "meet.google.com/"}
           <LinkCode key={booked ? "on" : "off"} ready={booked} reduce={reduce} />
         </span>
         <Button
@@ -835,7 +855,7 @@ function MeetBody({ booked, host, first, reduce }: { booked: boolean; host: stri
         />
       </div>
       <div className="absolute inset-x-0" style={{ top: 138 }}>
-        <Hint>{booked ? "You'll both get a reminder 10 minutes before." : `The link is created when you book and sent to you and ${first}.`}</Hint>
+        <Hint>{booked ? "You'll both get a reminder 10 minutes before." : `The link is ${tight ? "" : "created when you book and "}sent to you and ${first}${tight ? " when you book" : ""}.`}</Hint>
       </div>
     </div>
   );
@@ -1073,9 +1093,10 @@ function Ruler({
   const m = useMeetingMotion();
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; s: number; lastX: number; lastT: number; v: number; moved: boolean } | null>(null);
-  const x = useTransform(() => INNER / 2 - (sMv.get() + durMv.get() / 2) * PX);
+  const inner = useInner();
+  const x = useTransform(() => inner / 2 - (sMv.get() + durMv.get() / 2) * PX);
   const winW = useTransform(durMv, (d) => d * PX);
-  const winL = useTransform(durMv, (d) => INNER / 2 - (d * PX) / 2);
+  const winL = useTransform(durMv, (d) => inner / 2 - (d * PX) / 2);
   const hi = SPAN - dur;
   const rubber = (v: number) => (v < 0 ? v * 0.3 : v > hi ? hi + (v - hi) * 0.3 : v);
   const land = (aim: number, lean: number, velocity = 0) => {
@@ -1143,8 +1164,8 @@ function Ruler({
         if (!d) return;
         if (!d.moved) {
           const r = e.currentTarget.getBoundingClientRect();
-          const at = sMv.get() + (e.clientX - r.left - INNER / 2) / PX;
-          return land(at, Math.sign(e.clientX - r.left - INNER / 2));
+          const at = sMv.get() + (e.clientX - r.left - inner / 2) / PX;
+          return land(at, Math.sign(e.clientX - r.left - inner / 2));
         }
         const v = e.timeStamp - d.lastT > 80 ? 0 : d.v;
         land(sMv.get() + v * 0.18, Math.sign(v), v);
@@ -1253,7 +1274,8 @@ function LinkCode({ ready, reduce }: { ready: boolean; reduce: boolean }) {
 /** A quarter-hour tick: it grows and darkens as it nears the block, so the day feels dragged. */
 function Tick({ k, x }: { k: number; x: MotionValue<number> }) {
   const pos = k * 15 * PX;
-  const near = useTransform(x, (v) => Math.max(0, 1 - Math.abs(pos + v - INNER / 2) / 110));
+  const inner = useInner();
+  const near = useTransform(x, (v) => Math.max(0, 1 - Math.abs(pos + v - inner / 2) / 110));
   const base = k % 4 === 0 ? 12 : k % 2 === 0 ? 8 : 5;
   const height = useTransform(near, (n) => base + n * n * 10);
   const opacity = useTransform(near, (n) => (k % 4 === 0 ? 0.3 : 0.18) + n * 0.62);
@@ -1263,7 +1285,8 @@ function Tick({ k, x }: { k: number; x: MotionValue<number> }) {
 /** An hour label, brighter the closer it is to the block. */
 function HourLabel({ k, x }: { k: number; x: MotionValue<number> }) {
   const pos = k * 60 * PX;
-  const opacity = useTransform(x, (v) => 0.42 + 0.58 * Math.max(0, 1 - Math.abs(pos + v - INNER / 2) / 160));
+  const inner = useInner();
+  const opacity = useTransform(x, (v) => 0.42 + 0.58 * Math.max(0, 1 - Math.abs(pos + v - inner / 2) / 160));
   const { h, p } = tod(k * 60);
   return (
     <motion.span className="absolute top-2.5 -translate-x-1/2 text-[11px] whitespace-nowrap text-[var(--sk-muted)]" style={{ left: pos, opacity }}>
@@ -1275,6 +1298,7 @@ function HourLabel({ k, x }: { k: number; x: MotionValue<number> }) {
 /* ─── Parts ─────────────────────────────────────────────────────────────── */
 
 function ReasonChip({ reason, on, onClick, reduce }: { reason: (typeof REASONS)[number]; on: boolean; onClick: () => void; reduce: boolean }) {
+  const tight = useTight();
   const m = useMeetingMotion();
   const { act, handlers } = useAct();
   const Icon = reason.icon;
@@ -1282,7 +1306,7 @@ function ReasonChip({ reason, on, onClick, reduce }: { reason: (typeof REASONS)[
     <Toggle
       pressed={on}
       onPressedChange={onClick}
-      className={cn("flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 text-[13px] transition-colors duration-200", FOCUS)}
+      className={cn("flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] text-[13px] transition-colors duration-200", tight ? "flex-1 justify-center px-1" : "px-2.5", FOCUS)}
       render={<motion.button {...handlers} whileTap={reduce ? undefined : { scale: 0.96 }} transition={m.pop} style={
         on
           ? { background: "var(--sk-primary)", color: "var(--sk-on-primary)" }
@@ -1290,7 +1314,7 @@ function ReasonChip({ reason, on, onClick, reduce }: { reason: (typeof REASONS)[
       } />}
     >
       <motion.span
-        className="grid place-items-center"
+        className={tight ? "hidden" : "grid place-items-center"}
         initial={false}
         animate={reduce ? {} : on ? { scale: [1, 1.3, 1], rotate: [0, -12, 0] } : { scale: act === "tap" ? 0.8 : 1, rotate: act === "hover" ? -10 : 0 }}
         transition={on ? { duration: 0.4, ease: EASE_OUT } : m.pop}

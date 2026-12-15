@@ -12,12 +12,14 @@ Notable changes to Sick UI. Newest first.
 
 - **License:** new versions use Apache 2.0 with the Commons Clause instead of MIT. You can still use the components in personal, client and commercial products. You can't sell the components themselves. Copies you received under MIT stay under MIT.
 - Shorter descriptions for every component.
+- Light mode uses a softer grey for trays and toolbars.
 - Gooey Download is drawn as one crisp shape, and its button stretches with the liquid.
 - **README:** rewritten, with previews, every component's export and a plain summary of the license.
 
 ### Fixed
 
 - Clamped Slider draws at the right size when it first loads.
+- Book Meeting, Contributors Leaderboard and File Explorer fit narrow phone screens.
 - Gooey Download and Spotlight Search show up on white pages.
 - Task List's new task field has no outline around it.
 - Tear-off Calendar builds in new Next.js apps that use Cache Components.
@@ -26,6 +28,7 @@ Notable changes to Sick UI. Newest first.
 ### Added
 
 - Dither Mute Button.
+- Stargazers.
 - 20 micro-interactions: Bulk Table, Cradle Avatars, Domino Rating, Drop Accordion, Duck Tabs, Flood Button, Folder Breadcrumb, Homing Select, Jack-in-the-box Tooltip, Magnet Dropzone, Rubber Splitter, Slip Switch, Stretch Pagination, Tape Progress, Tear-off Calendar, Thread Checkbox, Toast Pile, Toss Radio, Trapdoor Field and Water Number.
 - Third-party notices for Motion Primitives and Radix Colors.
 - MCP guide, code of conduct, changelog and instructions for coding agents.

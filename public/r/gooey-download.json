@@ -54,7 +54,7 @@
       "gd-track": "color-mix(in srgb, var(--lib-ink) 20%, transparent)",
       "gd-outline": "var(--lib-ink)",
       "gd-success": "#1f8a4c",
-      "lib-tray": "#e8e8ea",
+      "lib-tray": "#f0f0f1",
       "lib-field": "#ffffff",
       "lib-ink": "var(--content)"
     },

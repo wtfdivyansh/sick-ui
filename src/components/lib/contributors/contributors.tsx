@@ -8,6 +8,7 @@ import { PiArrowsLeftRightBold, PiCaretDownFill, PiCaretLeftBold, PiCaretUpFill,
 import { sleek } from "../sleek/sleek";
 import { cn } from "../../../lib/utils";
 import { useReduceMotion } from "../shared/use-reduce-motion";
+import { useRoom } from "../shared/use-room";
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { InlineDialog } from "../shared/inline-dialog-parts";
 import { Button } from "@ui-sdk/react/button";
@@ -100,6 +101,12 @@ export const CONTRIBUTORS_TRANSITIONS: ContributorsTransitions = {
 
 const MotionConfig = createContext<ContributorsTransitions>(CONTRIBUTORS_TRANSITIONS);
 const useContribMotion = () => useContext(MotionConfig);
+/** How wide the card is here, and whether that's narrow. */
+const Room = createContext(420);
+const useRoomInside = () => {
+  const room = useContext(Room);
+  return { tight: room < 380, inner: room - INSET * 2 - 24, barW: Math.round(BAR_W - Math.max(0, W - room) * 0.42) };
+};
 
 export type ContributorsProps = {
   /** Demo hook: change this number to reload the current repository (shows the loading state). */
@@ -114,11 +121,10 @@ const EASE_OUT = [0.32, 0.72, 0, 1] as const;
 
 /* ─── Geometry ──────────────────────────────────────────────────────────── */
 
-// 420 × 438 in every state.
+// 420 × 438 in every state, and narrower where there's less room.
 const W = 420;
 const HEAD = 52;
 const INSET = 6;
-const CARD_W = W - INSET * 2;
 const TABS_H = 50;
 const ROW = 46;
 const LIST_H = ROW * 6 + 8;
@@ -270,6 +276,9 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
   const [flight, setFlight] = useState<Flight | null>(null);
   const [announce, setAnnounce] = useState("");
   const root = useRef<HTMLElement>(null);
+  const room = useRoom(root, W);
+  const tight = room < 380;
+  const tiny = room < 280;
   const card = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const flights = useRef(0);
@@ -416,11 +425,12 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
 
   return (
     <MotionConfig.Provider value={m}>
+      <Room.Provider value={room}>
       <section
         ref={root}
         aria-label={inRepo ? `Contributors to ${repo.name}` : "Repositories"}
         className={cn(sleek, FONT, "relative select-none [-webkit-touch-callout:none]", className)}
-        style={{ width: W, height: H, opacity: ready ? 1 : 0 }}
+        style={{ width: room, height: H, opacity: ready ? 1 : 0 }}
       >
         <span className="sr-only" aria-live="polite">
           {announce}
@@ -446,7 +456,7 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
                 </Button>
               )}
             </AnimatePresence>
-            <motion.span className="absolute top-[17px] text-[var(--sk-ink)]" initial={false} animate={{ left: inRepo ? 44 : 16 }} transition={hTrans}>
+            <motion.span className="absolute top-[17px] text-[var(--sk-ink)]" initial={false} animate={{ left: inRepo ? 44 : 16, opacity: inRepo && tiny ? 0 : 1 }} transition={hTrans}>
               <PiGithubLogoFill className="size-[18px]" aria-hidden />
             </motion.span>
             {/* "Repositories" while choosing */}
@@ -460,12 +470,12 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
               Repositories
             </motion.span>
             {/* the chosen repository: its name lands here */}
-            <span className="absolute top-4 left-[70px] flex items-center gap-1.5 text-[15px] leading-5 whitespace-nowrap" aria-hidden={!inRepo || undefined}>
+            <span className={cn("absolute top-4 flex items-center gap-1.5 text-[15px] leading-5 whitespace-nowrap", tiny ? "left-[42px]" : "left-[70px]")} aria-hidden={!inRepo || undefined}>
               <span data-part="repo-title" className="font-medium text-[var(--sk-ink)]" style={{ visibility: inRepo && !flyingRepo ? "visible" : "hidden" }}>
                 {repo.name}
               </span>
               <motion.span className="text-[var(--sk-muted)]" initial={false} animate={{ opacity: inRepo ? 1 : 0 }} transition={{ duration: 0.2, delay: inRepo ? 0.3 : 0 }}>
-                · Contributors
+                {tight ? null : "· Contributors"}
               </motion.span>
             </span>
             <motion.span
@@ -491,7 +501,7 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
           <div
             ref={card}
             className="absolute overflow-hidden rounded-[14px] bg-[var(--sk-card)]"
-            style={{ left: INSET, top: HEAD, width: CARD_W, height: CARD_H, boxShadow: "0 0 0 1px var(--sk-border), var(--sk-shadow)" }}
+            style={{ left: INSET, top: HEAD, width: room - INSET * 2, height: CARD_H, boxShadow: "0 0 0 1px var(--sk-border), var(--sk-shadow)" }}
           >
             <AnimatePresence initial={false} mode="popLayout">
               {view === "repos" ? (
@@ -586,7 +596,7 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
               >
                 {view === "repos" && (
                   <>
-                    <span className="text-[var(--sk-ink)]">{REPOS.length}</span> repositories · pick one to rank its contributors
+                    <span className="text-[var(--sk-ink)]">{REPOS.length}</span> {tight ? "repositories" : "repositories · pick one to rank its contributors"}
                   </>
                 )}
                 {view === "loading" && <span className="h-2.5 w-36 animate-pulse rounded-full bg-[var(--sk-active)]" />}
@@ -596,12 +606,16 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
                     <span className="text-[var(--sk-ink)] tabular-nums">
                       #<NumberFlow value={you + 1} animated={!reduce} />
                     </span>
-                    · <NumberFlow value={valueOf(ranked[you], metric, period)} format={metric === "lines" ? compact : undefined} animated={!reduce} /> {metric === "lines" ? "lines" : metric}
+                    {tiny ? null : (
+                      <>
+                        · <NumberFlow value={valueOf(ranked[you], metric, period)} format={metric === "lines" ? compact : undefined} animated={!reduce} /> {metric === "lines" ? "lines" : metric}
+                      </>
+                    )}
                   </>
                 )}
                 {view === "picking" && (
                   <>
-                    Pick two to compare ·
+                    {tight ? "Pick two ·" : "Pick two to compare ·"}
                     <span className="text-[var(--sk-ink)] tabular-nums">
                       <NumberFlow value={picked.length} animated={!reduce} />
                       /2
@@ -610,7 +624,8 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
                 )}
                 {view === "detail" && detail && (
                   <>
-                    <span className="text-[var(--sk-ink)]">#{ranked.findIndex((p) => p.id === detail.id) + 1}</span> of {people.length} in {metric}
+                    <span className="text-[var(--sk-ink)]">#{ranked.findIndex((p) => p.id === detail.id) + 1}</span> of {people.length}
+                    {tiny ? null : ` in ${metric}`}
                   </>
                 )}
                 {view === "compare" && pair.length === 2 && <Verdict a={pair[0]} b={pair[1]} period={period} />}
@@ -625,7 +640,7 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
               {view === "picking" && <FootButton onClick={() => { cue("close", { emphasis: "subtle" }); setView("ranking"); }}>Cancel</FootButton>}
               {view === "detail" && detail && !find(detail.id).you && (
                 <FootButton onClick={() => startCompare(detail.id)} icon={<PiArrowsLeftRightBold className="size-[13px] text-[var(--sk-icon)]" aria-hidden />}>
-                  Compare with you
+                  {tight ? "Compare" : "Compare with you"}
                 </FootButton>
               )}
               {view === "compare" && (
@@ -646,6 +661,7 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
         {/* shared elements in flight, above everything */}
         {flight?.to && <FlightLayer flight={flight} person={flight.kind === "person" ? find(flight.id) : null} title={repo.name} onDone={() => setFlight((f) => (f?.n === flight.n ? null : f))} />}
       </section>
+      </Room.Provider>
     </MotionConfig.Provider>
   );
 }
@@ -727,8 +743,9 @@ function attachScrollFade(element: HTMLElement | null) {
 
 function RepoList({ onChoose, hidden, reduce }: { onChoose: (r: Repo, nameEl: HTMLElement) => void; hidden: string | null; reduce: boolean }) {
   const m = useContribMotion();
+  const { tight } = useRoomInside();
   return (
-    <ul ref={attachScrollFade} aria-label="Repositories" className="absolute inset-0 grid grid-cols-2 content-start gap-2.5 overflow-y-auto p-2.5 [scrollbar-width:none]">
+    <ul ref={attachScrollFade} aria-label="Repositories" className={cn("absolute inset-0 grid content-start gap-2.5 overflow-y-auto p-2.5 [scrollbar-width:none]", !tight && "grid-cols-2")}>
       {REPOS.map((r, i) => {
         const team = rankAll(PEOPLE_BY_REPO.get(r.id)!, "commits", "30d").slice(0, 3);
         return (
@@ -832,6 +849,7 @@ function Row({
   reduce: boolean;
 }) {
   const m = useContribMotion();
+  const { tight, barW } = useRoomInside();
   const s = person.stats[period];
   const value = valueOf(person, metric, period);
   const share = top ? value / top : 0;
@@ -899,11 +917,11 @@ function Row({
           <Identicon person={person} size={28} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex items-center gap-1.5 truncate text-[14px] leading-[18px] text-[var(--sk-ink)]">
-            <span data-part="name" style={vis} className="whitespace-nowrap">
+          <span className="flex min-w-0 items-center gap-1.5 text-[14px] leading-[18px] text-[var(--sk-ink)]">
+            <span data-part="name" style={vis} className="truncate">
               {person.name}
             </span>
-            {person.you && <span className="rounded-[5px] bg-[var(--sk-active)] px-1.5 text-[11px] leading-4 text-[var(--sk-muted)]">you</span>}
+            {person.you && !tight && <span className="shrink-0 rounded-[5px] bg-[var(--sk-active)] px-1.5 text-[11px] leading-4 text-[var(--sk-muted)]">you</span>}
             <AnimatePresence>
               {moved !== 0 && (
                 <motion.span
@@ -922,22 +940,22 @@ function Row({
               )}
             </AnimatePresence>
           </span>
-          <span data-part="handle" style={vis} className="w-fit truncate text-[12px] leading-4 text-[var(--sk-muted)]">
+          <span data-part="handle" style={vis} className="w-fit max-w-full truncate text-[12px] leading-4 text-[var(--sk-muted)]">
             @{person.handle}
           </span>
         </span>
         {/* share of the leader */}
-        <span aria-hidden className="relative h-1.5 shrink-0 rounded-[2px] bg-[var(--sk-active)]" style={{ width: BAR_W }}>
+        <span aria-hidden className="relative h-1.5 shrink-0 rounded-[2px] bg-[var(--sk-active)]" style={{ width: barW }}>
           {metric === "lines" ? (
             <>
-              <Bar color="var(--sk-ok)" width={(s.additions / top) * 100} track={BAR_W} h={6} delay={delay} reduce={reduce} />
-              <Bar color="var(--sk-warn)" left={(s.additions / top) * 100} width={(s.deletions / top) * 100} track={BAR_W} h={6} delay={delay} reduce={reduce} />
+              <Bar color="var(--sk-ok)" width={(s.additions / top) * 100} track={barW} h={6} delay={delay} reduce={reduce} />
+              <Bar color="var(--sk-warn)" left={(s.additions / top) * 100} width={(s.deletions / top) * 100} track={barW} h={6} delay={delay} reduce={reduce} />
             </>
           ) : (
-            <Bar color={hueOf(person)} width={share * 100} track={BAR_W} h={6} delay={delay} reduce={reduce} />
+            <Bar color={hueOf(person)} width={share * 100} track={barW} h={6} delay={delay} reduce={reduce} />
           )}
         </span>
-        <span aria-hidden className="w-[58px] shrink-0 text-right text-[13.5px] text-[var(--sk-ink)] tabular-nums">
+        <span aria-hidden className={cn("shrink-0 text-right text-[13.5px] text-[var(--sk-ink)] tabular-nums", tight ? "w-10" : "w-[58px]")}>
           <NumberFlow value={value} format={value >= 10000 ? compact : undefined} animated={!reduce} />
         </span>
       </Button>
@@ -947,6 +965,7 @@ function Row({
 
 /** Rows in outline, under a sheen that sweeps across them all at once. */
 function Skeleton() {
+  const { barW } = useRoomInside();
   const m = useContribMotion();
   const reduce = useReduceMotion();
   return (
@@ -959,7 +978,7 @@ function Skeleton() {
             <span className="h-2.5 rounded-full bg-[var(--sk-active)]" style={{ width: 80 + ((i * 37) % 60) }} />
             <span className="h-2 w-14 rounded-full bg-[var(--sk-active)]" />
           </span>
-          <span className="h-1.5 rounded-[2px] bg-[var(--sk-active)]" style={{ width: BAR_W }} />
+          <span className="h-1.5 rounded-[2px] bg-[var(--sk-active)]" style={{ width: barW }} />
           <span className="h-2.5 w-10 rounded-full bg-[var(--sk-active)]" />
         </div>
       ))}
@@ -1003,8 +1022,12 @@ function Detail({
   const s = person.stats[period];
   const back = useRef<HTMLButtonElement>(null);
   const [tip, setTip] = useState<number | null>(null);
+  const { tight, inner } = useRoomInside();
+  // the latest weeks, as many as there's room for
+  const weeks = Math.min(WEEKS, Math.floor((inner + GAP) / (CELL + GAP)));
+  const heat = person.heat.slice((WEEKS - weeks) * 7);
   const rowClip = `inset(${from}px 4px ${CARD_H - from - ROW}px 4px round 9px)`;
-  const total = person.heat.reduce((a, b) => a + b, 0) * 3;
+  const total = heat.reduce((a, b) => a + b, 0) * 3;
   const vis: CSSProperties = { visibility: hideShared ? "hidden" : "visible" };
 
   const backRef = useRef(onBack);
@@ -1017,13 +1040,13 @@ function Detail({
 
   const tiles = [
     { label: "Commits", value: s.commits },
-    { label: "Pull requests", value: s.prs },
+    { label: tight ? "PRs" : "Pull requests", value: s.prs },
     { label: "Reviews", value: s.reviews },
     { label: "Lines", value: s.additions + s.deletions },
   ];
   const day = (j: number) => {
     const d = new Date(2026, 11, 1);
-    d.setDate(d.getDate() - (WEEKS * 7 - 1 - j));
+    d.setDate(d.getDate() - (weeks * 7 - 1 - j));
     return d.toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" });
   };
 
@@ -1059,7 +1082,7 @@ function Detail({
           <Identicon person={person} size={36} />
         </motion.span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <motion.span data-part="name" className="w-fit truncate text-[15px] leading-5 font-medium text-[var(--sk-ink)]" style={vis} exit={{ opacity: 0, transition: { duration: 0 } }}>
+          <motion.span data-part="name" className="w-fit max-w-full truncate text-[15px] leading-5 font-medium text-[var(--sk-ink)]" style={vis} exit={{ opacity: 0, transition: { duration: 0 } }}>
             {person.name}
           </motion.span>
           <motion.span data-part="handle" className="w-fit text-[12.5px] leading-4 text-[var(--sk-muted)]" style={vis} exit={{ opacity: 0, transition: { duration: 0 } }}>
@@ -1067,13 +1090,14 @@ function Detail({
           </motion.span>
         </span>
         <motion.span
-          className="rounded-[6px] px-2 py-0.5 text-[12.5px] tabular-nums"
+          className="shrink-0 rounded-[6px] px-2 py-0.5 text-[12.5px] whitespace-nowrap tabular-nums"
           style={rank <= 3 ? { background: `color-mix(in srgb, ${MEDAL[rank - 1]} 20%, transparent)`, color: `color-mix(in srgb, ${MEDAL[rank - 1]} 70%, var(--sk-ink))` } : { background: "var(--sk-active)", color: "var(--sk-muted)" }}
           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1, transition: { ...m.pop, delay: reduce ? 0 : 0.2 } }}
           exit={{ opacity: 0, transition: { duration: 0.08 } }}
         >
-          #{rank} in {metric}
+          #{rank}
+          {tight ? null : ` in ${metric}`}
         </motion.span>
       </div>
 
@@ -1085,11 +1109,11 @@ function Detail({
         exit={{ opacity: 0, transition: { duration: 0.14 } }}
       >
         {/* stats, counting up */}
-        <div className="absolute inset-x-3 top-0 grid grid-cols-4 gap-2">
+        <div className={cn("absolute inset-x-3 top-0 grid grid-cols-4", tight ? "gap-1.5" : "gap-2")}>
           {tiles.map((t, i) => (
             <motion.div
               key={t.label}
-              className="flex flex-col gap-0.5 rounded-[10px] bg-[var(--sk-sunken)] px-2.5 py-2 [box-shadow:inset_0_0_0_1px_var(--sk-border)]"
+              className={cn("flex min-w-0 flex-col gap-0.5 rounded-[10px] bg-[var(--sk-sunken)] py-2 [box-shadow:inset_0_0_0_1px_var(--sk-border)]", tight ? "px-1.5" : "px-2.5")}
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: m.fadeIn, ease: EASE_OUT, delay: reduce ? 0 : 0.16 + i * 0.04 }}
@@ -1103,11 +1127,11 @@ function Detail({
         {/* activity grid, rippling in along the diagonal */}
         <div className="absolute inset-x-3" style={{ top: 68 }}>
           <div className="flex items-center justify-between text-[12px] text-[var(--sk-muted)]">
-            <span>Last {WEEKS} weeks</span>
+            <span>Last {weeks} weeks</span>
             <span className="tabular-nums">{total} contributions</span>
           </div>
           <div className="relative mt-2 grid w-fit grid-flow-col" style={{ gridTemplateRows: `repeat(7, ${CELL}px)`, gap: GAP }} aria-hidden onMouseLeave={() => setTip(null)}>
-            {person.heat.map((v, j) => {
+            {heat.map((v, j) => {
               const w = Math.floor(j / 7);
               const dd = j % 7;
               return (
@@ -1122,7 +1146,7 @@ function Detail({
                 />
               );
             })}
-            {tip !== null && <HeatHover key={tip} j={tip} color={heatColor(person.heat[tip])} reduce={reduce} />}
+            {tip !== null && <HeatHover key={tip} j={tip} color={heatColor(heat[tip])} reduce={reduce} />}
             <AnimatePresence>
               {tip !== null && (
                 <motion.span
@@ -1132,14 +1156,14 @@ function Detail({
                     bottom: `calc(100% - ${(tip % 7) * (CELL + GAP)}px + 6px)`,
                     left: Math.floor(tip / 7) * (CELL + GAP) + CELL / 2,
                     // edge columns anchor the tooltip to their outer side so it never leaves the card
-                    translateX: Math.floor(tip / 7) < 6 ? `-${CELL / 2 + 2}px` : Math.floor(tip / 7) > WEEKS - 10 ? `calc(-100% + ${CELL / 2 + 2}px)` : "-50%",
+                    translateX: Math.floor(tip / 7) < 6 ? `-${CELL / 2 + 2}px` : Math.floor(tip / 7) > weeks - 10 ? `calc(-100% + ${CELL / 2 + 2}px)` : "-50%",
                   }}
                   initial={{ opacity: 0, y: 3 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, transition: { duration: 0.08 } }}
                   transition={{ duration: 0.12 }}
                 >
-                  {person.heat[tip] * 3} contributions · {day(tip)}
+                  {heat[tip] * 3} contributions · {day(tip)}
                 </motion.span>
               )}
             </AnimatePresence>
@@ -1160,8 +1184,8 @@ function Detail({
             <span className="text-[var(--sk-warn)]">−{fmt(s.deletions)} deleted</span>
           </div>
           <div className="relative mt-1.5 h-1.5 rounded-[2px] bg-[var(--sk-active)]" aria-hidden>
-            <Bar color="var(--sk-ok)" width={(s.additions / (s.additions + s.deletions)) * 100} track={CARD_W - 24} h={6} delay={0.25} reduce={reduce} />
-            <Bar color="var(--sk-warn)" left={(s.additions / (s.additions + s.deletions)) * 100} width={(s.deletions / (s.additions + s.deletions)) * 100} track={CARD_W - 24} h={6} delay={0.25} reduce={reduce} />
+            <Bar color="var(--sk-ok)" width={(s.additions / (s.additions + s.deletions)) * 100} track={inner} h={6} delay={0.25} reduce={reduce} />
+            <Bar color="var(--sk-warn)" left={(s.additions / (s.additions + s.deletions)) * 100} width={(s.deletions / (s.additions + s.deletions)) * 100} track={inner} h={6} delay={0.25} reduce={reduce} />
           </div>
         </div>
       </motion.div>
@@ -1170,6 +1194,7 @@ function Detail({
 }
 
 function CountUp({ value, delay, reduce }: { value: number; delay: number; reduce: boolean }) {
+  const { tight } = useRoomInside();
   const [shown, setShown] = useState(reduce ? value : 0);
   useEffect(() => {
     if (reduce) return;
@@ -1177,7 +1202,7 @@ function CountUp({ value, delay, reduce }: { value: number; delay: number; reduc
     return () => clearTimeout(id);
   }, [value, delay, reduce]);
   return (
-    <span className="text-[17px] leading-[22px] font-medium text-[var(--sk-ink)] tabular-nums">
+    <span className={cn("leading-[22px] font-medium text-[var(--sk-ink)] tabular-nums", tight ? "text-[15px]" : "text-[17px]")}>
       <NumberFlow value={shown} format={value >= 10000 ? compact : undefined} animated={!reduce} />
     </span>
   );
@@ -1192,10 +1217,11 @@ const LINES: { key: keyof Stats; label: string }[] = [
   { key: "additions", label: "Lines added" },
   { key: "deletions", label: "Lines deleted" },
 ];
-const HALF = (CARD_W - 24 - 2 * 52 - 8) / 2;
 
 function Compare({ a, b, period, reduce }: { a: Person; b: Person; period: Period; reduce: boolean }) {
   const { compareStagger } = useContribMotion();
+  const { tight, inner } = useRoomInside();
+  const half = (inner - 2 * 52 - 8) / 2;
   const clash = { type: "spring", visualDuration: 0.42, bounce: 0.45 } as const;
   return (
     <div className="absolute inset-0" role="table" aria-label={`${a.name} compared with ${b.name}, ${PERIODS.find((p) => p.id === period)!.long}`}>
@@ -1220,8 +1246,8 @@ function Compare({ a, b, period, reduce }: { a: Person; b: Person; period: Perio
           >
             <Identicon person={p} size={36} />
             <span className="flex flex-col">
-              <span className="text-[14.5px] leading-5 font-medium text-[var(--sk-ink)]">{p.name}</span>
-              <span className="text-[12px] leading-4 text-[var(--sk-muted)]">@{p.handle}</span>
+              <span className="text-[14.5px] leading-5 font-medium text-[var(--sk-ink)]">{tight ? p.name.split(" ")[0] : p.name}</span>
+              {tight ? null : <span className="text-[12px] leading-4 text-[var(--sk-muted)]">@{p.handle}</span>}
             </span>
           </motion.span>
         ))}
@@ -1245,11 +1271,11 @@ function Compare({ a, b, period, reduce }: { a: Person; b: Person; period: Perio
                 <span role="cell" className="w-[52px] text-left text-[13.5px] tabular-nums" style={{ color: lead === -1 ? "var(--sk-ink)" : "var(--sk-muted)", fontWeight: lead === -1 ? 500 : 400 }}>
                   {fmt(va)}
                 </span>
-                <span aria-hidden className="relative h-2 rounded-l-[2px] bg-[var(--sk-active)]" style={{ width: HALF }}>
-                  <Bar color={lead === -1 ? hueOf(a) : `color-mix(in srgb, ${hueOf(a)} 45%, var(--sk-active))`} width={(va / max) * 100} anchor="right" head="left" track={HALF} h={8} big delay={delay} reduce={reduce} />
+                <span aria-hidden className="relative h-2 rounded-l-[2px] bg-[var(--sk-active)]" style={{ width: half }}>
+                  <Bar color={lead === -1 ? hueOf(a) : `color-mix(in srgb, ${hueOf(a)} 45%, var(--sk-active))`} width={(va / max) * 100} anchor="right" head="left" track={half} h={8} big delay={delay} reduce={reduce} />
                 </span>
-                <span aria-hidden className="relative h-2 rounded-r-[2px] bg-[var(--sk-active)]" style={{ width: HALF }}>
-                  <Bar color={lead === 1 ? hueOf(b) : `color-mix(in srgb, ${hueOf(b)} 45%, var(--sk-active))`} width={(vb / max) * 100} track={HALF} h={8} big delay={delay} reduce={reduce} />
+                <span aria-hidden className="relative h-2 rounded-r-[2px] bg-[var(--sk-active)]" style={{ width: half }}>
+                  <Bar color={lead === 1 ? hueOf(b) : `color-mix(in srgb, ${hueOf(b)} 45%, var(--sk-active))`} width={(vb / max) * 100} track={half} h={8} big delay={delay} reduce={reduce} />
                 </span>
                 <span role="cell" className="w-[52px] text-right text-[13.5px] tabular-nums" style={{ color: lead === 1 ? "var(--sk-ink)" : "var(--sk-muted)", fontWeight: lead === 1 ? 500 : 400 }}>
                   {fmt(vb)}
