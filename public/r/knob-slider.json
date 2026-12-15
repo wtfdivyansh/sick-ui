@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "knob-slider",
   "title": "Rotary Knob",
-  "description": "A rotary knob you drag, with a ring of 67 ticks and a sliding number.",
+  "description": "A rotary knob you drag, with a ring of 67 ticks and a sliding number. Inspired by @nitishkmrk on X (https://x.com/nitishkmrk).",
   "dependencies": [
     "@ui-sdk/core@0.1.0-beta.24",
     "@ui-sdk/react@0.1.0-beta.24",

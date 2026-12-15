@@ -62,7 +62,7 @@ Dark mode follows the `.dark` class on a parent element.
 | Component | What it does | Install name | Import |
 | --- | --- | --- | --- |
 | [Book Meeting](src/components/lib/book-meeting/book-meeting.tsx) | Pick a day, time and Google Meet in one card | `book-meeting` | `BookMeeting` |
-| [Pill Slider](src/components/lib/clamped-slider/ClampedSlider.tsx) | A pill that stretches along its track | `clamped-slider` | default |
+| [Pill Slider](src/components/lib/clamped-slider/ClampedSlider.tsx) | A pill that stretches along its track. Inspired by [@nitishkmrk](https://x.com/nitishkmrk) | `clamped-slider` | default |
 | [Contributors Leaderboard](src/components/lib/contributors/contributors.tsx) | Ranks contributors, with a head-to-head view | `contributors` | `Contributors` |
 | [Copy Link](src/components/lib/copy-link/CopyLink.tsx) | The copy button becomes a cursor and selects the link | `copy-link` | `CopyLink` |
 | [Dither Carousel](src/components/lib/dither-carousel/DitherCarousel.tsx) | Slides change with a dithered wipe | `dither-carousel` | default |
@@ -71,7 +71,7 @@ Dark mode follows the `.dark` class on a parent element.
 | [File Explorer](src/components/lib/file-explorer/file-explorer.tsx) | Folders fly between the list and the breadcrumbs | `file-explorer` | `FileExplorer` |
 | [Gooey Save](src/components/lib/gooey-download/GooeyDownload.tsx) | A button that splits into progress and cancel | `gooey-download` | `GooeyDownload` |
 | [Ink Nav](src/components/lib/thread-nav/thread-nav.tsx) | Navigation with the active link circled in ink | `thread-nav` | `InkNav` |
-| [Rotary Knob](src/components/lib/knob-slider.tsx) | A rotary dial with rolling digits | `knob-slider` | default |
+| [Rotary Knob](src/components/lib/knob-slider.tsx) | A rotary dial with rolling digits. Inspired by [@nitishkmrk](https://x.com/nitishkmrk) | `knob-slider` | default |
 | [Music Pill](src/components/lib/music-pill/music-pill.tsx) | A music player that pours between covers | `music-pill` | `MusicPill` |
 | [Post Composer](src/components/lib/post-composer/PostComposer.tsx) | A button that unfolds into a post editor | `post-composer` | default |
 | [Rolling Sidebar](src/components/lib/rolling-sidebar.tsx) | A ball rolls to the active section | `rolling-sidebar` | default |
