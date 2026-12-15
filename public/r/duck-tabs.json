@@ -4,6 +4,7 @@
   "title": "Duck Tabs",
   "description": "Tabs whose pill drops to a line, runs along the floor and comes up under the next one.",
   "dependencies": [
+    "@ui-sdk/core@0.1.0-beta.24",
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",
     "cuelume@0.2.10",

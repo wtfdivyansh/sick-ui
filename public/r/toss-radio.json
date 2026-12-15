@@ -4,6 +4,7 @@
   "title": "Toss Radio",
   "description": "Radio buttons that share one dot, thrown across to whichever you choose.",
   "dependencies": [
+    "@ui-sdk/core@0.1.0-beta.24",
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",
     "cuelume@0.2.10",

@@ -4,6 +4,7 @@
   "title": "Slip Switch",
   "description": "A switch whose knob holds still while the track is pulled past it, then both swing back into place.",
   "dependencies": [
+    "@ui-sdk/core@0.1.0-beta.24",
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",
     "cuelume@0.2.10",

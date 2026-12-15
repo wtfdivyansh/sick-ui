@@ -232,25 +232,38 @@ function Page({
  * it falls, with the next one there beneath; going back brings a page up and sticks it on again. Take
  * hold of a page and pull it down, and it comes off in your hand. Arrow keys go from day to day.
  */
-export function TearCalendar({
+const still = () => () => {};
+/** Only gives the calendar its size while today's date isn't known. */
+const BLANK = new Date(2023, 0, 1);
+
+export function TearCalendar(props: TearCalendarProps) {
+  // The server can't know what day it is for the visitor, so today arrives once the page is running.
+  const day = React.useSyncExternalStore(still, () => new Date().toDateString(), () => "");
+  const today = React.useMemo(() => (day ? new Date(day) : null), [day]);
+  const opens = props.value ?? props.defaultValue ?? props.defaultMonth ?? today;
+  return <Pad key={opens ? "ready" : "waiting"} {...props} today={today} opens={opens ?? BLANK} waiting={!opens} />;
+}
+
+function Pad({
   value,
   defaultValue = null,
   onValueChange,
-  defaultMonth,
+  today,
+  opens,
+  waiting,
   disabled,
   weekStart = 1,
   locale = "en",
   gravity = 2300,
   label = "Choose a date",
   className,
-}: TearCalendarProps) {
+}: TearCalendarProps & { today: Date | null; opens: Date; waiting: boolean }) {
   const reduce = useReduceMotion();
   const id = React.useId();
   const rootRef = React.useRef<HTMLDivElement>(null);
   const [own, setOwn] = React.useState<Date | null>(defaultValue);
   const chosen = value === undefined ? own : value;
-  const [today] = React.useState(() => new Date());
-  const [focus, setFocus] = React.useState(() => chosen ?? defaultMonth ?? today);
+  const [focus, setFocus] = React.useState(opens);
   const [way, setWay] = React.useState(1);
   const [thrown, setThrown] = React.useState<Throw | null>(null);
   const month = monthOf(focus);
@@ -327,6 +340,7 @@ export function TearCalendar({
       aria-label={label}
       className={cn(
         "relative text-(--lib-ink) select-none [--page:var(--micro-1)] [--under:#dfe2e7] dark:[--page:var(--lib-field)] dark:[--under:color-mix(in_oklab,var(--lib-field),var(--ground)_45%)]",
+        waiting && "invisible",
         className,
       )}
       style={{ width: WIDTH }}

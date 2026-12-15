@@ -4,6 +4,7 @@
   "title": "Thread Checkbox",
   "description": "A checkbox drawn with one line. Tick it and the outline runs round and pulls itself into the tick.",
   "dependencies": [
+    "@ui-sdk/core@0.1.0-beta.24",
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",
     "cuelume@0.2.10",

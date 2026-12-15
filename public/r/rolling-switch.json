@@ -4,6 +4,7 @@
   "title": "Rolling Switch",
   "description": "A soft raised toggle whose knob swallows the track as it rolls across.",
   "dependencies": [
+    "@ui-sdk/core@0.1.0-beta.24",
     "@ui-sdk/react@0.1.0-beta.24",
     "cuelume@0.2.10",
     "framer-motion@12.43.0"

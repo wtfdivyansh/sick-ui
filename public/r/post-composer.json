@@ -4,6 +4,7 @@
   "title": "Post Composer",
   "description": "A “New post” pill that unfolds into a composer, then travels across it to become the Post button.",
   "dependencies": [
+    "@ui-sdk/core@0.1.0-beta.24",
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",
     "cuelume@0.2.10",

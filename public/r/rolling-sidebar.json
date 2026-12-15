@@ -4,6 +4,7 @@
   "title": "Rolling Sidebar",
   "description": "A section list where a shaded ball rolls from row to row.",
   "dependencies": [
+    "@ui-sdk/core@0.1.0-beta.24",
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",
     "cuelume@0.2.10",

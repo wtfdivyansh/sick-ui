@@ -5,6 +5,7 @@
   "description": "A task card whose drawn check hops to the title and settles the row.",
   "dependencies": [
     "@scritto/react@0.1.0",
+    "@ui-sdk/core@0.1.0-beta.24",
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",
     "cuelume@0.2.10",

@@ -18,6 +18,8 @@ Notable changes to Sick UI. Newest first.
 ### Fixed
 
 - Clamped Slider draws at the right size when it first loads.
+- Tear-off Calendar builds in new Next.js apps that use Cache Components.
+- Components built on ui-sdk install the version of `@ui-sdk/core` they were made with, so a newer one can't break them.
 
 ### Added
 

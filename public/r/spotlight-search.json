@@ -4,6 +4,7 @@
   "title": "Spotlight Search",
   "description": "A spotlight search with category discs that finds components live and jumps to their page.",
   "dependencies": [
+    "@ui-sdk/core@0.1.0-beta.24",
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",
     "cuelume@0.2.10",

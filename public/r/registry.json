@@ -10,6 +10,7 @@
       "description": "A sign button that unfolds into an ink pad with colour and brush controls, then signs off.",
       "dependencies": [
         "@scritto/react@0.1.0",
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -39,6 +40,7 @@
       "title": "Copy Link",
       "description": "A copy button that flies out as a cursor, drags a selection across the link and copies it.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -154,6 +156,7 @@
       "title": "Post Composer",
       "description": "A “New post” pill that unfolds into a composer, then travels across it to become the Post button.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -253,6 +256,7 @@
       "description": "A music player in the colour of the song. The pill opens into a card, and covers pour in over each other.",
       "dependencies": [
         "@scritto/react@0.1.0",
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -289,6 +293,7 @@
       "description": "A task card whose drawn check hops to the title and settles the row.",
       "dependencies": [
         "@scritto/react@0.1.0",
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -393,6 +398,7 @@
       "description": "A single pill that stretches across its track, rolling only the digits that change.",
       "dependencies": [
         "@scritto/react@0.1.0",
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -449,6 +455,7 @@
       "title": "Rolling Switch",
       "description": "A soft raised toggle whose knob swallows the track as it rolls across.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cuelume@0.2.10",
         "framer-motion@12.43.0"
@@ -468,6 +475,7 @@
       "description": "A verify pill that opens into code boxes, which merge into one green check.",
       "dependencies": [
         "@tabler/icons-react@3.50.0",
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -523,6 +531,7 @@
       "title": "Knob Slider",
       "description": "A rotary knob you drag, with a ring of 67 ticks and a sliding number.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -570,6 +579,7 @@
       "description": "A download pill that buds progress and cancel trays, then melts into a check.",
       "dependencies": [
         "@scritto/react@0.1.0",
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -692,6 +702,7 @@
       "title": "Dither Carousel",
       "description": "An image carousel where each slide wipes into the next through soft, jittered dots.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -759,6 +770,7 @@
       "dependencies": [
         "@number-flow/react@0.6.2",
         "@scritto/react@0.1.0",
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -973,6 +985,7 @@
       "description": "A quiet 1 to 5 rating with one face that reacts to your score, then asks a question to match.",
       "dependencies": [
         "@scritto/react@0.1.0",
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1027,6 +1040,7 @@
       "title": "Spotlight Search",
       "description": "A spotlight search with category discs that finds components live and jumps to their page.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1057,6 +1071,7 @@
       "title": "Rolling Sidebar",
       "description": "A section list where a shaded ball rolls from row to row.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1117,6 +1132,7 @@
       "title": "Flood Button",
       "description": "A follow button whose new colour floods out from wherever you pressed.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1206,6 +1222,7 @@
       "title": "Thread Checkbox",
       "description": "A checkbox drawn with one line. Tick it and the outline runs round and pulls itself into the tick.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1259,6 +1276,7 @@
       "title": "Slip Switch",
       "description": "A switch whose knob holds still while the track is pulled past it, then both swing back into place.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1312,6 +1330,7 @@
       "title": "Toss Radio",
       "description": "Radio buttons that share one dot, thrown across to whichever you choose.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1368,6 +1387,7 @@
       "title": "Duck Tabs",
       "description": "Tabs whose pill drops to a line, runs along the floor and comes up under the next one.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1458,6 +1478,7 @@
       "title": "Homing Select",
       "description": "A select whose rows drop out from under the button. The one you choose flies up and becomes it.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -1666,6 +1687,7 @@
       "title": "Domino Rating",
       "description": "A star rating that falls like dominoes, each star tipping into the next up to your score.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",
@@ -2529,6 +2551,7 @@
       "title": "Bulk Table",
       "description": "A table where the selection is one rubber sheet. Tick a row, then stretch it over more.",
       "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
         "cuelume@0.2.10",

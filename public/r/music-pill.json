@@ -5,6 +5,7 @@
   "description": "A music player in the colour of the song. The pill opens into a card, and covers pour in over each other.",
   "dependencies": [
     "@scritto/react@0.1.0",
+    "@ui-sdk/core@0.1.0-beta.24",
     "@ui-sdk/react@0.1.0-beta.24",
     "cn@0.5.1",
     "cuelume@0.2.10",
