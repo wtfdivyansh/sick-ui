@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "gooey-download",
-  "title": "Gooey Download",
+  "title": "Gooey Save",
   "description": "A download pill that buds progress and cancel trays, then melts into a check.",
   "dependencies": [
     "@scritto/react@0.1.0",

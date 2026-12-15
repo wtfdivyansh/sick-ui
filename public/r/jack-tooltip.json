@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "jack-tooltip",
-  "title": "Jack-in-the-box Tooltip",
+  "title": "Spring Tooltip",
   "description": "A tooltip packed inside its button on a spring. Point at it and the lid pops open and it jumps out.",
   "dependencies": [
     "cn@0.5.1",

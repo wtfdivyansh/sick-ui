@@ -12,6 +12,7 @@ Notable changes to Sick UI. Newest first.
 
 - **License:** new versions use Apache 2.0 with the Commons Clause instead of MIT. You can still use the components in personal, client and commercial products. You can't sell the components themselves. Copies you received under MIT stay under MIT.
 - Shorter descriptions for every component.
+- Clearer names: Knob Slider is now Rotary Knob, Clamped Slider is now Pill Slider, Duck Tabs is now Dive Tabs, Jack-in-the-box Tooltip is now Spring Tooltip, Water Number is now Water Number Field, Gooey Download is now Gooey Save. Install commands and exports are the same.
 - Light mode uses a softer grey for trays and toolbars.
 - Gooey Download is drawn as one crisp shape, and its button stretches with the liquid.
 - **README:** rewritten, with previews, every component's export and a plain summary of the license.

@@ -394,7 +394,7 @@
     {
       "name": "clamped-slider",
       "type": "registry:ui",
-      "title": "Clamped Slider",
+      "title": "Pill Slider",
       "description": "A single pill that stretches across its track, rolling only the digits that change.",
       "dependencies": [
         "@scritto/react@0.1.0",
@@ -528,7 +528,7 @@
     {
       "name": "knob-slider",
       "type": "registry:ui",
-      "title": "Knob Slider",
+      "title": "Rotary Knob",
       "description": "A rotary knob you drag, with a ring of 67 ticks and a sliding number.",
       "dependencies": [
         "@ui-sdk/core@0.1.0-beta.24",
@@ -575,7 +575,7 @@
     {
       "name": "gooey-download",
       "type": "registry:ui",
-      "title": "Gooey Download",
+      "title": "Gooey Save",
       "description": "A download pill that buds progress and cancel trays, then melts into a check.",
       "dependencies": [
         "@scritto/react@0.1.0",
@@ -1469,7 +1469,7 @@
     {
       "name": "duck-tabs",
       "type": "registry:ui",
-      "title": "Duck Tabs",
+      "title": "Dive Tabs",
       "description": "Tabs whose pill drops to a line, runs along the floor and comes up under the next one.",
       "dependencies": [
         "@ui-sdk/core@0.1.0-beta.24",
@@ -1655,7 +1655,7 @@
     {
       "name": "jack-tooltip",
       "type": "registry:ui",
-      "title": "Jack-in-the-box Tooltip",
+      "title": "Spring Tooltip",
       "description": "A tooltip packed inside its button on a spring. Point at it and the lid pops open and it jumps out.",
       "dependencies": [
         "cn@0.5.1",
@@ -2373,7 +2373,7 @@
     {
       "name": "water-number",
       "type": "registry:ui",
-      "title": "Water Number",
+      "title": "Water Number Field",
       "description": "A number field that fills with water as the number goes up, and rocks when you stop.",
       "dependencies": [
         "cn@0.5.1",

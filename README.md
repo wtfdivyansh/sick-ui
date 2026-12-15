@@ -5,7 +5,7 @@
 <table>
   <tr>
     <td width="33%" align="center"><a href="src/components/lib/rolling-switch.tsx"><img src="assets/previews/rolling-switch.gif" width="100%" alt="Rolling Switch in use"></a><br>Rolling Switch</td>
-    <td width="33%" align="center"><a href="src/components/lib/knob-slider.tsx"><img src="assets/previews/knob-slider.gif" width="100%" alt="Knob Slider in use"></a><br>Knob Slider</td>
+    <td width="33%" align="center"><a href="src/components/lib/knob-slider.tsx"><img src="assets/previews/knob-slider.gif" width="100%" alt="Rotary Knob in use"></a><br>Rotary Knob</td>
     <td width="33%" align="center"><a href="src/components/lib/morph-shell/verify-pill/verify-pill.tsx"><img src="assets/previews/verify-pill.gif" width="100%" alt="Verify Pill in use"></a><br>Verify Pill</td>
   </tr>
   <tr>
@@ -62,16 +62,16 @@ Dark mode follows the `.dark` class on a parent element.
 | Component | What it does | Install name | Import |
 | --- | --- | --- | --- |
 | [Book Meeting](src/components/lib/book-meeting/book-meeting.tsx) | Pick a day, time and Google Meet in one card | `book-meeting` | `BookMeeting` |
-| [Clamped Slider](src/components/lib/clamped-slider/ClampedSlider.tsx) | A pill that stretches along its track | `clamped-slider` | default |
+| [Pill Slider](src/components/lib/clamped-slider/ClampedSlider.tsx) | A pill that stretches along its track | `clamped-slider` | default |
 | [Contributors Leaderboard](src/components/lib/contributors/contributors.tsx) | Ranks contributors, with a head-to-head view | `contributors` | `Contributors` |
 | [Copy Link](src/components/lib/copy-link/CopyLink.tsx) | The copy button becomes a cursor and selects the link | `copy-link` | `CopyLink` |
 | [Dither Carousel](src/components/lib/dither-carousel/DitherCarousel.tsx) | Slides change with a dithered wipe | `dither-carousel` | default |
 | [Dither Mute Button](src/components/lib/dither-mute-button/dither-mute-button.tsx) | A key drawn in dots that stays down while muted | `dither-mute-button` | `DitherMuteButton` |
 | [Feedback Score](src/components/lib/feedback-score/feedback-score.tsx) | A 1 to 5 rating with a face that reacts | `feedback-score` | default |
 | [File Explorer](src/components/lib/file-explorer/file-explorer.tsx) | Folders fly between the list and the breadcrumbs | `file-explorer` | `FileExplorer` |
-| [Gooey Download](src/components/lib/gooey-download/GooeyDownload.tsx) | A button that splits into progress and cancel | `gooey-download` | `GooeyDownload` |
+| [Gooey Save](src/components/lib/gooey-download/GooeyDownload.tsx) | A button that splits into progress and cancel | `gooey-download` | `GooeyDownload` |
 | [Ink Nav](src/components/lib/thread-nav/thread-nav.tsx) | Navigation with the active link circled in ink | `thread-nav` | `InkNav` |
-| [Knob Slider](src/components/lib/knob-slider.tsx) | A rotary dial with rolling digits | `knob-slider` | default |
+| [Rotary Knob](src/components/lib/knob-slider.tsx) | A rotary dial with rolling digits | `knob-slider` | default |
 | [Music Pill](src/components/lib/music-pill/music-pill.tsx) | A music player that pours between covers | `music-pill` | `MusicPill` |
 | [Post Composer](src/components/lib/post-composer/PostComposer.tsx) | A button that unfolds into a post editor | `post-composer` | default |
 | [Rolling Sidebar](src/components/lib/rolling-sidebar.tsx) | A ball rolls to the active section | `rolling-sidebar` | default |
@@ -92,11 +92,11 @@ Everyday controls, each with one physical movement.
 | [Cradle Avatars](src/components/lib/micro/cradle-avatars/cradle-avatars.tsx) | An avatar group that knocks like a Newton's cradle | `cradle-avatars` | `CradleAvatars` |
 | [Domino Rating](src/components/lib/micro/domino-rating/domino-rating.tsx) | Stars that tip into each other like dominoes | `domino-rating` | `DominoRating` |
 | [Drop Accordion](src/components/lib/micro/drop-accordion/drop-accordion.tsx) | Rows with weight that drop to uncover the answer | `drop-accordion` | `DropAccordion` |
-| [Duck Tabs](src/components/lib/micro/duck-tabs/duck-tabs.tsx) | A pill that ducks under and comes up at the next tab | `duck-tabs` | `DuckTabs` |
+| [Dive Tabs](src/components/lib/micro/duck-tabs/duck-tabs.tsx) | A pill that ducks under and comes up at the next tab | `duck-tabs` | `DuckTabs` |
 | [Flood Button](src/components/lib/micro/flood-button/flood-button.tsx) | A follow button that floods from where you pressed | `flood-button` | `FloodButton` |
 | [Folder Breadcrumb](src/components/lib/micro/folder-breadcrumb/folder-breadcrumb.tsx) | A path shown as a stack of folders | `folder-breadcrumb` | `FolderBreadcrumb` |
 | [Homing Select](src/components/lib/micro/homing-select/homing-select.tsx) | The row you choose flies up and becomes the button | `homing-select` | `HomingSelect` |
-| [Jack-in-the-box Tooltip](src/components/lib/micro/jack-tooltip/jack-tooltip.tsx) | A tooltip that springs out of its button | `jack-tooltip` | `JackTooltip` |
+| [Spring Tooltip](src/components/lib/micro/jack-tooltip/jack-tooltip.tsx) | A tooltip that springs out of its button | `jack-tooltip` | `JackTooltip` |
 | [Magnet Dropzone](src/components/lib/micro/magnet-dropzone/magnet-dropzone.tsx) | A drop area that reaches for your files | `magnet-dropzone` | `MagnetDropzone` |
 | [Rubber Splitter](src/components/lib/micro/rubber-splitter/rubber-splitter.tsx) | Two panes with a divider that bends and twangs | `rubber-splitter` | `RubberSplitter` |
 | [Slip Switch](src/components/lib/micro/slip-switch/slip-switch.tsx) | A switch whose track slides past the knob | `slip-switch` | `SlipSwitch` |
@@ -107,7 +107,7 @@ Everyday controls, each with one physical movement.
 | [Toast Pile](src/components/lib/micro/toast-pile/toast-pile.tsx) | Toasts that pile up and can be flicked away | `toast-pile` | `ToastPile` |
 | [Toss Radio](src/components/lib/micro/toss-radio/toss-radio.tsx) | One dot, thrown to the option you choose | `toss-radio` | `TossRadio` |
 | [Trapdoor Field](src/components/lib/micro/trapdoor-field/trapdoor-field.tsx) | Clear it and the letters fall through the floor | `trapdoor-field` | `TrapdoorField` |
-| [Water Number](src/components/lib/micro/water-number/water-number.tsx) | A number field that fills with water | `water-number` | `WaterNumber` |
+| [Water Number Field](src/components/lib/micro/water-number/water-number.tsx) | A number field that fills with water | `water-number` | `WaterNumber` |
 
 Props are typed at the top of each source file. Some components need your data, such as `songs` for Music Pill.
 

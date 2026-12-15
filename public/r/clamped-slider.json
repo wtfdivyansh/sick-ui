@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "clamped-slider",
-  "title": "Clamped Slider",
+  "title": "Pill Slider",
   "description": "A single pill that stretches across its track, rolling only the digits that change.",
   "dependencies": [
     "@scritto/react@0.1.0",

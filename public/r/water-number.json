@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "water-number",
-  "title": "Water Number",
+  "title": "Water Number Field",
   "description": "A number field that fills with water as the number goes up, and rocks when you stop.",
   "dependencies": [
     "cn@0.5.1",

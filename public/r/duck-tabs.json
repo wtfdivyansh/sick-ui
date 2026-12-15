@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "duck-tabs",
-  "title": "Duck Tabs",
+  "title": "Dive Tabs",
   "description": "Tabs whose pill drops to a line, runs along the floor and comes up under the next one.",
   "dependencies": [
     "@ui-sdk/core@0.1.0-beta.24",

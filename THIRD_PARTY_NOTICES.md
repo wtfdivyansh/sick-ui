@@ -4,7 +4,7 @@ Parts of Sick UI come from other projects. They stay under their own licenses, a
 
 ## Motion Primitives
 
-[`sliding-number.tsx`](src/components/motion-primitives/sliding-number.tsx), used by Knob Slider, is adapted from [Motion Primitives](https://github.com/ibelick/motion-primitives).
+[`sliding-number.tsx`](src/components/motion-primitives/sliding-number.tsx), used by Rotary Knob, is adapted from [Motion Primitives](https://github.com/ibelick/motion-primitives).
 
 ```text
 MIT License
