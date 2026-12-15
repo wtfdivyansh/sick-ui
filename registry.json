@@ -7,7 +7,7 @@
       "name": "signature-pad",
       "type": "registry:ui",
       "title": "Signature Pad",
-      "description": "A sign button that unfolds into an ink pad with colour and brush controls, then signs off.",
+      "description": "A sign button that unfolds into an ink pad. Hold to verify, and it traces your signature again.",
       "dependencies": [
         "@scritto/react@0.1.0",
         "@ui-sdk/core@0.1.0-beta.24",
@@ -21,6 +21,11 @@
           "path": "src/components/lib/signature-pad/SignaturePad.tsx",
           "type": "registry:ui",
           "target": "@ui/sick-ui/components/lib/signature-pad/SignaturePad.tsx"
+        },
+        {
+          "path": "src/components/lib/shared/warm-sound.ts",
+          "type": "registry:ui",
+          "target": "@ui/sick-ui/components/lib/shared/warm-sound.ts"
         },
         {
           "path": "src/components/skeu/neutral.ts",

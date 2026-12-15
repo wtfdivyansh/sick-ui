@@ -40,9 +40,11 @@ function Wheel({ digit, up, speed, reduce }: { digit: number; up: boolean; speed
   useLayoutEffect(() => { way.current = up; });
   useEffect(() => {
     const now = ((to.current % 10) + 10) % 10;
-    if (now === digit) return;
-    const on = (digit - now + 10) % 10;
-    to.current += way.current ? on : on - 10;
+    if (now !== digit) {
+      const on = (digit - now + 10) % 10;
+      to.current += way.current ? on : on - 10;
+    } else if (turn.get() === to.current) return;
+    // Also picks a roll back up that was cut short by a new speed.
     const run = animate(turn, to.current, reduce ? { duration: 0 } : { type: "spring", visualDuration: speed, bounce: 0.1 });
     return () => run.stop();
   }, [digit, turn, speed, reduce]);

@@ -76,7 +76,7 @@ Dark mode follows the `.dark` class on a parent element.
 | [Post Composer](src/components/lib/post-composer/PostComposer.tsx) | A button that unfolds into a post editor | `post-composer` | default |
 | [Rolling Sidebar](src/components/lib/rolling-sidebar.tsx) | A ball rolls to the active section | `rolling-sidebar` | default |
 | [Rolling Switch](src/components/lib/rolling-switch.tsx) | A switch whose knob rolls across the track | `rolling-switch` | default |
-| [Signature Pad](src/components/lib/signature-pad/SignaturePad.tsx) | A button that opens into an ink pad | `signature-pad` | default |
+| [Signature Pad](src/components/lib/signature-pad/SignaturePad.tsx) | A button that opens into an ink pad, with a hold to verify | `signature-pad` | default |
 | [Spotlight Search](src/components/lib/spotlight-search/SpotlightSearch.tsx) | Search with category shortcuts | `spotlight-search` | `SpotlightSearch` |
 | [Stargazers](src/components/lib/stargazers/stargazers.tsx) | Everyone who starred a repo bursts out of a golden star | `stargazers` | `Stargazers` |
 | [Task List](src/components/lib/task-list/TaskList.tsx) | Tasks crossed out with a pen stroke | `task-list` | `TaskList` |

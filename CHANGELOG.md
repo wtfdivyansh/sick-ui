@@ -10,6 +10,7 @@ Notable changes to Sick UI. Newest first.
 
 ### Changed
 
+- Signature Pad: you now hold the button to verify, and it traces your signature in green as you hold. It also has undo and close buttons, and clearing blows the ink away as dust.
 - **License:** new versions use Apache 2.0 with the Commons Clause instead of MIT. You can still use the components in personal, client and commercial products. You can't sell the components themselves. Copies you received under MIT stay under MIT.
 - Shorter descriptions for every component.
 - Clearer names: Knob Slider is now Rotary Knob, Clamped Slider is now Pill Slider, Duck Tabs is now Dive Tabs, Jack-in-the-box Tooltip is now Spring Tooltip, Water Number is now Water Number Field, Gooey Download is now Gooey Save. Install commands and exports are the same.
@@ -19,6 +20,7 @@ Notable changes to Sick UI. Newest first.
 
 ### Fixed
 
+- Bulk Table's rolling numbers no longer stop partway when their speed changes.
 - Clamped Slider draws at the right size when it first loads.
 - Book Meeting, Contributors Leaderboard and File Explorer fit narrow phone screens.
 - Gooey Download and Spotlight Search show up on white pages.

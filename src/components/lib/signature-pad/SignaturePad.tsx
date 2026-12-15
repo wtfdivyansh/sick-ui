@@ -4,12 +4,15 @@ import { play as cue } from "cuelume";
 import * as React from "react";
 import Scritto from "@scritto/react";
 import {
+  AnimatePresence,
   animate,
   motion,
+  useAnimate,
   useMotionValue,
   useReducedMotion,
   useTransform,
 } from "motion/react";
+import { warmSound } from "../shared/warm-sound";
 import { neutral } from "../../skeu/neutral";
 import { cn } from "../../../lib/utils";
 import { Button } from "@ui-sdk/react/button";
@@ -40,6 +43,8 @@ export type SignatureSpring = {
 /** The motion options a `SignatureSpring` resolves to. */
 export type SignatureSpringTransition = {
   type: "spring";
+  restDelta?: number;
+  restSpeed?: number;
   visualDuration?: number;
   duration?: number;
   bounce?: number;
@@ -80,10 +85,18 @@ export function signatureSpring(
       bounce: spring.bounce ?? 0,
     };
   }
+  // Written out as physics: Motion drops the starting velocity of a spring given
+  // as a visual duration, so one interrupted halfway would stop dead first.
+  const root =
+    (2 * Math.PI) /
+    (Math.max(0.01, (spring.visualDuration ?? 0.4) * slowMo) * 1.2);
   return {
     type: "spring",
-    visualDuration: Math.max(0.01, (spring.visualDuration ?? 0.4) * slowMo),
-    bounce: spring.bounce ?? 0,
+    stiffness: root * root,
+    damping: 2 * Math.min(1, Math.max(0.05, 1 - (spring.bounce ?? 0))) * root,
+    mass: 1,
+    restDelta: 0.001,
+    restSpeed: 0.01,
   };
 }
 
@@ -133,9 +146,16 @@ export type SignatureConfig = {
   };
   label: {
     start: string;
+    /** The resting label once the pad is open. */
     sign: string;
+    /** Shown while the button is held and the signature is traced. */
+    verifying: string;
+    /** Shown for a moment when the button is let go too early. */
+    retry: string;
     /** Shown while the signed beat holds, before the pad closes. */
     success: string;
+    /** Written on the empty pad's signature line. */
+    hint: string;
     duration: number;
     /**
      * The whole signed beat. The pad starts collapsing partway through it
@@ -143,6 +163,10 @@ export type SignatureConfig = {
      */
     successDuration: number;
     directional: boolean;
+  };
+  verify: {
+    /** Seconds the button is held while the signature is traced over itself. */
+    duration: number;
   };
   brush: {
     sizes: number[];
@@ -188,12 +212,16 @@ export const DEFAULT_CONFIG: SignatureConfig = {
   controls: { enter: 0.36, exit: 0.3 },
   label: {
     start: "Start signing",
-    sign: "Sign",
+    sign: "Hold to verify",
+    verifying: "Verifying",
+    retry: "Keep holding",
     success: "Signed",
+    hint: "Sign here",
     duration: 300,
     successDuration: 1200,
     directional: true,
   },
+  verify: { duration: 1.6 },
   brush: { sizes: [2, 3.5, 5.5, 8], defaultIndex: 1 },
   dust: {
     duration: 1100,
@@ -224,10 +252,12 @@ function resolveConfig(partial?: Partial<SignatureConfig>): SignatureConfig {
         ...DEFAULT_CONFIG.springs.optionsSpring,
         ...partial?.springs?.optionsSpring,
       },
+      sizeSpring: partial?.springs?.sizeSpring,
     },
     crossfade: { ...DEFAULT_CONFIG.crossfade, ...partial?.crossfade },
     controls: { ...DEFAULT_CONFIG.controls, ...partial?.controls },
     label: { ...DEFAULT_CONFIG.label, ...partial?.label },
+    verify: { ...DEFAULT_CONFIG.verify, ...partial?.verify },
     brush: {
       ...DEFAULT_CONFIG.brush,
       ...partial?.brush,
@@ -248,18 +278,18 @@ function resolveConfig(partial?: Partial<SignatureConfig>): SignatureConfig {
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const OPTION_SIZE = 40;
 const OPTION_GAP = 4;
-const OPTION_COUNT = 4;
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
-/** The sheen sweep across the success face, in seconds. */
-const SHEEN_SECONDS = 0.85;
+/** Space kept between the open pad and the edge of the window. */
+const SCREEN_EDGE = 8;
+
+/** How long "Keep holding" stays up after an early release, in milliseconds. */
+const RETRY_MS = 1300;
 
 /** Fraction of the success beat before the pad starts folding away. */
-const SUCCESS_COLLAPSE_AT = 0.45;
+const SUCCESS_COLLAPSE_AT = 0.6;
 
-/** Crossfade between the pad's faces: opacity plus a short blur. */
-const FACE_IN = { type: "spring", visualDuration: 0.26, bounce: 0 } as const;
-const SHEEN_EASE: [number, number, number, number] = [0.25, 0.7, 0.25, 1];
+const blurred = (px: number) => (px < 0.05 ? "none" : `blur(${px.toFixed(2)}px)`);
 
 const clampIndex = (index: number, length: number) =>
   Math.min(Math.max(0, index), Math.max(0, length - 1));
@@ -306,10 +336,24 @@ const FOCUS_RING =
 // The active colour is orbited by a hairline in its own colour, so the
 // concentric pair reads as the chosen swatch. Unselected colours stay plain
 // dots: the ring is the selection, not decoration.
+/** Where Cmd+Z belongs to the text being typed. */
+const TYPING = "input, textarea, [contenteditable]";
+
 const SWATCH_RING =
   "pointer-events-none absolute -inset-1 rounded-full border-[1.5px] border-[var(--sp-swatch)]";
 
 const CONTROL_EDGE = "shadow-[inset_0_1px_rgb(255_255_255_/_5%)]";
+
+/** The small pans over the writing surface: close, undo, clear. */
+const PAD_TOOL = cn(
+  "relative flex h-7 cursor-pointer items-center rounded-full bg-[var(--lib-tray)] text-[12px] font-medium leading-none text-[var(--lib-muted)] transition-colors duration-150 hover:text-[var(--lib-ink)]",
+  "before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-['']",
+  CONTROL_EDGE,
+  FOCUS_RING,
+);
+
+const TOOL_ICON =
+  "size-3 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.5]";
 
 const TOOLBAR_EDGE = cn(
   "shadow-[inset_0_1px_rgb(255_255_255_/_7%),inset_0_-1px_rgb(0_0_0_/_6%)]",
@@ -318,10 +362,12 @@ const TOOLBAR_EDGE = cn(
 
 const TOKEN_CLASSES = [
   "[--sp-palette-ink:#171717] [--sp-palette-blue:#2457e6] [--sp-palette-orange:#e8602a] [--sp-palette-green:#1f8a4c]",
-  "[--sp-success:#2f9d5a] [--sp-success-ink:#ffffff]",
+  "[--sp-success:#23804a]",
   "dark:[--sp-palette-ink:#ededed] dark:[--sp-palette-blue:#7aa7ff] dark:[--sp-palette-orange:#f08a5d] dark:[--sp-palette-green:#3ec27a]",
-  "dark:[--sp-success:#56d193] dark:[--sp-success-ink:#0f0f11]",
 ].join(" ");
+
+/** The verifying pen, bright enough to read over the faded original. */
+const TRACE: Record<ThemeName, string> = { light: "#23804a", dark: "#56d193" };
 
 function readTheme(): ThemeName {
   if (typeof document === "undefined") return "light";
@@ -344,6 +390,8 @@ type InkStroke = {
   size: number;
   /** Both coordinates divided by the canvas CSS width. */
   pts: InkPoint[];
+  /** When each point was drawn, in milliseconds. */
+  times: number[];
 };
 
 const toPx = (point: InkPoint, width: number) => ({
@@ -359,8 +407,8 @@ function applyStrokeStyle(
   stroke: InkStroke,
   width: number,
   theme: ThemeName,
+  color = PALETTE[stroke.colorId][theme],
 ) {
-  const color = PALETTE[stroke.colorId][theme];
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = Math.max(0.5, stroke.size * width);
@@ -374,10 +422,11 @@ function paintStroke(
   stroke: InkStroke,
   width: number,
   theme: ThemeName,
+  color?: string,
 ) {
   const pts = stroke.pts;
   if (pts.length === 0) return;
-  applyStrokeStyle(ctx, stroke, width, theme);
+  applyStrokeStyle(ctx, stroke, width, theme, color);
 
   if (pts.length === 1) {
     const point = toPx(pts[0], width);
@@ -463,6 +512,128 @@ function paintStrokeTail(
 }
 
 /* ------------------------------------------------------------------ */
+/* Trace                                                               */
+/* ------------------------------------------------------------------ */
+
+type TraceStroke = {
+  stroke: InkStroke;
+  /** When each point is reached, 0 to 1 across the whole hold. */
+  at: number[];
+};
+
+/**
+ * Lays the signature out along one hold, in the rhythm it was written: half the
+ * pace comes from distance and half from the recorded time, with pauses cut short
+ * so the pen never seems to stall.
+ */
+function buildTrace(strokes: InkStroke[]): TraceStroke[] {
+  const drawn = strokes.filter((stroke) => stroke.pts.length > 0);
+  const step = (stroke: InkStroke, index: number) => {
+    const a = stroke.pts[index - 1];
+    const b = stroke.pts[index];
+    const dt = (stroke.times[index] ?? 0) - (stroke.times[index - 1] ?? 0);
+    return {
+      far: Math.hypot(b.x - a.x, b.y - a.y),
+      long: Math.min(40, Math.max(0, dt)),
+    };
+  };
+
+  let far = 0;
+  let long = 0;
+  drawn.forEach((stroke) => {
+    for (let index = 1; index < stroke.pts.length; index += 1) {
+      const next = step(stroke, index);
+      far += next.far;
+      long += next.long;
+    }
+  });
+
+  // The pen hops between strokes and rests on dots, for a small share of the hold.
+  const hop = Math.min(0.06, 0.3 / Math.max(1, drawn.length));
+  let clock = 0;
+  const laid = drawn.map((stroke, order) => {
+    if (order > 0) clock += hop;
+    const at = [clock];
+    for (let index = 1; index < stroke.pts.length; index += 1) {
+      const next = step(stroke, index);
+      clock +=
+        (next.far / Math.max(far, 1e-6)) * 0.5 +
+        (next.long / Math.max(long, 1e-6)) * 0.5;
+      at.push(clock);
+    }
+    if (stroke.pts.length === 1) clock += hop;
+    return { stroke, at };
+  });
+  const total = Math.max(clock, 1e-6);
+  return laid.map(({ stroke, at }) => ({
+    stroke,
+    at: at.map((value) => value / total),
+  }));
+}
+
+/** Paints the trace up to `progress`, with the nib at its head. */
+function drawTrace(
+  ctx: CanvasRenderingContext2D,
+  trace: TraceStroke[],
+  progress: number,
+  width: number,
+  theme: ThemeName,
+) {
+  const color = TRACE[theme];
+  let nib: InkPoint | null = null;
+  let nibSize = 0;
+
+  for (let order = 0; order < trace.length; order += 1) {
+    const { stroke, at } = trace[order];
+    if (progress < at[0]) {
+      // In the air, on the way to this stroke.
+      const before = trace[order - 1];
+      if (!before) break;
+      const from = before.stroke.pts[before.stroke.pts.length - 1];
+      const left = before.at[before.at.length - 1];
+      const t = smoothstep(left, at[0], progress);
+      nib = {
+        x: lerp(from.x, stroke.pts[0].x, t),
+        y: lerp(from.y, stroke.pts[0].y, t),
+      };
+      nibSize = stroke.size * 0.7;
+      break;
+    }
+
+    let reached = 1;
+    while (reached < at.length && at[reached] <= progress) reached += 1;
+    const pts = stroke.pts.slice(0, reached);
+    if (reached < at.length) {
+      const t = clamp01(
+        (progress - at[reached - 1]) /
+          Math.max(1e-6, at[reached] - at[reached - 1]),
+      );
+      const a = stroke.pts[reached - 1];
+      const b = stroke.pts[reached];
+      pts.push({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
+    }
+    // A hair wider than the original, so no edge of it shows from underneath.
+    paintStroke(
+      ctx,
+      { ...stroke, size: stroke.size + 0.8 / Math.max(1, width), pts },
+      width,
+      theme,
+      color,
+    );
+    nib = pts[pts.length - 1];
+    nibSize = stroke.size;
+    if (reached < at.length) break;
+  }
+
+  if (!nib || progress >= 1) return;
+  const point = toPx(nib, width);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(point.x, point.y, (nibSize * width) / 2 + 2, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/* ------------------------------------------------------------------ */
 /* Dust                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -490,8 +661,12 @@ type DustBatch = {
   particles: DustParticle[];
   start: number;
   duration: number;
-  /** Milliseconds the right-to-left wipe takes to cross the pad. */
+  /** Milliseconds the right-to-left wipe takes to cross the ink. */
   sweep: number;
+  /** The leaving ink, eaten away behind the wipe. */
+  snapshot: HTMLCanvasElement;
+  /** The ink's left and right edges, in CSS px. */
+  span: { left: number; right: number };
 };
 
 /** Share of the dust duration the wipe front spends crossing the pad. */
@@ -499,10 +674,11 @@ const DUST_SWEEP = 0.62;
 
 function buildDust(
   source: HTMLCanvasElement,
-  width: number,
+  span: { left: number; right: number },
   dpr: number,
   options: {
     duration: number;
+    sweep: number;
     spacing: number;
     size: number;
     spread: number;
@@ -521,7 +697,8 @@ function buildDust(
   // The wipe travels right → left: distance from the right edge decides when a
   // mote lifts, so the ink leaves as one front with dust trailing behind it
   // instead of the whole signature dissolving at once.
-  const sweep = duration * DUST_SWEEP;
+  const sweep = options.sweep;
+  const reach = Math.max(1, span.right - span.left);
   const noise = Math.max(0, options.stagger) * 190;
   const particles: DustParticle[] = [];
 
@@ -553,7 +730,7 @@ function buildDust(
       const x = left / dpr + Math.random() * options.spacing;
       const y = top / dpr + Math.random() * options.spacing;
       const delay =
-        (1 - x / Math.max(1, width)) * sweep +
+        clamp01((span.right - x) / reach) * sweep +
         (y / height) * noise * 0.45 +
         Math.random() * noise;
       const life = duration * (0.42 + Math.random() * 0.42);
@@ -618,36 +795,6 @@ function drawDust(
   ctx.globalAlpha = 1;
 }
 
-/** One white gradient sweep across the success face, clipped to that pan. */
-function Sheen({
-  onDone,
-  slowMo,
-  delay = 0,
-}: {
-  onDone: () => void;
-  slowMo: number;
-  delay?: number;
-}) {
-  return (
-    <motion.span
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-[3] overflow-hidden"
-    >
-      <motion.span
-        className="absolute inset-0 bg-[linear-gradient(105deg,transparent_32%,rgba(255,255,255,0.28)_50%,transparent_68%)]"
-        initial={{ x: "-115%" }}
-        animate={{ x: "115%" }}
-        transition={{
-          duration: SHEEN_SECONDS * slowMo,
-          ease: SHEEN_EASE,
-          delay,
-        }}
-        onAnimationComplete={onDone}
-      />
-    </motion.span>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
@@ -684,8 +831,17 @@ export function SignaturePad({
 }: SignaturePadProps) {
   const config = resolveConfig(configProp);
   const slowMo = Math.max(0.01, config.slowMo);
-  const { geometry, phases, label, brush, dust, crossfade, controls, springs } =
-    config;
+  const {
+    geometry,
+    phases,
+    label,
+    verify,
+    brush,
+    dust,
+    crossfade,
+    controls,
+    springs,
+  } = config;
 
   const rowHeight = Math.max(0, geometry.closedHeight - geometry.trayPad * 2);
   const openHeight =
@@ -714,6 +870,8 @@ export function SignaturePad({
   const brushTriggerRef = React.useRef<HTMLButtonElement>(null);
   const inkRef = React.useRef<HTMLCanvasElement>(null);
   const fxRef = React.useRef<HTMLCanvasElement>(null);
+  const traceCanvasRef = React.useRef<HTMLCanvasElement>(null);
+  const toolsRef = React.useRef<HTMLDivElement>(null);
 
   const strokesRef = React.useRef<InkStroke[]>([]);
   const activeStrokeRef = React.useRef<InkStroke | null>(null);
@@ -732,19 +890,27 @@ export function SignaturePad({
   const rafRef = React.useRef<number | null>(null);
   const closeTimerRef = React.useRef<number | null>(null);
   const layerRef = React.useRef<Layer>("none");
-  const clearingRef = React.useRef(false);
+  const isOpenRef = React.useRef(isOpen);
+  const traceRef = React.useRef<TraceStroke[]>([]);
+  const holdingRef = React.useRef(false);
+  const holdAnimationRef = React.useRef<{ stop: () => void } | null>(null);
+  const keyHeldRef = React.useRef(false);
+  const ignoreClickRef = React.useRef(false);
+  const retryTimerRef = React.useRef<number | null>(null);
+  const offsetRef = React.useRef({ dx: 0, dy: 0, bottom: 0, height: 0 });
   const successRef = React.useRef(false);
   const collapseTimerRef = React.useRef<number | null>(null);
 
   const [layer, setLayer] = React.useState<Layer>("none");
-  const [hoveredColor, setHoveredColor] = React.useState<PaletteId | null>(null);
   const [colorId, setColorId] = React.useState<PaletteId>("ink");
   const [brushIndex, setBrushIndex] = React.useState(() =>
     clampIndex(brush.defaultIndex, brush.sizes.length),
   );
   const [hasInk, setHasInk] = React.useState(false);
   const [succeeded, setSucceeded] = React.useState(false);
-  const [sheenOn, setSheenOn] = React.useState(false);
+  const [drawing, setDrawing] = React.useState(false);
+  const [holding, setHolding] = React.useState(false);
+  const [retry, setRetry] = React.useState(false);
   const [announcement, setAnnouncement] = React.useState({ text: "", seq: 0 });
 
   const activeBrushIndex = clampIndex(brushIndex, brush.sizes.length);
@@ -757,6 +923,10 @@ export function SignaturePad({
   const onClearRef = React.useRef(onClear);
   onClearRef.current = onClear;
 
+  React.useLayoutEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+  React.useEffect(() => warmSound(), []);
   React.useEffect(() => {
     brushSizeRef.current = brushSize;
   }, [brushSize]);
@@ -782,7 +952,6 @@ export function SignaturePad({
     if (!successRef.current) return;
     successRef.current = false;
     setSucceeded(false);
-    setSheenOn(false);
   }, []);
 
   const requestOpenChange = React.useCallback(
@@ -818,6 +987,23 @@ export function SignaturePad({
 
   const reducedMotion = useReducedMotion() === true;
 
+  /** How far the hold has come, 0 to 1: the trace and the button's fill read it. */
+  const held = useMotionValue(0);
+  /** The written ink fades back while it is being traced. */
+  const inkOpacity = useMotionValue(1);
+
+  const resetTrace = React.useCallback(() => {
+    holdAnimationRef.current?.stop();
+    holdAnimationRef.current = null;
+    holdingRef.current = false;
+    setHolding(false);
+    setRetry(false);
+    held.stop();
+    held.set(0);
+    inkOpacity.stop();
+    inkOpacity.set(1);
+  }, [held, inkOpacity]);
+
   const clearInkInstant = React.useCallback(() => {
     const ink = inkRef.current;
     const { w, h, dpr } = metricsRef.current;
@@ -835,8 +1021,10 @@ export function SignaturePad({
     strokesRef.current = [];
     activeStrokeRef.current = null;
     pointerIdRef.current = null;
+    setDrawing(false);
     markHasInk(false);
-  }, [markHasInk]);
+    resetTrace();
+  }, [markHasInk, resetTrace]);
 
   const finishClose = React.useCallback(() => {
     if (!pendingSignClear.current) return;
@@ -847,7 +1035,6 @@ export function SignaturePad({
     if (successRef.current) {
       successRef.current = false;
       setSucceeded(false);
-      setSheenOn(false);
     }
   }, [clearInkInstant]);
 
@@ -860,7 +1047,8 @@ export function SignaturePad({
 
   React.useEffect(() => {
     const target = isOpen ? 1 : 0;
-    if (isOpen) pendingSignClear.current = false;
+    // Reopened before the fold landed: what was signed is gone, the pad is blank.
+    if (isOpen) finishClose();
 
     if (reducedMotion) {
       p.set(target);
@@ -928,58 +1116,118 @@ export function SignaturePad({
 
   /* ---------------------------- tray geometry ---------------------------- */
 
-  const trayWidth = useTransform([sizeP, invalidation], ([latest]: number[]) => {
-    const uw = Math.min(
-      latest / Math.max(0.0001, phases.widthEnd),
-      1 + Math.max(0, latest - 1),
-    );
+  // Everything inside the tray works its size out from the spring itself, not
+  // from the tray's own value, which would leave it a frame behind.
+  const widthAt = (latest: number) => {
+    // Eased into its stop, so the width settles instead of hitting a wall.
+    const t = clamp01(latest / Math.max(0.0001, phases.widthEnd));
+    const uw = 1 - (1 - t) * (1 - t) + Math.max(0, latest - 1);
     return (
       geometry.closedWidth +
       (openWidth - geometry.closedWidth) * Math.max(0, uw)
     );
-  });
+  };
 
-  const trayHeight = useTransform([sizeP, invalidation], ([latest]: number[]) => {
-    const uf = Math.max(
+  const heightAt = (latest: number) => {
+    const t = Math.max(
       0,
       (latest - phases.heightStart) / Math.max(0.0001, 1 - phases.heightStart),
     );
+    // Gathers speed over its first third, so the height doesn't lurch off.
+    const uf = (t < 0.3 ? (t * t) / 0.6 : t - 0.15) / 0.85;
     return geometry.closedHeight + (openHeight - geometry.closedHeight) * uf;
-  });
+  };
+
+  const trayWidth = useTransform([sizeP, invalidation], ([latest]: number[]) =>
+    widthAt(latest),
+  );
+  const trayHeight = useTransform([sizeP, invalidation], ([latest]: number[]) =>
+    heightAt(latest),
+  );
 
   const trayRadius = useTransform([p, invalidation], ([latest]: number[]) =>
     lerp(geometry.radiusClosed, geometry.radiusOpen, clamp01(latest)),
   );
 
-  // Detached: the tray keeps its bottom-centre anchor but travels to the middle
-  // of the viewport as it opens, so the surface is never pinned to the pill.
-  const trayWindowShift = useTransform(
-    [p, trayWidth, trayHeight],
-    ([latest, , latestH]: number[]) => {
+  // Where the open tray goes. Attached, it grows up and out of its pill, and
+  // gives way only as far as the window's edges need. Detached, it travels to
+  // the middle of the viewport.
+  React.useLayoutEffect(() => {
+    if (!isOpen) return;
+    const measure = () => {
       const root = rootRef.current;
-      if (!detached || !root || typeof window === "undefined") {
-        return { dx: 0, dy: 0 };
-      }
+      if (!root) return;
       const rect = root.getBoundingClientRect();
-      const k = clamp01(latest);
-      return {
-        dx: (window.innerWidth / 2 - (rect.left + rect.width / 2)) * k,
-        // The tray hangs off the root's bottom edge, so a downward move is a
-        // negative `bottom`.
-        dy: (rect.bottom - (window.innerHeight / 2 + latestH / 2)) * k,
+      const viewWidth = document.documentElement.clientWidth;
+      const centre = rect.left + rect.width / 2;
+      let dx = 0;
+      let dy = 0;
+      if (detached) {
+        dx = viewWidth / 2 - centre;
+      } else if (rect.bottom > 0 && rect.top < window.innerHeight) {
+        const half = openWidth / 2 + SCREEN_EDGE;
+        if (half * 2 <= viewWidth) {
+          dx = Math.min(viewWidth - half, Math.max(half, centre)) - centre;
+        }
+        const over = SCREEN_EDGE - (rect.bottom - openHeight);
+        dy = Math.min(openHeight - geometry.closedHeight, Math.max(0, over));
+      }
+      offsetRef.current = {
+        dx,
+        dy,
+        bottom: rect.bottom,
+        height: window.innerHeight,
       };
+      invalidation.set(invalidation.get() + 1);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    if (detached) window.addEventListener("scroll", measure, true);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, true);
+    };
+  }, [
+    isOpen,
+    detached,
+    openWidth,
+    openHeight,
+    geometry.closedHeight,
+    invalidation,
+  ]);
+
+  const trayLeft = useTransform([p, invalidation], ([latest]: number[]) =>
+    `calc(50% + ${(offsetRef.current.dx * clamp01(latest)).toFixed(2)}px)`,
+  );
+  const trayBottom = useTransform(
+    [p, sizeP, invalidation],
+    ([latest, size]: number[]) => {
+      const latestH = heightAt(size);
+      const { dy, bottom, height } = offsetRef.current;
+      // The tray hangs off the root's bottom edge: down is a negative `bottom`.
+      const shift = detached ? bottom - (height + latestH) / 2 : -dy;
+      return `${(shift * clamp01(latest)).toFixed(2)}px`;
     },
   );
-  const trayLeft = useTransform(trayWindowShift, (shift) =>
-    detached ? `calc(50% + ${shift.dx.toFixed(2)}px)` : undefined,
-  );
-  const trayBottom = useTransform(trayWindowShift, (shift) =>
-    detached ? `${shift.dy.toFixed(2)}px` : undefined,
-  );
 
-  // The pad is laid out at its open size from the first frame and pinned to
-  // the bottom of the tray: the growing pill's own overflow is what reveals
-  // it, so the writing surface never stretches or reflows on the way in.
+  // The pad's pan grows with the tray, so its rim and round corners hold all the
+  // way. What is on it is laid out at the open size from the first frame and
+  // pinned to the bottom, so the writing never stretches or reflows.
+  const padWidth = useTransform([sizeP, invalidation], ([latest]: number[]) =>
+    Math.max(0, widthAt(latest) - geometry.trayPad * 2),
+  );
+  const padHeightAt = (latest: number) =>
+    Math.max(
+      0,
+      heightAt(latest) - geometry.trayPad * 2 - geometry.gap - rowHeight,
+    );
+  const padHeight = useTransform([sizeP, invalidation], ([latest]: number[]) =>
+    padHeightAt(latest),
+  );
+  // While it is only a sliver it has no corners to speak of, so it fades.
+  const padOpacity = useTransform([sizeP, invalidation], ([latest]: number[]) =>
+    smoothstep(4, 44, padHeightAt(latest)),
+  );
   const padFrameRadius = Math.max(
     0,
     Math.min(
@@ -989,8 +1237,9 @@ export function SignaturePad({
   );
 
   const signWidth = useTransform(
-    [trayWidth, p, invalidation],
-    ([latestW, latestP]: number[]) => {
+    [sizeP, p, invalidation],
+    ([latestSize, latestP]: number[]) => {
+      const latestW = widthAt(latestSize);
       const shrink = smoothstep(
         phases.shrinkStart,
         phases.shrinkEnd,
@@ -1069,8 +1318,17 @@ export function SignaturePad({
     controls.exit,
   ]);
 
-  const controlsOpacity = useTransform([controlsShown, invalidation], ([latest]: number[]) =>
-    clamp01(latest),
+  // On the way out they are gone before the button grows back over their spot.
+  const controlsRoom = (latestP: number) =>
+    smoothstep(
+      phases.shrinkEnd - 0.1,
+      Math.min(1, phases.shrinkEnd + 0.15),
+      latestP,
+    );
+
+  const controlsOpacity = useTransform(
+    [controlsShown, p, invalidation],
+    ([latest, latestP]: number[]) => clamp01(latest) * controlsRoom(latestP),
   );
 
   const controlsScale = useTransform([controlsShown, invalidation], ([latest]: number[]) =>
@@ -1078,7 +1336,7 @@ export function SignaturePad({
   );
 
   const controlsFilter = useTransform([controlsShown, invalidation], ([latest]: number[]) =>
-    `blur(${(4 * (1 - clamp01(latest))).toFixed(2)}px)`,
+    blurred(4 * (1 - clamp01(latest))),
   );
 
   const fadeStart = crossfade.start;
@@ -1097,16 +1355,14 @@ export function SignaturePad({
           ? 1
           : 0
         : windowProgress(latest, fadeStart, fadeEnd);
-      return `blur(${((1 - visible) * crossfade.blur).toFixed(2)}px)`;
+      return blurred((1 - visible) * crossfade.blur);
     },
   );
 
-  const padVisibility = useTransform(p, (latest) =>
-    latest <= 0.0001 ? "hidden" : "visible",
-  );
-
-  const padPointerEvents = useTransform(p, (latest) =>
-    latest > 0.999 ? "auto" : "none",
+  // The pad goes only once both springs are home: hiding it while the tray is
+  // still folding would leave a hole.
+  const padVisibility = useTransform([p, sizeP], ([latest, size]: number[]) =>
+    latest <= 0.0001 && size <= 0.0001 ? "hidden" : "visible",
   );
 
   /* ---------------------------- options layers --------------------------- */
@@ -1149,17 +1405,17 @@ export function SignaturePad({
     ob,
   ]);
 
-  const layerWidth = (value: number) =>
+  const layerWidth = (value: number, count: number) =>
     rowHeight +
-    (OPTION_COUNT * (OPTION_SIZE + OPTION_GAP) + OPTION_GAP) * value;
+    (count * (OPTION_SIZE + OPTION_GAP) + OPTION_GAP) * Math.max(0, value);
 
   const colorLayerWidth = useTransform(
     [oc, invalidation],
-    ([latest]: number[]) => layerWidth(latest),
+    ([latest]: number[]) => layerWidth(latest, PALETTE_IDS.length),
   );
   const brushLayerWidth = useTransform(
     [ob, invalidation],
-    ([latest]: number[]) => layerWidth(latest),
+    ([latest]: number[]) => layerWidth(latest, brush.sizes.length),
   );
 
   const colorLayerVisibility = useTransform(oc, (latest) =>
@@ -1184,32 +1440,33 @@ export function SignaturePad({
     ([latest]: number[]) => triggerScale(latest),
   );
 
-  const signOpacity = useTransform(
-    [oc, ob, invalidation],
-    ([latestC, latestB]: number[]) => {
-      const recede = 1 - Math.max(latestC, latestB);
-      return isOpen && !hasInk ? recede * 0.4 : recede;
-    },
-  );
+  // The button waits at half strength until there is something to verify.
+  const waiting = isOpen && !hasInk && !succeeded;
+  const ready = useMotionValue(waiting ? 0.5 : 1);
+  React.useEffect(() => {
+    const animation = animate(ready, waiting ? 0.5 : 1, {
+      duration: 0.24 * slowMo,
+      ease: EASE,
+    });
+    return () => animation.stop();
+  }, [waiting, slowMo, ready]);
 
-  const signPointerEvents = useTransform([oc, ob], ([latestC, latestB]: number[]) =>
-    Math.max(latestC, latestB) > 0.001 ? "none" : "auto",
+  const signOpacity = useTransform(
+    [oc, ob, ready],
+    ([latestC, latestB, latestReady]: number[]) =>
+      (1 - clamp01(Math.max(latestC, latestB))) * latestReady,
   );
 
   const colorOpacity = useTransform(
-    [controlsShown, ob, invalidation],
-    ([latestShown, latestB]: number[]) =>
-      clamp01(latestShown) * (1 - latestB),
+    [controlsShown, p, ob, invalidation],
+    ([latestShown, latestP, latestB]: number[]) =>
+      clamp01(latestShown) * controlsRoom(latestP) * (1 - clamp01(latestB)),
   );
 
-  const colorPointerEvents = useTransform(
-    [p, ob],
-    ([latestP, latestB]: number[]) =>
-      latestP > 0.999 && latestB < 0.001 ? "auto" : "none",
-  );
-
-  const brushPointerEvents = useTransform(p, (latest) =>
-    latest > 0.999 ? "auto" : "none",
+  // The round controls take presses once they can be seen, not once every
+  // spring has come to rest.
+  const controlsPointerEvents = useTransform(controlsShown, (latest) =>
+    latest > 0.5 ? "auto" : "none",
   );
 
   /* -------------------------------- canvas -------------------------------- */
@@ -1228,6 +1485,28 @@ export function SignaturePad({
     );
   }, []);
 
+  const redrawTrace = React.useCallback(() => {
+    const ctx = traceCanvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    const { w, h, dpr } = metricsRef.current;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const progress = held.get();
+    if (progress <= 0) return;
+    if (reducedMotion) {
+      // No travelling pen: the whole trace fades up instead.
+      ctx.globalAlpha = progress;
+      traceRef.current.forEach(({ stroke }) =>
+        paintStroke(ctx, stroke, w, themeRef.current, TRACE[themeRef.current]),
+      );
+      ctx.globalAlpha = 1;
+      return;
+    }
+    drawTrace(ctx, traceRef.current, progress, w, themeRef.current);
+  }, [held, reducedMotion]);
+
+  React.useEffect(() => held.on("change", redrawTrace), [held, redrawTrace]);
+
   React.useLayoutEffect(() => {
     themeRef.current = readTheme();
   }, []);
@@ -1235,7 +1514,8 @@ export function SignaturePad({
   React.useLayoutEffect(() => {
     const ink = inkRef.current;
     const fx = fxRef.current;
-    if (!ink || !fx) return;
+    const trace = traceCanvasRef.current;
+    if (!ink || !fx || !trace) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const pixelWidth = Math.max(1, Math.round(canvasWidth * dpr));
     const pixelHeight = Math.max(1, Math.round(geometry.padHeight * dpr));
@@ -1249,13 +1529,16 @@ export function SignaturePad({
       fx.width = pixelWidth;
       fx.height = pixelHeight;
     }
-    ink
-      .getContext("2d", { willReadFrequently: true })
-      ?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (trace.width !== pixelWidth || trace.height !== pixelHeight) {
+      trace.width = pixelWidth;
+      trace.height = pixelHeight;
+    }
+    ink.getContext("2d")?.setTransform(dpr, 0, 0, dpr, 0, 0);
     fx.getContext("2d")?.setTransform(dpr, 0, 0, dpr, 0, 0);
     fx.getContext("2d")?.clearRect(0, 0, canvasWidth, geometry.padHeight);
     redrawInk();
-  }, [canvasWidth, geometry.padHeight, redrawInk]);
+    redrawTrace();
+  }, [canvasWidth, geometry.padHeight, redrawInk, redrawTrace]);
 
   React.useEffect(() => {
     if (!hasInk) return;
@@ -1265,6 +1548,7 @@ export function SignaturePad({
       if (next === themeRef.current) return;
       themeRef.current = next;
       redrawInk();
+      redrawTrace();
     };
     const observer = new MutationObserver(read);
     observer.observe(root, {
@@ -1272,7 +1556,7 @@ export function SignaturePad({
       attributeFilter: ["class", "data-theme"],
     });
     return () => observer.disconnect();
-  }, [hasInk, redrawInk]);
+  }, [hasInk, redrawInk, redrawTrace]);
 
   const endStroke = React.useCallback(() => {
     const stroke = activeStrokeRef.current;
@@ -1280,6 +1564,7 @@ export function SignaturePad({
     const pointerId = pointerIdRef.current;
     activeStrokeRef.current = null;
     pointerIdRef.current = null;
+    setDrawing(false);
 
     if (stroke && ink && stroke.pts.length > 1) {
       const { w, dpr } = metricsRef.current;
@@ -1317,7 +1602,9 @@ export function SignaturePad({
   ) => {
     if (!isOpen || !event.isPrimary || event.button !== 0) return;
     if (pointerIdRef.current !== null) return;
-    if (clearingRef.current || successRef.current) return;
+    if (holdingRef.current || successRef.current) return;
+    // Writing again drops whatever is left of an abandoned hold.
+    if (held.get() > 0) resetTrace();
     // The pen touching down; the stroke itself is silent.
     cue("tap", { emphasis: "subtle", input: event.pointerType === "pen" ? "pen" : event.pointerType === "touch" ? "touch" : "mouse" });
     const ink = inkRef.current;
@@ -1341,7 +1628,9 @@ export function SignaturePad({
       colorId: colorIdRef.current,
       size: brushSizeRef.current / (w || 1),
       pts: [point],
+      times: [event.timeStamp],
     };
+    setDrawing(true);
     strokesRef.current.push(stroke);
     activeStrokeRef.current = stroke;
 
@@ -1379,6 +1668,7 @@ export function SignaturePad({
         continue;
       }
       stroke.pts.push(point);
+      stroke.times.push(sample.timeStamp);
       paintLatestSegment(ctx, stroke, w, themeRef.current);
     }
   };
@@ -1413,24 +1703,27 @@ export function SignaturePad({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const ink = inkRef.current;
-    const inkCtx = ink?.getContext("2d") ?? null;
-    if (inkCtx) inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
     const alive: DustBatch[] = [];
     batchesRef.current.forEach((batch) => {
       const elapsed = now - batch.start;
       if (elapsed >= batch.duration) return;
       alive.push(batch);
-      drawDust(ctx, batch, elapsed);
 
-      // Erase the ink behind the same right-to-left front, so the stroke is
-      // eaten column by column as its dust lifts rather than blinking out.
-      if (inkCtx && batch.sweep > 0) {
-        const front = 1 - clamp01(elapsed / batch.sweep);
-        const left = w * front;
-        inkCtx.clearRect(left, 0, Math.max(0, w - left), h);
+      // Eat the leaving ink behind the same right-to-left front, with a soft
+      // edge, so it goes column by column as its dust lifts.
+      const inkCtx = batch.snapshot.getContext("2d");
+      if (inkCtx && elapsed < batch.sweep) {
+        const { left, right } = batch.span;
+        const front = right - (right - left) * clamp01(elapsed / batch.sweep);
+        const edge = inkCtx.createLinearGradient(front - 10, 0, front, 0);
+        edge.addColorStop(0, "rgb(0 0 0 / 0)");
+        edge.addColorStop(1, "rgb(0 0 0 / 1)");
+        inkCtx.globalCompositeOperation = "destination-out";
+        inkCtx.fillStyle = edge;
+        inkCtx.fillRect(front - 10, 0, w - front + 10, h);
+        ctx.drawImage(batch.snapshot, 0, 0, w, h);
       }
+      drawDust(ctx, batch, elapsed);
     });
     batchesRef.current = alive;
 
@@ -1441,55 +1734,90 @@ export function SignaturePad({
 
     rafRef.current = null;
     ctx.clearRect(0, 0, w, h);
-    if (clearingRef.current) {
-      clearingRef.current = false;
-      clearInkInstant();
-    }
-  }, [clearInkInstant]);
+  }, []);
 
-  const clearSignature = () => {
-    if (!hasInkRef.current || clearingRef.current || successRef.current) return;
-    cue("close");
-    const ink = inkRef.current;
-    if (!ink) return;
+  /**
+   * Blows strokes away. They leave from the effects canvas, so the pad itself is
+   * free to write on at once.
+   */
+  const dustAway = (strokes: InkStroke[]) => {
+    if (reducedMotion || strokes.length === 0) return;
+    const { w, h, dpr } = metricsRef.current;
+    const snapshot = document.createElement("canvas");
+    snapshot.width = Math.max(1, Math.round(w * dpr));
+    snapshot.height = Math.max(1, Math.round(h * dpr));
+    const ctx = snapshot.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    strokes.forEach((stroke) => paintStroke(ctx, stroke, w, themeRef.current));
 
-    const { w, dpr } = metricsRef.current;
-    const dustDuration = Math.max(1, dust.duration * slowMo);
-    const particles = reducedMotion
-      ? []
-      : buildDust(ink, w, dpr, { ...dust, duration: dustDuration });
+    let left = w;
+    let right = 0;
+    strokes.forEach((stroke) => {
+      const half = (stroke.size * w) / 2 + 1;
+      stroke.pts.forEach((point) => {
+        left = Math.min(left, point.x * w - half);
+        right = Math.max(right, point.x * w + half);
+      });
+    });
+    const span = { left: Math.max(0, left), right: Math.min(w, right) };
 
-    announce("Signature cleared");
-    onClearRef.current?.();
-
-    if (particles.length === 0) {
-      clearInkInstant();
-      return;
-    }
-
-    // The ink stays painted for the wipe to eat; it is dropped from the model
-    // first so nothing can repaint it behind the front.
-    strokesRef.current = [];
-    activeStrokeRef.current = null;
-    markHasInk(false);
-    clearingRef.current = true;
-
-    const duration = particles.reduce(
-      (longest, particle) =>
-        Math.max(longest, particle.delay + particle.life),
-      1,
-    );
-
+    // A short stroke is gone sooner than one that crosses the pad.
+    const full = Math.max(1, dust.duration * slowMo);
+    const share = clamp01((span.right - span.left) / Math.max(1, w));
+    const sweep = full * DUST_SWEEP * (0.25 + 0.75 * share);
+    const particles = buildDust(snapshot, span, dpr, {
+      ...dust,
+      duration: full,
+      sweep,
+    });
     batchesRef.current.push({
       particles,
       start: performance.now(),
-      duration,
-      sweep: dustDuration * DUST_SWEEP,
+      duration: particles.reduce(
+        (longest, particle) => Math.max(longest, particle.delay + particle.life),
+        sweep,
+      ),
+      sweep,
+      snapshot,
+      span,
     });
+    if (rafRef.current === null) rafRef.current = requestAnimationFrame(tick);
+  };
 
-    if (rafRef.current === null) {
-      rafRef.current = requestAnimationFrame(tick);
+  /** Clear and Undo leave with the ink, so the keyboard moves to the button. */
+  const keepFocus = () => {
+    if (toolsRef.current?.contains(document.activeElement)) {
+      signRef.current?.focus({ preventScroll: true });
     }
+  };
+
+  const clearSignature = () => {
+    if (!hasInkRef.current || holdingRef.current || successRef.current) return;
+    cue("close");
+    const leaving = strokesRef.current;
+    announce("Signature cleared");
+    onClearRef.current?.();
+    keepFocus();
+    clearInkInstant();
+    dustAway(leaving);
+  };
+
+  const undoStroke = () => {
+    if (holdingRef.current || successRef.current) return;
+    if (activeStrokeRef.current) return;
+    const last = strokesRef.current[strokesRef.current.length - 1];
+    if (!last) return;
+    if (strokesRef.current.length === 1) {
+      clearSignature();
+      return;
+    }
+    cue("tap", { emphasis: "subtle" });
+    resetTrace();
+    strokesRef.current = strokesRef.current.slice(0, -1);
+    redrawInk();
+    dustAway([last]);
+    announce("Last stroke removed");
   };
 
   /* --------------------------------- sign --------------------------------- */
@@ -1514,32 +1842,162 @@ export function SignaturePad({
     announce("Signed");
     pendingSignClear.current = true;
 
-    // The face turns green and the sheen sweeps it, but the pad starts folding
-    // partway through — the collapse overlaps the beat instead of waiting for
-    // the animation to finish.
+    // The pad starts folding partway through the signed beat, so the collapse
+    // overlaps it instead of waiting for it to end.
     successRef.current = true;
     cue("success");
     setSucceeded(true);
-    setSheenOn(!reducedMotion);
     if (collapseTimerRef.current !== null) {
       window.clearTimeout(collapseTimerRef.current);
     }
     const beat = Math.max(600, label.successDuration * slowMo);
     collapseTimerRef.current = window.setTimeout(() => {
-      collapseTimerRef.current = null;
       commitOpen(false);
+      // A parent that keeps the pad open gets a blank one back.
+      collapseTimerRef.current = window.setTimeout(() => {
+        collapseTimerRef.current = null;
+        if (isOpenRef.current) finishClose();
+      }, 900 * slowMo);
     }, Math.max(240, beat * SUCCESS_COLLAPSE_AT));
   };
 
+  /* -------------------------------- verify -------------------------------- */
+
+  const [nudgeScope, animateNudge] = useAnimate<HTMLDivElement>();
+
+  /** Nothing to verify yet: the signature line asks for it. */
+  const nudge = () => {
+    announce("Draw your signature first");
+    if (reducedMotion || !nudgeScope.current) return;
+    animateNudge(
+      nudgeScope.current,
+      { x: [0, -6, 5, -3, 0] },
+      { duration: 0.36 * slowMo, ease: "easeInOut" },
+    );
+  };
+
+  const startVerify = () => {
+    if (holdingRef.current || successRef.current) return;
+    if (!hasInkRef.current || strokesRef.current.length === 0) {
+      nudge();
+      return;
+    }
+    endStroke();
+    if (retryTimerRef.current !== null) {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+    setRetry(false);
+    holdingRef.current = true;
+    setHolding(true);
+    traceRef.current = buildTrace(strokesRef.current);
+    animate(inkOpacity, 0.26, { duration: 0.2 * slowMo, ease: "easeOut" });
+    holdAnimationRef.current?.stop();
+    // Picks up from wherever an earlier hold has run back to.
+    holdAnimationRef.current = animate(held, 1, {
+      duration: Math.max(0.2, verify.duration * slowMo) * (1 - held.get()),
+      ease: "linear",
+      onComplete: () => {
+        if (!holdingRef.current) return;
+        holdingRef.current = false;
+        holdAnimationRef.current = null;
+        setHolding(false);
+        navigator.vibrate?.(12);
+        sign();
+      },
+    });
+  };
+
+  /** Let go too early: the pen runs back the way it came. */
+  const cancelVerify = React.useCallback(() => {
+    if (!holdingRef.current) return;
+    holdingRef.current = false;
+    setHolding(false);
+    holdAnimationRef.current?.stop();
+    holdAnimationRef.current = animate(held, 0, {
+      duration: (0.16 + 0.34 * held.get()) * slowMo,
+      ease: EASE,
+    });
+    animate(inkOpacity, 1, { duration: 0.3 * slowMo, ease: "easeOut" });
+    if (!isOpenRef.current) return;
+    setRetry(true);
+    announce("Not verified yet. Keep holding until it finishes.");
+    if (retryTimerRef.current !== null) {
+      window.clearTimeout(retryTimerRef.current);
+    }
+    retryTimerRef.current = window.setTimeout(() => {
+      retryTimerRef.current = null;
+      setRetry(false);
+    }, RETRY_MS);
+  }, [announce, held, inkOpacity, slowMo]);
+
+  React.useEffect(() => {
+    if (!isOpen) cancelVerify();
+  }, [isOpen, cancelVerify]);
+
+  React.useEffect(() => {
+    window.addEventListener("blur", cancelVerify);
+    return () => window.removeEventListener("blur", cancelVerify);
+  }, [cancelVerify]);
+
+  const handleMainPointerDown = (
+    event: React.PointerEvent<HTMLButtonElement>,
+  ) => {
+    ignoreClickRef.current = false;
+    if (!isOpen || !event.isPrimary || event.button !== 0) return;
+    // The click that ends a hold must not open the pad it has just closed.
+    ignoreClickRef.current = true;
+    // Held by the button, so a finger that drifts off it doesn't let go.
+    event.currentTarget.setPointerCapture(event.pointerId);
+    startVerify();
+  };
+
+  const handleMainKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== " " && event.key !== "Enter") return;
+    if (event.repeat) {
+      event.preventDefault();
+      return;
+    }
+    ignoreClickRef.current = false;
+    if (!isOpen) return;
+    event.preventDefault();
+    keyHeldRef.current = true;
+    startVerify();
+  };
+
+  const handleMainKeyUp = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (!keyHeldRef.current || (event.key !== " " && event.key !== "Enter")) {
+      return;
+    }
+    event.preventDefault();
+    keyHeldRef.current = false;
+    cancelVerify();
+  };
+
   const handleMainClick = () => {
+    if (ignoreClickRef.current) {
+      ignoreClickRef.current = false;
+      return;
+    }
     if (!isOpen) {
       cue("open");
       requestOpenChange(true);
       return;
     }
-    if (!hasInkRef.current) return;
-    sign();
+    // A click with no press behind it comes from a screen reader or voice
+    // control, which can't hold: the trace runs by itself.
+    startVerify();
   };
+
+  /** Closes the pad. The ink stays for next time, unless it has been signed. */
+  const closePad = React.useCallback(() => {
+    if (successRef.current) {
+      commitOpen(false);
+      return;
+    }
+    cancelVerify();
+    requestOpenChange(false);
+  }, [cancelVerify, commitOpen, requestOpenChange]);
 
   /* ------------------------------- selections ----------------------------- */
 
@@ -1562,7 +2020,9 @@ export function SignaturePad({
       closeTimerRef.current = null;
       if (layerRef.current !== which) return;
       changeLayer("none");
-      (which === "color" ? colorTriggerRef : brushTriggerRef).current?.focus();
+      (which === "color" ? colorTriggerRef : brushTriggerRef).current?.focus({
+        preventScroll: true,
+      });
     }, 120 * slowMo);
   };
 
@@ -1577,15 +2037,21 @@ export function SignaturePad({
   };
 
   const toggleColorLayer = () => {
-    setHoveredColor(null);
+    if (holdingRef.current || successRef.current) return;
     changeLayer(layerRef.current === "color" ? "none" : "color");
   };
 
   const toggleBrushLayer = () => {
+    if (holdingRef.current || successRef.current) return;
     changeLayer(layerRef.current === "brush" ? "none" : "brush");
   };
 
   /* ------------------------------- interaction ---------------------------- */
+
+  const undoRef = React.useRef(undoStroke);
+  React.useEffect(() => {
+    undoRef.current = undoStroke;
+  });
 
   React.useEffect(() => {
     if (!isOpen) changeLayer("none");
@@ -1603,9 +2069,12 @@ export function SignaturePad({
         '[role="radio"][aria-checked="true"]',
       );
       if (!selected) return;
-      selected.focus();
+      // Scrolling to it would slide the whole pad sideways inside its tray.
+      selected.focus({ preventScroll: true });
       if (document.activeElement !== selected) {
-        retry = requestAnimationFrame(() => selected.focus());
+        retry = requestAnimationFrame(() =>
+          selected.focus({ preventScroll: true }),
+        );
       }
     });
 
@@ -1618,21 +2087,40 @@ export function SignaturePad({
   React.useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (
+        event.key.toLowerCase() === "z" &&
+        (event.metaKey || event.ctrlKey) &&
+        !event.shiftKey &&
+        strokesRef.current.length > 0 &&
+        !(event.target instanceof Element && event.target.closest(TYPING))
+      ) {
+        event.preventDefault();
+        undoRef.current();
+        return;
+      }
       if (event.key !== "Escape") return;
+      if (holdingRef.current) {
+        event.preventDefault();
+        cancelVerify();
+        return;
+      }
       if (layerRef.current !== "none") {
         const which = layerRef.current;
         event.preventDefault();
         changeLayer("none");
-        (which === "color" ? colorTriggerRef : brushTriggerRef).current?.focus();
+        (which === "color" ? colorTriggerRef : brushTriggerRef).current?.focus({
+        preventScroll: true,
+      });
         return;
       }
       event.preventDefault();
-      requestOpenChange(false);
-      signRef.current?.focus();
+      closePad();
+      signRef.current?.focus({ preventScroll: true });
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, changeLayer, requestOpenChange]);
+  }, [isOpen, changeLayer, cancelVerify, closePad]);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -1649,12 +2137,12 @@ export function SignaturePad({
         return;
       }
 
-      if (!root.contains(target)) requestOpenChange(false);
+      if (!root.contains(target)) closePad();
     };
     document.addEventListener("pointerdown", handlePointerDown, true);
     return () =>
       document.removeEventListener("pointerdown", handlePointerDown, true);
-  }, [isOpen, changeLayer, requestOpenChange]);
+  }, [isOpen, changeLayer, closePad]);
 
   const previousOpenRef = React.useRef(isOpen);
   React.useEffect(() => {
@@ -1671,6 +2159,11 @@ export function SignaturePad({
       if (collapseTimerRef.current !== null) {
         window.clearTimeout(collapseTimerRef.current);
       }
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+      }
+      holdAnimationRef.current?.stop();
+      rafRef.current = null;
       batchesRef.current = [];
     };
   }, []);
@@ -1691,9 +2184,25 @@ export function SignaturePad({
   const labelValue = succeeded
     ? label.success
     : isOpen
-      ? label.sign
+      ? holding
+        ? label.verifying
+        : retry
+          ? label.retry
+          : label.sign
       : label.start;
-  const labelDuration = Math.max(1, Math.round(label.duration * slowMo));
+  // Everything but the signature steps back while the pen is down or tracing.
+  const chromeShown = !drawing && !holding && !succeeded;
+  const toolsShown = hasInk && chromeShown;
+  const chromeFade = { duration: 0.18 * slowMo, ease: "easeOut" } as const;
+  // Within the hold the words keep up with the hand.
+  const labelDuration = Math.max(
+    1,
+    Math.round(
+      (holding || retry || succeeded
+        ? Math.min(label.duration, 240)
+        : label.duration) * slowMo,
+    ),
+  );
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const colorLayerId = `sp-color-layer-${uid}`;
   const brushLayerId = `sp-brush-layer-${uid}`;
@@ -1703,7 +2212,7 @@ export function SignaturePad({
       return {
         initial: false as const,
         animate: { opacity: 0, scale: 0.6, filter: "blur(4px)" },
-        transition: { duration: 0 },
+        transition: { duration: reducedMotion ? 0 : 0.14 * slowMo },
       };
     }
     return {
@@ -1726,15 +2235,15 @@ export function SignaturePad({
       {detached ? (
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-40 bg-[color-mix(in_srgb,var(--lib-ink)_14%,transparent)]"
-          style={{ opacity: p }}
+          className="fixed inset-0 z-40 bg-[color-mix(in_srgb,var(--lib-ink)_14%,transparent)]"
+          style={{ opacity: p, pointerEvents: isOpen ? "auto" : "none" }}
         />
       ) : null}
 
       <motion.div
         className={cn(
-          "absolute bottom-0 left-1/2 overflow-hidden bg-neutral-200 dark:bg-[var(--lib-tray)]",
-          detached && "z-50",
+          "absolute overflow-clip bg-neutral-200 dark:bg-[var(--lib-tray)]",
+          detached ? "z-50" : "z-10",
         )}
         style={{
           x: "-50%",
@@ -1747,69 +2256,145 @@ export function SignaturePad({
       >
         <motion.div
           inert={!isOpen}
-          className="absolute overflow-hidden bg-[var(--lib-field)] shadow-[inset_0_1px_rgb(0_0_0_/_4%)]"
+          className="absolute overflow-clip bg-[var(--lib-field)] shadow-[inset_0_1px_rgb(0_0_0_/_4%)]"
           style={{
             left: geometry.trayPad,
             bottom: geometry.trayPad + geometry.gap + rowHeight,
-            width: canvasWidth,
-            height: geometry.padHeight,
+            width: padWidth,
+            height: padHeight,
+            opacity: padOpacity,
             borderRadius: padFrameRadius,
             visibility: padVisibility,
-            pointerEvents: padPointerEvents,
+            pointerEvents: isOpen ? "auto" : "none",
           }}
         >
-          <motion.div
-            className="absolute inset-0"
-            style={{
-              opacity: contentOpacity,
-              filter: padContentBlur,
-            }}
+          <div
+            className="absolute bottom-0 left-1/2 -translate-x-1/2"
+            style={{ width: canvasWidth, height: geometry.padHeight }}
           >
-            <canvas
-              ref={inkRef}
-              role="img"
-              aria-label={`${padLabel}. Draw with a pointer or finger.`}
-              className="absolute inset-0 h-full w-full cursor-crosshair touch-none"
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerUp}
-              onLostPointerCapture={endStroke}
-            />
-            <canvas
-              ref={fxRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full"
-            />
-          </motion.div>
+            <motion.div
+              className="absolute inset-0"
+              style={{
+                opacity: contentOpacity,
+                filter: padContentBlur,
+              }}
+            >
+              <div
+                ref={nudgeScope}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-6 bottom-[22%] border-b border-dashed border-[var(--lib-layer)]"
+              >
+                <motion.span
+                  className="block pb-1.5 text-[13px] leading-none text-[var(--lib-muted)]"
+                  initial={false}
+                  animate={{ opacity: hasInk ? 0 : 1 }}
+                  transition={{
+                    duration: 0.2 * slowMo,
+                    ease: "easeOut",
+                    delay: hasInk ? 0 : 0.2 * slowMo,
+                  }}
+                >
+                  {label.hint}
+                </motion.span>
+              </div>
+              <motion.canvas
+                ref={inkRef}
+                style={{ opacity: inkOpacity }}
+                role="img"
+                aria-label={`${padLabel}. Draw with a pointer or finger.`}
+                className="absolute inset-0 h-full w-full cursor-crosshair touch-none"
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                onLostPointerCapture={endStroke}
+              />
+              <canvas
+                ref={traceCanvasRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+              />
+              <canvas
+                ref={fxRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+              />
+            </motion.div>
 
-          <Button
-            aria-disabled={!hasInk || succeeded}
-            onClick={clearSignature}
-            className={cn(
-              "absolute right-2.5 top-2.5 z-10 flex h-7 cursor-pointer items-center rounded-full bg-[var(--lib-tray)] px-3 text-[12px] font-medium leading-none text-[var(--lib-muted)]",
-              CONTROL_EDGE,
-              "before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-['']",
-              FOCUS_RING,
-            )}
-            render={<motion.button style={{ opacity: contentOpacity, filter: padContentBlur }} />}
-          >
-            <span className={hasInk && !succeeded ? undefined : "opacity-45"}>
-              Clear
-            </span>
-          </Button>
+            <motion.div
+              className="pointer-events-none absolute inset-x-2.5 top-2.5 z-10 flex items-center justify-between"
+              style={{ opacity: contentOpacity, filter: padContentBlur }}
+            >
+              <motion.div
+                inert={!chromeShown}
+                className={chromeShown ? "pointer-events-auto" : undefined}
+                initial={false}
+                animate={{ opacity: chromeShown ? 1 : 0 }}
+                transition={chromeFade}
+              >
+                <Button
+                  aria-label="Close signature pad"
+                  onClick={() => {
+                    closePad();
+                    signRef.current?.focus({ preventScroll: true });
+                  }}
+                  className={cn(PAD_TOOL, "w-7 justify-center")}
+                >
+                  <svg viewBox="0 0 12 12" aria-hidden="true" className={TOOL_ICON}>
+                    <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" />
+                  </svg>
+                </Button>
+              </motion.div>
+              <motion.div
+                ref={toolsRef}
+                inert={!toolsShown}
+                className={cn(
+                  "flex gap-2",
+                  toolsShown && "pointer-events-auto",
+                )}
+                initial={false}
+                animate={{ opacity: toolsShown ? 1 : 0 }}
+                transition={chromeFade}
+              >
+                <Button
+                  aria-label="Undo last stroke"
+                  onClick={undoStroke}
+                  className={cn(PAD_TOOL, "w-7 justify-center")}
+                >
+                  <svg viewBox="0 0 12 12" aria-hidden="true" className={TOOL_ICON}>
+                    <path d="M4 1.75L1.75 4 4 6.25M2 4h5.25a3 3 0 010 6H4.5" />
+                  </svg>
+                </Button>
+                <Button onClick={clearSignature} className={cn(PAD_TOOL, "px-3")}>
+                  Clear
+                </Button>
+              </motion.div>
+            </motion.div>
+          </div>
         </motion.div>
 
         <Button
           ref={signRef}
-          aria-label={labelValue}
-          aria-disabled={isOpen && !hasInk}
+          // Steady through the hold, so the name doesn't change under a reader.
+          aria-label={isOpen && !succeeded ? label.sign : labelValue}
+          aria-disabled={waiting}
           onClick={handleMainClick}
+          onPointerDown={handleMainPointerDown}
+          onPointerUp={cancelVerify}
+          onPointerCancel={cancelVerify}
+          onLostPointerCapture={cancelVerify}
+          onKeyDown={handleMainKeyDown}
+          onKeyUp={handleMainKeyUp}
+          onBlur={cancelVerify}
+          onContextMenu={(event) => {
+            // A long press on a phone would open the menu mid-hold.
+            if (isOpen) event.preventDefault();
+          }}
           className={cn(
-            "absolute flex items-center justify-center overflow-hidden text-[15px] font-medium text-[var(--lib-ink)]",
+            "absolute flex touch-none select-none items-center justify-center overflow-hidden text-[15px] [-webkit-touch-callout:none] font-medium text-[var(--lib-ink)]",
             "transition-colors duration-[240ms] ease-out motion-reduce:transition-none",
             succeeded
-              ? "bg-[var(--sp-success)]"
+              ? "bg-[var(--sp-success)] text-white"
               : !isOpen || hasInk
                 ? "bg-neutral-900 text-white dark:bg-neutral-700"
                 : "bg-[var(--lib-field)]",
@@ -1824,45 +2409,51 @@ export function SignaturePad({
             width: signWidth,
             borderRadius: signRadius,
             opacity: signOpacity,
-            pointerEvents: signPointerEvents,
+            pointerEvents: layer === "none" ? "auto" : "none",
           }} />}
         >
-          {/* The button itself changes colour: green on success, the field's
-              own tone on the way back, both over the same crossfade. */}
-          {succeeded && sheenOn ? (
-            <Sheen
-              onDone={() => setSheenOn(false)}
-              slowMo={slowMo}
-              delay={reducedMotion ? 0 : 0.16}
-            />
-          ) : null}
-
-          <span className="relative z-10 grid place-items-center">
-            {/* One Scritto for the whole label: the success word is a value
-                change, not a second face, so it is written in by the same
-                letter animation as "Sign" and "Start signing". Only the ink
-                crossfades, over the success wash. */}
-            <motion.span
-              className={cn(
-                "col-start-1 row-start-1 whitespace-nowrap transition-colors duration-[240ms] ease-out motion-reduce:transition-none",
-                succeeded && "text-[var(--sp-success-ink)]",
-              )}
-              initial={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, filter: "blur(6px)" }
+          {/* Fills in step with the pen: full means verified. */}
+          <motion.span
+            aria-hidden="true"
+            className="absolute inset-0 origin-left bg-[var(--sp-success)]"
+            style={{ scaleX: held }}
+          />
+          <span className="relative z-10 flex items-center whitespace-nowrap">
+            <AnimatePresence initial={false}>
+              {succeeded ? (
+                <motion.svg
+                  key="check"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                  className="h-4 shrink-0 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2]"
+                  initial={{ width: 0, marginRight: 0, opacity: 0 }}
+                  animate={{ width: 16, marginRight: 6, opacity: 1 }}
+                  exit={{ width: 0, marginRight: 0, opacity: 0 }}
+                  transition={{
+                    duration: (reducedMotion ? 0 : 0.28) * slowMo,
+                    ease: EASE,
+                  }}
+                >
+                  <motion.path
+                    d="M3 8.5l3.5 3.5L13 4.5"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{
+                      duration: (reducedMotion ? 0 : 0.3) * slowMo,
+                      delay: (reducedMotion ? 0 : 0.08) * slowMo,
+                      ease: "easeOut",
+                    }}
+                  />
+                </motion.svg>
+              ) : null}
+            </AnimatePresence>
+            <Scritto
+              value={labelValue}
+              trend={
+                label.directional ? (isOpen || succeeded ? 1 : -1) : undefined
               }
-              animate={{ opacity: 1, filter: "blur(0px)" }}
-              transition={reducedMotion ? { duration: 0.12 } : FACE_IN}
-            >
-              <Scritto
-                value={labelValue}
-                trend={
-                  label.directional ? (isOpen || succeeded ? 1 : -1) : undefined
-                }
-                transition={{ duration: labelDuration }}
-              />
-            </motion.span>
+              transition={{ duration: labelDuration }}
+            />
           </span>
         </Button>
 
@@ -1878,14 +2469,15 @@ export function SignaturePad({
             opacity: colorOpacity,
             scale: controlsScale,
             filter: controlsFilter,
-            pointerEvents: colorPointerEvents,
+            pointerEvents:
+              isOpen && layer !== "brush" ? controlsPointerEvents : "none",
           }}
         >
           <motion.div
             id={colorLayerId}
             ref={colorLayerRef}
             inert={layer !== "color"}
-            className="absolute right-0 top-0 h-full overflow-hidden rounded-full bg-[var(--lib-field)]"
+            className="absolute right-0 top-0 h-full overflow-clip rounded-full bg-[var(--lib-field)]"
             style={{
               width: colorLayerWidth,
               visibility: colorLayerVisibility,
@@ -1899,7 +2491,6 @@ export function SignaturePad({
                 if (details.reason === "item-press") pickColor(next as PaletteId);
                 else selectColor(next as PaletteId);
               }}
-              onPointerLeave={() => setHoveredColor(null)}
               aria-label="Ink color"
               className="flex h-full items-center justify-end gap-1"
               style={{ paddingLeft: 4, paddingRight: rowHeight }}
@@ -1916,9 +2507,6 @@ export function SignaturePad({
                     onKeyDown={(event) => {
                       if (event.key === "Enter") pickColor(id);
                     }}
-                    onPointerEnter={(event) => {
-                      if (event.pointerType !== "touch") setHoveredColor(id);
-                    }}
                     render={<motion.button {...optionEntrance(layer === "color", distance)} />}
                     className={cn(
                       "relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent transition-colors duration-200 hover:bg-[var(--lib-layer)]",
@@ -1931,14 +2519,12 @@ export function SignaturePad({
                         PALETTE_CLASS[id],
                       )}
                     >
-                      {(hoveredColor ?? colorId) === id && (
-                        // The ring belongs to the swatch it marks: it appears
-                        // there with a short jitter instead of sliding across
-                        // from the previous swatch.
+                      {selected && (
+                        // The ring closes in on the colour just picked.
                         <motion.span
                           aria-hidden
                           className={SWATCH_RING}
-                          initial={reducedMotion ? false : { opacity: 0, scale: 0.84 }}
+                          initial={{ opacity: 0, scale: 1.25 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={
                             reducedMotion
@@ -1946,9 +2532,8 @@ export function SignaturePad({
                               : {
                                   default: {
                                     type: "spring",
-                                    stiffness: 900,
-                                    damping: 18,
-                                    mass: 0.45,
+                                    stiffness: 520,
+                                    damping: 32,
                                   },
                                   opacity: { duration: 0.08, ease: "easeOut" },
                                 }
@@ -2005,14 +2590,14 @@ export function SignaturePad({
             opacity: controlsOpacity,
             scale: controlsScale,
             filter: controlsFilter,
-            pointerEvents: brushPointerEvents,
+            pointerEvents: isOpen ? controlsPointerEvents : "none",
           }}
         >
           <motion.div
             id={brushLayerId}
             ref={brushLayerRef}
             inert={layer !== "brush"}
-            className="absolute right-0 top-0 h-full overflow-hidden rounded-full bg-[var(--lib-field)]"
+            className="absolute right-0 top-0 h-full overflow-clip rounded-full bg-[var(--lib-field)]"
             style={{
               width: brushLayerWidth,
               visibility: brushLayerVisibility,
