@@ -238,7 +238,7 @@ const EDGE_MASK = `linear-gradient(to bottom, transparent 0, #000 var(--sp-fade-
 
 // Colours, light then dark: the panel, its chips and rows, text and focus ring.
 const TOKEN_CLASSES = [
-  "[--sp-stage:#f2f2f3] [--sp-fill:#ffffff] [--sp-glass:rgba(255,255,255,0.86)]",
+  "[--sp-stage:#f2f2f3] [--sp-fill:#e8e8ea] [--sp-glass:rgba(232,232,234,0.86)]",
   "[--sp-chip:rgba(0,0,0,0.055)] [--sp-row-hover:rgba(0,0,0,0.045)]",
   "[--sp-selected:rgba(0,0,0,0.09)] [--sp-select:rgba(0,0,0,0.07)]",
   "[--sp-kbd:rgba(0,0,0,0.07)] [--sp-ink:#1d1d1f] [--sp-text:#3a3a3c]",

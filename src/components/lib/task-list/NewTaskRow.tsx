@@ -91,7 +91,7 @@ export function NewTaskRow({
               setFocused(false);
               if (!value.trim()) onClose();
             }}
-            className="tl-input w-full min-w-0 border-0 bg-transparent p-0"
+            className="tl-input w-full min-w-0 border-0 bg-transparent p-0 outline-none"
             style={{ fontSize: dials.titleSize, color: "var(--tl-text)" }}
           />
           {!focused && !value ? (

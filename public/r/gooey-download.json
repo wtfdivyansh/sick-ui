@@ -49,7 +49,7 @@
       "gray-a12": "#000000df",
       "content": "var(--gray-a12)",
       "gd-page": "var(--lib-tray)",
-      "gd-fill": "var(--lib-field)",
+      "gd-fill": "var(--lib-tray)",
       "gd-content": "var(--lib-ink)",
       "gd-track": "color-mix(in srgb, var(--lib-ink) 20%, transparent)",
       "gd-outline": "var(--lib-ink)",
@@ -61,6 +61,7 @@
     "dark": {
       "gray-a12": "#ffffffed",
       "content": "var(--gray-a12)",
+      "gd-fill": "var(--lib-field)",
       "lib-tray": "#1b1b1e",
       "lib-field": "#26262a",
       "gd-success": "#3ec27a"
