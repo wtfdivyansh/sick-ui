@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import { useRef, useState } from "react";
 import {
   motion,
@@ -67,7 +67,7 @@ export default function KnobSlider({
     const next = Math.round((latest / 360) * 100);
     const notch = Math.round(next / 10);
     if (notch !== detent.current) {
-      cue("select", { emphasis: "subtle", direction: notch > detent.current ? "forward" : "back" });
+      cue("select", { emphasis: "subtle", pitch: notch > detent.current ? 2 : -2 });
       detent.current = notch;
     }
     setValue(next);

@@ -1,6 +1,7 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
+import { useBind } from "@anaarsonist/ruido/react";
 import * as React from "react";
 import {
   AnimatePresence,
@@ -65,6 +66,7 @@ function makeId() {
 
 export const TaskList = React.forwardRef<TaskListHandle, TaskListProps>(
   function TaskList(props, ref) {
+    useBind();
     const dials = resolveDials(props);
     const dialsRef = React.useRef(dials);
     dialsRef.current = dials;
@@ -352,7 +354,7 @@ export const TaskList = React.forwardRef<TaskListHandle, TaskListProps>(
 
     const handleToggle = React.useCallback(
       (task: Task, next: boolean) => {
-        cue("toggle", { direction: next ? "forward" : "back" });
+        cue("toggle", { pitch: next ? 2 : -2 });
         const now = Date.now();
         const nextTasks = tasksRef.current.map((item) =>
           item.id === task.id
@@ -524,7 +526,7 @@ export const TaskList = React.forwardRef<TaskListHandle, TaskListProps>(
               aria-label={labels.addTask}
               aria-expanded={composerOpen}
               data-add-task=""
-              data-cuelume-open=""
+              data-ruido="open"
               onClick={() => setComposerOpen(true)}
               className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full transition-colors duration-150 hover:bg-[var(--tl-chip-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--tl-accent)]"
               render={<motion.button whileTap={{ scale: 0.92 }} style={{

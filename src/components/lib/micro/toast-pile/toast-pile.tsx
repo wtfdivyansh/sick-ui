@@ -2,7 +2,7 @@
 
 import { AnimatePresence, animate, motion, useMotionValue, usePresence, useTransform, type MotionValue } from "motion/react";
 import { CircleAlert, CircleCheck, Info, X } from "lucide-react";
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { useReduceMotion } from "../../shared/use-reduce-motion";
 import { cn } from "../../../../lib/utils";
@@ -192,7 +192,7 @@ function Toast({
         spin: way * Math.max(160, Math.min(820, Math.abs(torque))),
       };
       setThrown(true);
-      cue("navigate", { direction: vx < 0 ? "back" : "forward" });
+      cue("select", { pitch: vx < 0 ? -2 : 2 });
       onDismiss(toast.id);
     } else settle();
   };

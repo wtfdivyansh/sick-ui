@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import {
   AnimatePresence,
@@ -1677,7 +1677,7 @@ export const PostComposer = React.forwardRef<
                 value={shownValue}
                 onChange={(next, composing) => {
                   // Typing: soft keys, a different one for deleting.
-                  if (!composing) cue("type", { key: next.length < shownValue.length ? "delete" : "printable" });
+                  if (!composing) cue("type", { pitch: next.length < shownValue.length ? -3 : 0 });
                   handleValueChangeRef.current(next, composing);
                 }}
                 textareaRef={textareaRef}

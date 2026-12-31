@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { cn } from "../../../lib/utils";
 
@@ -9,6 +9,11 @@ import { cn } from "../../../lib/utils";
 // Each is a wheel with all ten on it, so however fast it's changed it ends on the right one.
 
 export function Odometer({ value, up = true, speed = 0.2, reduce, className }: { value: string; /** Which way it's going. */ up?: boolean; /** Seconds a digit takes. */ speed?: number; reduce: boolean; className?: string }) {
+  // Digits there from the start don't grow in. AnimatePresence's own `initial={false}` would remember that for
+  // good, and a digit that had just left would then stay at no width when it was needed again.
+  const [start] = useState(value);
+  const [changed, setChanged] = useState(false);
+  if (value !== start && !changed) setChanged(true);
   const chars = [...value];
   const at = chars.findIndex((c) => /\d/.test(c));
   // with no digits left it's all sign, or a "+" on its own would come in beside the one that's there
@@ -16,13 +21,13 @@ export function Odometer({ value, up = true, speed = 0.2, reduce, className }: {
   return (
     <span className={cn("inline-flex whitespace-pre tabular-nums", className)}>
       <span className="sr-only">{value}</span>
-      <AnimatePresence initial={false}>
+      <AnimatePresence>
         {chars.map((c, i) => {
           if (i < first) return <span key={`sign-${i}`} aria-hidden>{c}</span>;
           // counted from the right, so the units are always the units
           const digit = /\d/.test(c);
           return (
-            <motion.span key={`${digit ? "digit" : "mark"}-${chars.length - i}`} aria-hidden className="inline-block" initial={reduce ? false : { width: 0, opacity: 0 }} animate={{ width: "auto", opacity: 1 }} exit={{ width: 0, opacity: 0 }} transition={reduce ? { duration: 0 } : { type: "spring", visualDuration: speed, bounce: 0 }}>
+            <motion.span key={`${digit ? "digit" : "mark"}-${chars.length - i}`} aria-hidden className="inline-block" initial={reduce || !changed ? false : { width: 0, opacity: 0 }} animate={{ width: "auto", opacity: 1 }} exit={{ width: 0, opacity: 0 }} transition={reduce ? { duration: 0 } : { type: "spring", visualDuration: speed, bounce: 0 }}>
               {digit ? <Wheel digit={Number(c)} up={up} speed={speed} reduce={reduce} /> : c}
             </motion.span>
           );

@@ -2,7 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { animate, motion, motionValue, useTransform, type MotionValue } from "motion/react";
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { useReduceMotion } from "../../shared/use-reduce-motion";
 import { cn } from "../../../../lib/utils";
@@ -111,7 +111,7 @@ export function DropAccordion({ items, defaultOpen = null, onOpenChange, classNa
       open={open}
       onToggle={(id) => {
         const next = open === id ? null : id;
-        cue("toggle", { direction: next ? "forward" : "back" });
+        cue("toggle", { pitch: next ? 2 : -2 });
         setOpen(next);
         onOpenChange?.(next);
       }}

@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { motion, type Transition } from "motion/react";
 import { Toggle } from "@ui-sdk/react/toggle";
@@ -74,7 +74,7 @@ export function FloodButton({
         at.current = null;
       }}
       onPressedChange={(next) => {
-        cue("toggle", { direction: next ? "forward" : "back" });
+        cue("toggle", { pitch: next ? 2 : -2 });
         const wide = button.current?.offsetWidth ?? 0;
         const from = at.current ?? { x: wide / 2, y: 18 };
         // To the furthest corner, with room for a longer word.

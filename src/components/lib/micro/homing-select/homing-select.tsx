@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ui-sdk/react/select";
 import { useReduceMotion } from "../../shared/use-reduce-motion";

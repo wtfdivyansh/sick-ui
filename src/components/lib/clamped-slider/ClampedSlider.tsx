@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import {
   animate,
@@ -393,7 +393,7 @@ export const ClampedSlider = React.forwardRef<ClampedSliderHandle, ClampedSlider
         // A soft tick on each step it snaps to, at most one every 40ms so a fling doesn't buzz.
         const now = performance.now();
         if (now - lastTickRef.current > 40) {
-          cue("select", { emphasis: "subtle", direction: snapped > lastEmittedRef.current ? "forward" : "back" });
+          cue("select", { emphasis: "subtle", pitch: snapped > lastEmittedRef.current ? 2 : -2 });
           lastTickRef.current = now;
         }
         lastEmittedRef.current = snapped;

@@ -1,6 +1,7 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
+import { useBind } from "@anaarsonist/ruido/react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import Scritto from "@scritto/react";
@@ -40,6 +41,7 @@ function PlayPause({ playing, calm }: { playing: boolean; calm: boolean }) {
 }
 
 export function MusicPill({ songs, look, onSong, className }: MusicPillProps) {
+  useBind();
   const l = useMemo(() => ({ ...MUSIC, ...look }), [look]);
   const calm = useReduceMotion(), nextId = useId();
   const [view, setView] = useState<View>("pill"), [i, setI] = useState(0), [playing, setPlaying] = useState(false), [secs, setSecs] = useState(0), [total, setTotal] = useState(songs[0].length), [loved, setLoved] = useState<ReadonlySet<number>>(new Set()), [room, setRoom] = useState(WIDE);
@@ -69,7 +71,7 @@ export function MusicPill({ songs, look, onSong, className }: MusicPillProps) {
   }, [onSong]);
   const go = useCallback((way: 1 | -1) => {
     const { i, songs } = live.current;
-    cue("navigate", { emphasis: "subtle", direction: way > 0 ? "forward" : "back" });
+    cue("select", { emphasis: "subtle", pitch: way > 0 ? 2 : -2 });
     play((i + way + songs.length) % songs.length, way);
   }, [play]);
   useLayoutEffect(() => { now.current.go = go; }, [go]);
@@ -179,7 +181,7 @@ export function MusicPill({ songs, look, onSong, className }: MusicPillProps) {
         {pill && <Button
           aria-label="Open player"
           aria-expanded={false}
-          data-cuelume-open=""
+          data-ruido="open"
           onClick={() => show("card")}
           className="absolute inset-0 cursor-pointer rounded-[inherit] outline-none focus-visible:[outline:2px_solid_#fff] focus-visible:[outline-offset:-4px]"
         />}
@@ -209,7 +211,7 @@ export function MusicPill({ songs, look, onSong, className }: MusicPillProps) {
               {songs.slice(1).map((_, n) => (i + 1 + n) % songs.length).map((n) => (
                 <motion.li key={n} layout={calm ? false : "position"} initial={{ opacity: 0, filter: calm ? "none" : "blur(5px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} exit={{ opacity: 0, filter: calm ? "none" : "blur(5px)", transition: { duration: 0.14 } }} transition={move}>
                   <Button
-                    data-cuelume-select="" onClick={() => { setPlaying(true); now.current.y = 0.5; play(n, 1); }}
+                    data-ruido="select" onClick={() => { setPlaying(true); now.current.y = 0.5; play(n, 1); }}
                     className="flex w-full cursor-pointer items-center gap-[12px] rounded-[18px] p-[8px] text-left outline-none [transition:background_.15s] hover:bg-white/10 focus-visible:[outline:2px_solid_#fff] focus-visible:[outline-offset:-2px]"
                   >
                     <span className="size-[52px] flex-none rounded-[12px] bg-cover" style={{ backgroundImage: `url("${songs[n].cover}")` }} />
@@ -225,7 +227,7 @@ export function MusicPill({ songs, look, onSong, className }: MusicPillProps) {
           <motion.div className="absolute top-0 left-0" initial={false} animate={{ x: W - 62, y: card ? art + 34 : 22 }} transition={move}><Button
             aria-label="Love this song"
             aria-pressed={heart}
-            data-cuelume-toggle="" onClick={() => setLoved((all) => { const s = new Set(all); if (!s.delete(i)) s.add(i); return s; })}
+            data-ruido="toggle" onClick={() => setLoved((all) => { const s = new Set(all); if (!s.delete(i)) s.add(i); return s; })}
             className={cn(BUTTON, "size-[48px] text-[25px] text-white/38 hover:text-white/70 aria-pressed:text-white")}
           ><PiHeartFill key={heart ? "on" : "off"} className={heart ? "[transition:scale_.45s_cubic-bezier(.34,1.6,.64,1)] starting:scale-40 motion-reduce:[transition:none]" : undefined} /></Button></motion.div>
           <Slider value={Math.min(secs, total)} min={0} max={Math.round(total)} step={1} largeStep={5} format={(v) => `${spoken(v)} of ${spoken(total)}`} onValueChange={(v) => jump(v)} className="group/track absolute right-[24px] left-[24px] h-[24px] rounded-[8px] has-[:focus-visible]:[outline:2px_solid_#fff] has-[:focus-visible]:[outline-offset:2px]" style={{ top: 394 }}>
@@ -238,14 +240,14 @@ export function MusicPill({ songs, look, onSong, className }: MusicPillProps) {
           <Button
             aria-label={view === "queue" ? "Hide songs" : "Show songs"}
             aria-pressed={view === "queue"}
-            data-cuelume-open={view === "queue" ? undefined : ""} data-cuelume-close={view === "queue" ? "" : undefined} onClick={() => setView(view === "queue" ? "card" : "queue")}
+            data-ruido={view === "queue" ? "close" : "open"} onClick={() => setView(view === "queue" ? "card" : "queue")}
             className={cn(BUTTON, "absolute size-[44px] text-[24px] text-white/62 hover:text-white aria-pressed:text-white")}
             style={{ left: 14, top: row - 22 }}
           ><svg viewBox="0 0 24 24" aria-hidden className="size-[23px]" fill="currentColor"><rect x="3" y="4.500" width="18" height="3.600" rx="1.800" /><rect x="3" y="10.200" width="18" height="3.600" rx="1.800" /><rect x="3" y="15.900" width="11" height="3.600" rx="1.800" /></svg></Button>
           <Button
             aria-label="Shrink player"
             aria-expanded
-            data-cuelume-close="" onClick={() => show("pill")}
+            data-ruido="close" onClick={() => show("pill")}
             className={cn(BUTTON, "absolute size-[44px] text-[24px] text-white/62 hover:text-white aria-pressed:text-white")}
             style={{ right: 14, top: row - 22 }}
           ><PiCaretDownFill /></Button>
@@ -269,7 +271,7 @@ export function MusicPill({ songs, look, onSong, className }: MusicPillProps) {
           <Button
             ref={playBtn}
             aria-label={playing ? "Pause" : "Play"}
-            data-cuelume-toggle="" onClick={() => setPlaying(!playing)}
+            data-ruido="toggle" onClick={() => setPlaying(!playing)}
             className={cn(BUTTON, "relative size-[68px]")}
           >
             <svg viewBox="0 0 68 68" aria-hidden className="absolute inset-0 -rotate-90 fill-none stroke-white/24 stroke-[4.5] [transition:opacity_.2s] [&>circle+circle]:stroke-white [&>circle+circle]:[stroke-linecap:butt]" style={{ opacity: pill ? 1 : 0 }}><circle cx="34" cy="34" r="30" /><circle ref={ring} cx="34" cy="34" r="30" pathLength={100} strokeDasharray="100" strokeDashoffset="100" /></svg>

@@ -94,6 +94,63 @@ const colors = [
   "provider-aws",
 ];
 
+/** Kin, the AI kit and blocks design system (src/app/kin.css). */
+const kinColors = [
+  "kin-page",
+  "kin-tray",
+  "kin-pop",
+  "kin-pan",
+  "kin-pan-hover",
+  "kin-pan-press",
+  "kin-track",
+  "kin-switch",
+  "kin-edge",
+  "kin-thumb",
+  "kin-line",
+  "kin-scrim",
+  "kin-ink",
+  "kin-soft",
+  "kin-faint",
+  "kin-off",
+  "kin-on-strong",
+  "kin-blue",
+  "kin-blue-soft",
+  "kin-blue-text",
+  "kin-green",
+  "kin-green-soft",
+  "kin-green-text",
+  "kin-red",
+  "kin-red-soft",
+  "kin-red-text",
+  "kin-amber",
+  "kin-amber-soft",
+  "kin-amber-text",
+  "kin-violet",
+  "kin-violet-soft",
+  "kin-violet-text",
+  "kin-pink",
+  "kin-pink-soft",
+  "kin-pink-text",
+  "kin-focus",
+  "kin-primary",
+  "kin-primary-hover",
+  "kin-strong",
+  "kin-strong-hover",
+  "kin-danger",
+  "kin-danger-hover",
+  "kin-plain",
+  "kin-plain-hover",
+];
+const kinShadows = [
+  "kin-raised",
+  "kin-tray",
+  "kin-pop",
+  "kin-modal",
+  "kin-plain",
+  "kin-field",
+  "kin-wrong",
+];
+
 const textSizes = [
   "caption-xs",
   "caption-sm",
@@ -115,11 +172,11 @@ const textSizes = [
 export const cn = createCn({
   extend: {
     theme: {
-      color: colors,
+      color: [...colors, ...kinColors],
       font: ["departure", "geist"],
       radius: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "chip", "control", "pan", "pan-inner", "sheet", "bar"],
       spacing: ["hair", "inset", "tight", "snug", "cozy", "roomy", "loose", "section", "gutter", "control-xs", "control-sm", "control-md", "control-lg"],
-      shadow: ["hairline", "raised", "floating", "overlay"],
+      shadow: ["hairline", "raised", "floating", "overlay", ...kinShadows],
       ease: ["out-quad", "out-cubic", "out-quint", "in-out-cubic", "glide", "snap", "pop", "sway"],
     },
     classGroups: {

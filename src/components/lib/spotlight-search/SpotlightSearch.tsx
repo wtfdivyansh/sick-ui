@@ -1,6 +1,7 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
+import { useBind } from "@anaarsonist/ruido/react";
 import * as React from "react";
 import {
   AnimatePresence,
@@ -413,6 +414,7 @@ export const SpotlightSearch = React.forwardRef<
   },
   ref,
 ) {
+  useBind();
   const config = resolveConfig(configProp);
   const { geometry, dock, springs, goo, results: resultsCfg, text, exit } =
     config;
@@ -1501,7 +1503,7 @@ export const SpotlightSearch = React.forwardRef<
                           spellCheck={false}
                           placeholder={placeholder}
                           onKeyDown={handleInputKeyDown}
-                          data-cuelume-type=""
+                          data-ruido="type"
                           onFocus={() => {
                             if (phase === "docked") setPhase("idle");
                             bumpDock();

@@ -9,11 +9,11 @@
       "title": "Signature Pad",
       "description": "A sign button that unfolds into an ink pad. Hold to verify, and it traces your signature again.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@scritto/react@0.1.0",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -45,10 +45,10 @@
       "title": "Copy Link",
       "description": "A copy button that flies out as a cursor, drags a selection across the link and copies it.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0",
         "nucleo-ui-essential-fill-duo-18@1.1.7"
       ],
@@ -161,10 +161,10 @@
       "title": "Post Composer",
       "description": "A “New post” pill that unfolds into a composer, then travels across it to become the Post button.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "lucide-react@1.66.0",
         "motion@12.43.0"
       ],
@@ -260,11 +260,11 @@
       "title": "Music Pill",
       "description": "A music player in the colour of the song. The pill opens into a card, and covers pour in over each other.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@scritto/react@0.1.0",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0",
         "react-icons@5.7.0"
       ],
@@ -297,11 +297,11 @@
       "title": "Task List",
       "description": "A task card whose drawn check hops to the title and settles the row.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@scritto/react@0.1.0",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "framer-motion@12.43.0",
         "nucleo-ui-essential-fill-duo-18@1.1.7"
       ],
@@ -402,11 +402,11 @@
       "title": "Pill Slider",
       "description": "A single pill that stretches across its track, rolling only the digits that change. Inspired by @nitishkmrk on X (https://x.com/nitishkmrk).",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@scritto/react@0.1.0",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -460,9 +460,9 @@
       "title": "Rolling Switch",
       "description": "A soft raised toggle whose knob swallows the track as it rolls across.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
-        "cuelume@0.2.10",
         "framer-motion@12.43.0"
       ],
       "files": [
@@ -479,11 +479,11 @@
       "title": "Verify Pill",
       "description": "A verify pill that opens into code boxes, which merge into one green check.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@tabler/icons-react@3.50.0",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0",
         "react-use-measure@2.1.7"
       ],
@@ -536,10 +536,10 @@
       "title": "Rotary Knob",
       "description": "A rotary knob you drag, with a ring of 67 ticks and a sliding number. Inspired by @nitishkmrk on X (https://x.com/nitishkmrk).",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "framer-motion@12.43.0",
         "motion@12.43.0"
       ],
@@ -583,11 +583,11 @@
       "title": "Gooey Save",
       "description": "A download pill that buds progress and cancel trays, then melts into a check.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@scritto/react@0.1.0",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "framer-motion@12.43.0",
         "motion@12.43.0"
       ],
@@ -648,8 +648,8 @@
       "title": "Dither Mute Button",
       "description": "A mute button that works like a real key, drawn in dots. It stays down, lamp lit, while you're muted.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -708,10 +708,10 @@
       "title": "Dither Carousel",
       "description": "An image carousel where each slide wipes into the next through soft, jittered dots.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "framer-motion@12.43.0"
       ],
       "files": [
@@ -774,12 +774,12 @@
       "title": "Book Meeting",
       "description": "Book a Google Meet in one card: drag to a day, slide to a free time and confirm in place.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@number-flow/react@0.6.2",
         "@scritto/react@0.1.0",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0",
         "react-icons@5.7.0"
       ],
@@ -846,11 +846,11 @@
       "title": "File Explorer",
       "description": "A calm file browser. Open a folder and its name flies up into the breadcrumbs, and back again.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@number-flow/react@0.6.2",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0",
         "react-icons@5.7.0"
       ],
@@ -903,11 +903,11 @@
       "title": "Contributors Leaderboard",
       "description": "A leaderboard for any repository. Rows re-sort as you switch, and you can compare two people.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@number-flow/react@0.6.2",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0",
         "react-icons@5.7.0"
       ],
@@ -955,8 +955,8 @@
       "title": "Ink Nav",
       "description": "A header whose active link is circled in ink. Choose another and the stroke runs over to it.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -1003,13 +1003,13 @@
       "name": "feedback-score",
       "type": "registry:ui",
       "title": "Feedback Score",
-      "description": "A quiet 1 to 5 rating with one face that reacts to your score, then asks a question to match.",
+      "description": "A 1 to 5 rating with one big face that reacts to your score, tiles that fill up to it, then a question to match.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@scritto/react@0.1.0",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0",
         "react-icons@5.7.0",
         "react-use-measure@2.1.7"
@@ -1061,11 +1061,11 @@
       "title": "Stargazers",
       "description": "Everyone who starred a GitHub repo leaves a golden star as liquid orbs that splash into avatars.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@scritto/react@0.1.0",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0",
         "react-icons@5.7.0",
         "react-use-measure@2.1.7"
@@ -1130,10 +1130,10 @@
       "title": "Spotlight Search",
       "description": "A spotlight search with category discs that finds components live and jumps to their page.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0",
         "nucleo-ui-essential-fill-duo-18@1.1.7"
       ],
@@ -1161,10 +1161,10 @@
       "title": "Rolling Sidebar",
       "description": "A section list where a shaded ball rolls from row to row.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "framer-motion@12.43.0"
       ],
       "files": [
@@ -1222,10 +1222,10 @@
       "title": "Flood Button",
       "description": "A follow button whose new colour floods out from wherever you pressed.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -1312,10 +1312,10 @@
       "title": "Thread Checkbox",
       "description": "A checkbox drawn with one line. Tick it and the outline runs round and pulls itself into the tick.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -1366,10 +1366,10 @@
       "title": "Slip Switch",
       "description": "A switch whose knob holds still while the track is pulled past it, then both swing back into place.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -1420,10 +1420,10 @@
       "title": "Toss Radio",
       "description": "Radio buttons that share one dot, thrown across to whichever you choose.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -1477,10 +1477,10 @@
       "title": "Dive Tabs",
       "description": "Tabs whose pill drops to a line, runs along the floor and comes up under the next one.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -1568,10 +1568,10 @@
       "title": "Homing Select",
       "description": "A select whose rows drop out from under the button. The one you choose flies up and becomes it.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -1642,7 +1642,7 @@
         },
         "@utility micro-on": {
           ":root:not(.dark) &": {
-            "background-color": "#fff",
+            "background-color": "var(--micro-selected, #fff)",
             "box-shadow": "var(--micro-chip)"
           }
         },
@@ -1695,6 +1695,7 @@
           "content-muted": "var(--gray-a11)",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)",
+          "micro-1": "#f3f4f6",
           "micro-edge-in": "inset 0 0 0 0.5px rgb(23 23 23 / 14%)"
         },
         "dark": {
@@ -1719,8 +1720,8 @@
       "title": "Trapdoor Field",
       "description": "A text field with a false floor. Clear it and the letters drop out through the bottom.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "lucide-react@1.66.0",
         "motion@12.43.0"
       ],
@@ -1753,6 +1754,7 @@
           "content-muted": "var(--gray-a11)",
           "lib-ink": "var(--content)",
           "lib-muted": "var(--content-muted)",
+          "micro-1": "#f3f4f6",
           "micro-edge-in": "inset 0 0 0 0.5px rgb(23 23 23 / 14%)"
         },
         "dark": {
@@ -1777,10 +1779,10 @@
       "title": "Domino Rating",
       "description": "A star rating that falls like dominoes, each star tipping into the next up to your score.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -1829,8 +1831,8 @@
       "title": "Cradle Avatars",
       "description": "An avatar group like a Newton's cradle. Add someone and the knock runs through the row.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "lucide-react@1.66.0",
         "motion@12.43.0"
       ],
@@ -1917,8 +1919,8 @@
       "title": "Stretch Pagination",
       "description": "Page numbers with a stretchy disc that reaches for the page you pick, then snaps along after it.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "lucide-react@1.66.0",
         "motion@12.43.0"
       ],
@@ -1973,8 +1975,8 @@
       "title": "Drop Accordion",
       "description": "An accordion whose rows have weight. Open one and those below drop and land with a knock.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "lucide-react@1.66.0",
         "motion@12.43.0"
       ],
@@ -2063,8 +2065,8 @@
       "title": "Tape Progress",
       "description": "A progress bar that pulls out like a tape measure, and whips back in if you cancel.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "lucide-react@1.66.0",
         "motion@12.43.0"
       ],
@@ -2126,8 +2128,8 @@
       "title": "Folder Breadcrumb",
       "description": "A breadcrumb that is a stack of folders. Go back and the ones in front drop away.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -2160,8 +2162,7 @@
           "lib-tray": "#f0f0f1",
           "lib-field": "#ffffff",
           "lib-ink": "var(--content)",
-          "lib-muted": "var(--content-muted)",
-          "micro-edge": "0 0 0 0.5px rgb(23 23 23 / 14%), 0 1px 2px 0 rgb(20 20 20 / 6%)"
+          "lib-muted": "var(--content-muted)"
         },
         "dark": {
           "gray-a11": "#ffffffaf",
@@ -2173,19 +2174,10 @@
           "content": "var(--gray-a12)",
           "content-muted": "var(--gray-a11)",
           "lib-tray": "#1b1b1e",
-          "lib-field": "#26262a",
-          "micro-edge": "0 0 #0000"
+          "lib-field": "#26262a"
         },
         "theme": {
           "color-focus-ring": "var(--focus-ring)"
-        }
-      },
-      "css": {
-        "@layer components": {
-          ":root:not(.dark) .folder-breadcrumb-root": {
-            "background-color": "#fff",
-            "box-shadow": "var(--micro-edge)"
-          }
         }
       }
     },
@@ -2195,8 +2187,8 @@
       "title": "Toast Pile",
       "description": "Toasts that land in a pile. Point at it to spread them out, or flick one away.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "lucide-react@1.66.0",
         "motion@12.43.0"
       ],
@@ -2277,8 +2269,8 @@
       "title": "Magnet Dropzone",
       "description": "A drop zone that reaches out for your file as it gets close, then swallows it.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "lucide-react@1.66.0",
         "motion@12.43.0"
       ],
@@ -2349,7 +2341,7 @@
       "css": {
         "@utility micro-on": {
           ":root:not(.dark) &": {
-            "background-color": "#fff",
+            "background-color": "var(--micro-selected, #fff)",
             "box-shadow": "var(--micro-chip)"
           }
         },
@@ -2381,8 +2373,8 @@
       "title": "Water Number Field",
       "description": "A number field that fills with water as the number goes up, and rocks when you stop.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "lucide-react@1.66.0",
         "motion@12.43.0"
       ],
@@ -2411,10 +2403,7 @@
       "cssVars": {
         "light": {
           "gray-a12": "#000000df",
-          "blue-a8": "#0084e6a1",
-          "blue-a9": "#0090ff",
           "ground": "#fff",
-          "focus-ring": "var(--blue-a8)",
           "content": "var(--gray-a12)",
           "lib-ink": "var(--content)",
           "micro-1": "#f3f4f6",
@@ -2430,18 +2419,12 @@
         },
         "dark": {
           "gray-a12": "#ffffffed",
-          "blue-a8": "#3094feb9",
-          "blue-a9": "#0090ff",
           "ground": "oklch(15% 0 0)",
-          "focus-ring": "var(--blue-a9)",
           "content": "var(--gray-a12)",
           "micro-edge": "0 0 #0000",
           "micro-chip": "0 0 #0000",
           "micro-stroke": "transparent",
           "micro-goo-edge": "drop-shadow(0 0 #0000)"
-        },
-        "theme": {
-          "color-focus-ring": "var(--focus-ring)"
         }
       },
       "css": {
@@ -2474,8 +2457,8 @@
       "title": "Rubber Splitter",
       "description": "Two panes with a rubber divider. It bends where you hold it and twangs when you let go.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "motion@12.43.0"
       ],
       "files": [
@@ -2541,8 +2524,8 @@
       "title": "Tear-off Calendar",
       "description": "A date picker on a tear-off pad. Each month tears away and falls, with the next one beneath.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "lucide-react@1.66.0",
         "motion@12.43.0"
       ],
@@ -2641,10 +2624,10 @@
       "title": "Bulk Table",
       "description": "A table where the selection is one rubber sheet. Tick a row, then stretch it over more.",
       "dependencies": [
+        "@anaarsonist/ruido@0.2.4",
         "@ui-sdk/core@0.1.0-beta.24",
         "@ui-sdk/react@0.1.0-beta.24",
         "cn@0.5.1",
-        "cuelume@0.2.10",
         "lucide-react@1.66.0",
         "motion@12.43.0"
       ],

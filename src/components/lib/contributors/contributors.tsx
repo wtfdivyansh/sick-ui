@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import NumberFlow from "@number-flow/react";
@@ -324,7 +324,7 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
     }, m.loading);
   };
   const chooseRepo = (r: Repo, nameEl: HTMLElement) => {
-    cue("navigate");
+    cue("select");
     const from = rel(nameEl, root.current);
     if (from) fly({ kind: "repo", dir: "open", id: r.id, from: { title: from } });
     setRepo(r);
@@ -332,7 +332,7 @@ export function Contributors({ reload = 0, transitions, className }: Contributor
     load();
   };
   const backToRepos = () => {
-    cue("navigate", { direction: "back" });
+    cue("select", { pitch: -2 });
     const from = rel(root.current?.querySelector('[data-part="repo-title"]'), root.current);
     if (from) fly({ kind: "repo", dir: "close", id: repo.id, from: { title: from } });
     timers.current.forEach(clearTimeout);

@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import Scritto from "@scritto/react";
 import {
@@ -1604,7 +1604,7 @@ export function SignaturePad({
     // Writing again drops whatever is left of an abandoned hold.
     if (held.get() > 0) resetTrace();
     // The pen touching down; the stroke itself is silent.
-    cue("tap", { emphasis: "subtle", input: event.pointerType === "pen" ? "pen" : event.pointerType === "touch" ? "touch" : "mouse" });
+    cue("tap", { emphasis: "subtle", pitch: event.pointerType === "pen" ? 2 : event.pointerType === "touch" ? -2 : 0 });
     const ink = inkRef.current;
     const ctx = ink?.getContext("2d");
     if (!ink || !ctx) return;

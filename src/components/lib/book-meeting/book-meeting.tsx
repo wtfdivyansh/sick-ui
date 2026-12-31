@@ -1,6 +1,7 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
+import { useBind } from "@anaarsonist/ruido/react";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AnimatePresence,
@@ -200,6 +201,7 @@ const dayLong = (d: Day) => `${WD_LONG[d.date.getDay()]}, ${d.date.getDate()} ${
 /* ─── The card ──────────────────────────────────────────────────────────── */
 
 export function BookMeeting({ host = "Ava Chen", transitions, className }: BookMeetingProps) {
+  useBind();
   const reduce = useReduceMotion();
   const m = useMemo(() => ({ ...BOOK_MEETING_TRANSITIONS, ...transitions }), [transitions]);
   const first = host.split(" ")[0];
@@ -243,7 +245,7 @@ export function BookMeeting({ host = "Ava Chen", transitions, className }: BookM
   const pickDay = (i: number) => {
     setTouched(true);
     if (i === day) return;
-    cue("select", { direction: i > day ? "forward" : "back" });
+    cue("select", { pitch: i > day ? 2 : -2 });
     setDay(i);
     const s = overlaps(DAYS[i].busy, start, dur) ? (resolve(DAYS[i].busy, start, dur) ?? 0) : start;
     sMv.jump(s);
@@ -255,7 +257,7 @@ export function BookMeeting({ host = "Ava Chen", transitions, className }: BookM
     animate(sMv, s, reduce ? { duration: 0 } : { ...m.snap, velocity });
   };
   const pickDur = (n: number) => {
-    cue("select", { direction: n > dur ? "forward" : "back" });
+    cue("select", { pitch: n > dur ? 2 : -2 });
     setDur(n);
     animate(durMv, n, reduce ? { duration: 0 } : m.morph);
     snapTo(resolve(busy, Math.min(start, SPAN - n), n) ?? 0);
@@ -436,7 +438,7 @@ export function BookMeeting({ host = "Ava Chen", transitions, className }: BookM
                       )
                     }
                   >
-                    <NoteBody host={first} reason={reason} onReason={(r) => { cue("toggle", { emphasis: "subtle", direction: r ? "forward" : "back" }); setReason(r); }} note={note} onNote={setNote} locked={!editable} reduce={reduce} />
+                    <NoteBody host={first} reason={reason} onReason={(r) => { cue("toggle", { emphasis: "subtle", pitch: r ? 2 : -2 }); setReason(r); }} note={note} onNote={setNote} locked={!editable} reduce={reduce} />
                   </Row>
                   <Row
                     id="meet"
@@ -503,7 +505,7 @@ export function BookMeeting({ host = "Ava Chen", transitions, className }: BookM
                 )}
                 <Button
                   aria-label={booked ? `Meeting booked for ${dayLong(DAYS[day])} at ${timeText(start)}. Open` : "Book a meeting. Open"}
-                  data-cuelume-open=""
+                  data-ruido="open"
                   onClick={() => setOpen(true)}
                   className={cn("absolute top-1 left-1 z-[1] h-12 cursor-pointer rounded-[11px]", FOCUS)}
                   style={{ width: stripW - 8 - (booked ? 70 : 0) }}
@@ -782,7 +784,7 @@ function NoteBody({
       <div className="absolute inset-x-0" style={{ top: 64, height: 72 }}>
         <textarea
           value={note}
-          data-cuelume-type=""
+          data-ruido="type"
           onChange={(e) => onNote(e.target.value.slice(0, NOTE_MAX))}
           maxLength={NOTE_MAX}
           placeholder={`Anything ${host} should know before the call?`}

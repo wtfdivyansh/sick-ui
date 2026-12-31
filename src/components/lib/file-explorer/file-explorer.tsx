@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import NumberFlow from "@number-flow/react";
@@ -277,7 +277,7 @@ export function FileExplorer({ transitions, className }: FileExplorerProps) {
   };
   const goTo = (depth: number) => {
     if (depth < 0 || depth >= path.length - 1) return;
-    cue("navigate", { direction: "back" });
+    cue("select", { pitch: -2 });
     const leaving = path[depth + 1];
     const parent = path[depth];
     const spot = crumbs.spots[leaving];
@@ -293,7 +293,7 @@ export function FileExplorer({ transitions, className }: FileExplorerProps) {
     setAnnounce(`${nameOf(parent)}, ${plural(kids(parent).length, "item")}`);
   };
   const up = () => goTo(path.length - 2);
-  const activate = (n: Node, from?: { x: number; y: number }) => (cue(n.kind === "folder" ? "navigate" : "open"), n.kind === "folder" ? openFolder(n.id, from) : setAnnounce(`Opening ${nameOf(n.id)}…`));
+  const activate = (n: Node, from?: { x: number; y: number }) => (cue(n.kind === "folder" ? "select" : "open"), n.kind === "folder" ? openFolder(n.id, from) : setAnnounce(`Opening ${nameOf(n.id)}…`));
   const fromEl = (el: HTMLElement | null) => {
     const r = el?.getBoundingClientRect();
     const o = root.current?.getBoundingClientRect();

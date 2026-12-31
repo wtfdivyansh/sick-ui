@@ -2,7 +2,7 @@
 
 import { Check, RotateCcw, X } from "lucide-react";
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { useReduceMotion } from "../../shared/use-reduce-motion";
 import { cn } from "../../../../lib/utils";

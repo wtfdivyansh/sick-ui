@@ -2,7 +2,7 @@
 
 import { AnimatePresence, animate, motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { ArrowDownToLine, Ban, Check, X } from "lucide-react";
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { membrane } from "../../shared/membrane";
 import { useReduceMotion } from "../../shared/use-reduce-motion";

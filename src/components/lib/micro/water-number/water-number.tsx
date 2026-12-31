@@ -2,7 +2,7 @@
 
 import { animate, motion, useMotionValue } from "motion/react";
 import { Minus, Plus } from "lucide-react";
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { useReduceMotion } from "../../shared/use-reduce-motion";
 import { cn } from "../../../../lib/utils";
@@ -233,7 +233,7 @@ export function WaterNumber({
           if (Math.abs(event.clientY - box.top - it.surface(x)) < 13)
             it.push(x, Math.min(26, Math.hypot(event.movementX, event.movementY) * 5) * slosh, 1.8);
         }}
-        className="relative flex h-[84px] items-center gap-1 rounded-[24px] [--water-deep:#1d7df2] [--water-shine:#ffffffd9] [--water:#5cb6ff] dark:[--water-deep:#0b5fd6] dark:[--water-shine:#b5deff] dark:[--water:#2e93ff] micro-raised [--raised:6%] px-2 outline-2 outline-offset-2 outline-transparent has-[input:focus-visible]:outline-focus-ring"
+        className="relative flex h-[84px] items-center gap-1 rounded-[24px] [--water-deep:#1d7df2] [--water-shine:#ffffffd9] [--water:#5cb6ff] dark:[--water-deep:#0b5fd6] dark:[--water-shine:#b5deff] dark:[--water:#2e93ff] micro-raised [--raised:6%] px-2 outline-3 outline-offset-0 outline-transparent has-[input:focus-visible]:outline-[color-mix(in_oklab,var(--lib-ink)_16%,transparent)]"
       >
         <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px]">
           <svg className="absolute inset-0 size-full">

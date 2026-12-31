@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import {
   animate,
@@ -894,7 +894,7 @@ export default function DitherCarousel({
 
   const navigate = (direction: -1 | 1, side: Side) =>
     (event: React.MouseEvent<HTMLButtonElement>) => {
-      cue("navigate", { emphasis: "subtle", direction: direction > 0 ? "forward" : "back" });
+      cue("select", { emphasis: "subtle", pitch: direction > 0 ? 2 : -2 });
       const keyboardActivated = event.detail === 0;
       const point =
         originModeRef.current === "pointer" && !keyboardActivated
@@ -918,7 +918,7 @@ export default function DitherCarousel({
     const current =
       queuedRef.current?.index ?? activeRef.current?.to ?? targetIndexRef.current;
     if (target === current) return;
-    cue("navigate", { emphasis: "subtle", direction: target > current ? "forward" : "back" });
+    cue("select", { emphasis: "subtle", pitch: target > current ? 2 : -2 });
     requestAbsoluteRef.current(
       target,
       nearestSide(current, target, count, loop)
@@ -930,7 +930,7 @@ export default function DitherCarousel({
     const current =
       queuedRef.current?.index ?? activeRef.current?.to ?? targetIndexRef.current;
     if (target === current) return;
-    cue("select", { direction: target > current ? "forward" : "back" });
+    cue("select", { pitch: target > current ? 2 : -2 });
     const rect = photoRect();
     if (!rect) return;
     beginAbsolute(target, originFromButton(rect, element.getBoundingClientRect()));

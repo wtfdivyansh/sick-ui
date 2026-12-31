@@ -1,6 +1,7 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
+import { useBind } from "@anaarsonist/ruido/react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import Scritto from "@scritto/react";
 import useMeasure from "react-use-measure";
@@ -388,6 +389,7 @@ export function Stargazers({ repo, stars, people, show = 26, href, color = "gold
 
 /** The repo's name, editable: click it (or Enter on it), type owner/name, Enter to load it, Escape to leave it. */
 function RepoField({ repo, onChange }: { repo: string; onChange: (repo: string) => void }) {
+  useBind();
   const [draft, setDraft] = useState<string | null>(null);
   const [owner, name] = repo.includes("/") ? repo.split("/") : ["", repo];
   const commit = () => {
@@ -407,7 +409,7 @@ function RepoField({ repo, onChange }: { repo: string; onChange: (repo: string) 
           autoFocus
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          data-cuelume-type=""
+          data-ruido="type"
           onKeyDown={key}
           onBlur={commit}
           onFocus={(e) => e.currentTarget.select()}

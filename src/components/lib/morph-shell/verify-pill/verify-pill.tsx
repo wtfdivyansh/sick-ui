@@ -1,6 +1,7 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
+import { useBind } from "@anaarsonist/ruido/react";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { AnimatePresence, animate, motion, useAnimate, useMotionValue, useTransform, type Transition } from "motion/react";
 import { useReduceMotion } from "../../shared/use-reduce-motion";
@@ -115,6 +116,7 @@ export type VerifyPillProps = {
 };
 
 export function VerifyPill({ length = 6, label = "Verify email", onVerify = demoVerify, springs: springsProp, className, ref }: VerifyPillProps) {
+  useBind();
   const reduce = useReduceMotion();
   const springs = { ...VERIFY_SPRINGS, ...springsProp };
   const settleMs = springMs(springs.settle);
@@ -286,7 +288,7 @@ export function VerifyPill({ length = 6, label = "Verify email", onVerify = demo
           {...pillView}
           type="button"
           data-pill
-          data-cuelume-open=""
+          data-ruido="open"
           onClick={() => {
             const w = root.current?.offsetWidth;
             if (w) setFrom(Math.min(1, Math.max(0.2, (w - PAD * 2) / ROW(length))));
@@ -408,7 +410,7 @@ export function VerifyPill({ length = 6, label = "Verify email", onVerify = demo
           {/* One real input over the boxes: typing, pasting and one-time-code autofill all land here. */}
           <OTPInput
             data-code
-            data-cuelume-type=""
+            data-ruido="type"
             value={code}
             onValueChange={type}
             onKeyDown={(e) => e.key === "Escape" && cancel()}

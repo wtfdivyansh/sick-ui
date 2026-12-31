@@ -3,7 +3,7 @@
 import { Checkbox } from "@ui-sdk/react/checkbox";
 import { AnimatePresence, animate, motion, useMotionTemplate, useMotionValue, usePresence, useTransform, type MotionValue } from "motion/react";
 import { ArrowUp, Trash2, X } from "lucide-react";
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { Odometer } from "../../shared/odometer";
 import { TickBox } from "../../shared/tick-box";

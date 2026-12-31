@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { animate, motion, useMotionValue } from "motion/react";
 import { Radio, RadioGroup } from "@ui-sdk/react/radio";

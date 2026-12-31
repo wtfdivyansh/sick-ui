@@ -181,7 +181,7 @@ export function JackTooltip({
     <motion.span
       ref={rootRef}
       // The ink is a little see-through, so the face is a tint of it over solid ground.
-      className="relative isolate inline-block origin-bottom align-middle [--face:linear-gradient(#f3f4f6,#f3f4f6)] dark:[--face:linear-gradient(color-mix(in_oklab,var(--lib-ink)_11%,transparent),color-mix(in_oklab,var(--lib-ink)_11%,transparent))]"
+      className="relative isolate inline-block origin-bottom align-middle [--face:linear-gradient(var(--micro-1,#f3f4f6),var(--micro-1,#f3f4f6))] dark:[--face:linear-gradient(color-mix(in_oklab,var(--lib-ink)_11%,transparent),color-mix(in_oklab,var(--lib-ink)_11%,transparent))]"
       style={{ height: BOX, scaleY: thump }}
       onPointerEnter={(event) => {
         if (event.pointerType === "touch") return;

@@ -2,7 +2,7 @@
 
 import { AnimatePresence, animate, motion, useMotionValue, usePresence, usePresenceData, useTransform } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { useReduceMotion } from "../../shared/use-reduce-motion";
 import { cn } from "../../../../lib/utils";
@@ -81,6 +81,15 @@ function Page({
   const hinge = useMotionValue(1);
   const origin = useTransform(() => `${hinge.get() * 100}% 0%`);
   const shade = useTransform(() => Math.min(0.22, Math.abs(turn.get()) * 0.035));
+  /** How far the top is held back at the holes while the rest is pulled: the paper between stretches like taffy. */
+  const neck = useMotionValue(0);
+  const bridge = useTransform(() => {
+    const n = neck.get();
+    if (n < 0.5) return "";
+    // Thinner at the waist the longer it gets, as something stretchy does.
+    const pinch = Math.min(WIDTH * 0.12, n * 1.3);
+    return `M0 ${-n}H${WIDTH}C${WIDTH} ${-n * 0.55} ${WIDTH - pinch} ${-n * 0.5} ${WIDTH - pinch * 0.4} ${-n * 0.15}C${WIDTH - pinch * 0.1} 0 ${WIDTH} 0 ${WIDTH} 3H0C0 0 ${pinch * 0.1} 0 ${pinch * 0.4} ${-n * 0.15}C${pinch} ${-n * 0.5} 0 ${-n * 0.55} 0 ${-n}Z`;
+  });
 
   // Going back, the page is brought up from below and pressed on again.
   React.useLayoutEffect(() => {
@@ -113,6 +122,8 @@ function Page({
       return () => window.clearTimeout(wait);
     }
     const by = data?.thrown;
+    // The stretched bit lets go and springs back into the page.
+    animate(neck, 0, { type: "spring", visualDuration: 0.22, bounce: 0.5 });
     const at = { x: x.get(), y: y.get(), turn: turn.get() };
     const fall = (from: typeof at, vx: number, vy: number, spin: number) => {
       const time = 0.78;
@@ -156,6 +167,7 @@ function Page({
     animate(x, 0, how);
     animate(y, 0, how);
     animate(turn, 0, how);
+    animate(neck, 0, how);
   };
   const release = () => {
     const held = hand.current;
@@ -200,9 +212,11 @@ function Page({
           return;
         }
         // It gives at the corner you have hold of, hanging by the other one.
+        // The top stays held at the holes, so the paper between draws out.
         x.set(dx * 0.08);
-        y.set(pull * 0.16);
-        turn.set((held.side > 0.5 ? 1 : -1) * pull * 0.13);
+        y.set(pull * 0.36);
+        neck.set(pull * 0.36);
+        turn.set((held.side > 0.5 ? 1 : -1) * pull * 0.03);
       }}
       onPointerUp={release}
       onPointerCancel={release}
@@ -215,6 +229,7 @@ function Page({
       }}
     >
       <svg aria-hidden className="absolute inset-0 size-full overflow-visible">
+        <motion.path d={bridge} className="fill-(--page)" />
         <path d={SHEET} className="fill-(--page) stroke-(--micro-stroke) [stroke-width:0.75px]" />
         <g className="opacity-40 dark:opacity-100">
           <motion.path d={SHEET} fill="#000" style={{ opacity: shade }} />
@@ -298,7 +313,7 @@ function Pad({
       const on = next > month;
       setWay(on ? 1 : -1);
       setThrown(by);
-      cue(on ? "navigate" : "close", on ? { direction: "forward" } : { emphasis: "subtle" });
+      cue(on ? "select" : "close", on ? { pitch: 2 } : { emphasis: "subtle" });
       // The pad jumps as one is pulled off it, and gives as one is pressed on.
       if (!reduce) animate(press, 0, { type: "spring", stiffness: 420, damping: 15, velocity: on ? 60 : 0, delay: on ? 0.12 : 0 });
       if (!reduce && !on) animate(press, [0, 2.5, 0], { duration: 0.3, delay: 0.3 });
@@ -339,7 +354,7 @@ function Pad({
       role="group"
       aria-label={label}
       className={cn(
-        "relative text-(--lib-ink) select-none [--page:var(--micro-1)] [--under:#dfe2e7] dark:[--page:var(--lib-field)] dark:[--under:color-mix(in_oklab,var(--lib-field),var(--ground)_45%)]",
+        "relative text-(--lib-ink) select-none [--page:var(--micro-1)] [--under:var(--micro-3,#dfe2e7)] dark:[--page:var(--lib-field)] dark:[--under:color-mix(in_oklab,var(--lib-field),var(--ground)_45%)]",
         waiting && "invisible",
         className,
       )}

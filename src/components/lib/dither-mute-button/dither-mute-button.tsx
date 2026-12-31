@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "../../../lib/utils";
 import { useReduceMotion } from "../shared/use-reduce-motion";
@@ -93,7 +93,10 @@ export function DitherMuteButton({ muted, defaultMuted = false, onMutedChange, l
     /** How far out it stands, 0 to 1, and how fast that's changing. */
     let up = live.current.pressed ? live.current.k.latch : 1;
     let speed = 0;
-    let lamp = live.current.pressed ? 1 : 0;
+    // A reversible timeline lets a second tap interrupt the spread.
+    const lightDuration = 240;
+    const ignition = 60;
+    let lightMs = live.current.pressed ? lightDuration : 0;
     let img: ImageData | null = null;
     let dark: boolean | null = null;
     let tones: Tones | null = null;
@@ -130,7 +133,8 @@ export function DitherMuteButton({ muted, defaultMuted = false, onMutedChange, l
         shine: k.shine,
         lx: light.x,
         ly: light.y,
-        lamp,
+        lamp: Math.min(1, lightMs / ignition),
+        spread: Math.max(0, (lightMs - ignition) / (lightDuration - ignition)),
         shade: disabled ? 0 : k.shade,
       };
       paint(img, step, scene, tones);
@@ -160,8 +164,8 @@ export function DitherMuteButton({ muted, defaultMuted = false, onMutedChange, l
       const ease = 1 - Math.exp(-dt * 10);
       light.x += (want.x - light.x) * ease;
       light.y += (want.y - light.y) * ease;
-      lamp += ((pressed ? 1 : 0) - lamp) * (1 - Math.exp(-dt * 16));
-      const busy = Math.abs(goal - up) > 0.004 || Math.abs(speed) > 0.05 || Math.hypot(want.x - light.x, want.y - light.y) > 0.01 || Math.abs((pressed ? 1 : 0) - lamp) > 0.01;
+      lightMs = pressed ? Math.min(lightDuration, lightMs + dt * 1000) : Math.max(0, lightMs - dt * 2000);
+      const busy = Math.abs(goal - up) > 0.004 || Math.abs(speed) > 0.05 || Math.hypot(want.x - light.x, want.y - light.y) > 0.01 || lightMs !== (pressed ? lightDuration : 0);
       draw();
       raf = busy ? requestAnimationFrame(step) : 0;
       if (!raf) last = 0;
@@ -173,7 +177,7 @@ export function DitherMuteButton({ muted, defaultMuted = false, onMutedChange, l
       cancelAnimationFrame(raf);
       raf = last = speed = 0;
       up = held ? 0 : pressed ? k.latch : 1;
-      lamp = pressed ? 1 : 0;
+      lightMs = pressed ? lightDuration : 0;
       Object.assign(light, HOME);
       draw();
     };
@@ -241,12 +245,12 @@ export function DitherMuteButton({ muted, defaultMuted = false, onMutedChange, l
       disabled={disabled}
       aria-pressed={pressed}
       onClick={() => {
-        cue("press");
+        cue("tap", { pitch: -2 });
         setOwn(!pressed);
         onMutedChange?.(!pressed);
       }}
       className={cn(
-        "relative isolate inline-flex h-[68px] max-w-full shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-[20px] px-8 font-sans text-[17px] font-semibold whitespace-nowrap select-none outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-default disabled:opacity-45",
+        "relative isolate inline-flex h-[68px] max-w-full shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-[20px] px-8 text-[22px] leading-none font-medium whitespace-nowrap select-none outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:cursor-default disabled:opacity-45",
         className,
       )}
       style={{ color: CAP.ink }}
@@ -255,7 +259,14 @@ export function DitherMuteButton({ muted, defaultMuted = false, onMutedChange, l
       <span ref={plain} aria-hidden className="absolute inset-1 -z-10 rounded-[inherit]" style={{ background: CAP.tones[3] }} />
       <canvas ref={canvas} aria-hidden className="pointer-events-none absolute -z-10 max-w-none [image-rendering:pixelated]" style={{ left: -ROOM, top: -ROOM }} />
       {/* Cut into the cap, so one edge of them catches the light or the shade. */}
-      <span ref={words} className={"mr-5 flex items-center gap-2"} style={{ textShadow: CAP.edge }}>
+      <span
+        ref={words}
+        className="mx-2.5 flex items-center gap-2"
+        style={{
+          fontFamily: "var(--font-geist-pixel, ui-monospace, monospace)",
+          textShadow: CAP.edge,
+        }}
+      >
         {icon && (
           <span aria-hidden className="text-[19px]">
             {icon}

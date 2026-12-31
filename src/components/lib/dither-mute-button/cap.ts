@@ -25,6 +25,7 @@ export type Metal = {
   ly: number;
   /** The little lamp: how bright, or minus one for none. */
   lamp: number;
+  spread: number;
   shade: number;
 };
 
@@ -93,8 +94,10 @@ export function paint(img: ImageData, step: number, m: Metal, tones: Tones) {
             put(n, tones.lamp, bead ? 0.2 + m.lamp * 0.62 - (a * 0.05 + b * 0.07) * (0.5 + m.lamp) : 0, t);
             continue;
           }
-          // Its light on the cap, only as dots.
-          if (m.lamp * 0.8 * Math.exp(-(away - 4.6) / 5) > t) {
+          // Reveal the nearest dots first, feathering the advancing edge.
+          const distance = away - 4.6;
+          const coverage = clamp((m.spread * 28 - distance) / 3);
+          if (coverage * 0.8 * Math.exp(-distance / 5) > t) {
             data.set(tones.lamp[2], n);
             data[n + 3] = 255;
             continue;

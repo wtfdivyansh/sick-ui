@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { animate, motion, useMotionValue, useTransform, type Transition } from "motion/react";
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control";

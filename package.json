@@ -9,6 +9,7 @@
     "check": "npm run typecheck && npm run build && node scripts/check.mjs"
   },
   "devDependencies": {
+    "@anaarsonist/ruido": "0.2.4",
     "@number-flow/react": "0.6.2",
     "@scritto/react": "0.1.0",
     "@tabler/icons-react": "3.50.0",
@@ -18,7 +19,6 @@
     "@ui-sdk/core": "0.1.0-beta.24",
     "@ui-sdk/react": "0.1.0-beta.24",
     "cn": "0.5.1",
-    "cuelume": "0.2.10",
     "framer-motion": "12.43.0",
     "lucide-react": "1.66.0",
     "motion": "12.43.0",

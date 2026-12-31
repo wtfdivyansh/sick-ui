@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { animate, motion, useMotionValue, type Transition } from "motion/react";
 import { Switch } from "@ui-sdk/react/switch";
@@ -54,7 +54,7 @@ export function SlipSwitch({
       checked={checked}
       aria-label={label}
       onCheckedChange={(next) => {
-        cue("toggle", { direction: next ? "forward" : "back" });
+        cue("toggle", { pitch: next ? 2 : -2 });
         setChecked(next);
         onCheckedChange?.(next);
       }}

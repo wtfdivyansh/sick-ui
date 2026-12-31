@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { useReduceMotion } from "../../shared/use-reduce-motion";
 import { cn } from "../../../../lib/utils";
@@ -124,10 +124,10 @@ export function TrapdoorField({
   return (
     <motion.div
       className={cn(
-        "relative isolate w-full rounded-2xl text-[15px] leading-none text-(--lib-ink) outline-2 outline-offset-2 outline-transparent transition-[outline-color] duration-150",
+        "relative isolate w-full rounded-2xl text-[15px] leading-none text-(--lib-ink) outline-3 outline-offset-0 outline-transparent transition-[outline-color] duration-150",
         // The ring would run straight across the open floor.
-        !drop && "has-[input:focus-visible]:outline-focus-ring",
-        "[--face:#f3f4f6] dark:[--face:color-mix(in_oklab,var(--lib-ink)_10%,transparent)]",
+        !drop && "has-[input:focus-visible]:outline-[color-mix(in_oklab,var(--lib-ink)_16%,transparent)]",
+        "[--face:var(--micro-1,#f3f4f6)] dark:[--face:color-mix(in_oklab,var(--lib-ink)_10%,transparent)]",
         className,
       )}
       style={{ height: HEIGHT }}

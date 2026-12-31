@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import { motion, MotionConfig, Transition } from "framer-motion";
 import { useState } from "react";
 import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
@@ -46,7 +46,7 @@ export default function RollingSwitch({ size = "md" }: RollingSwitchProps) {
           <Switch
             checked={toggled}
             onCheckedChange={(on) => {
-              cue("toggle", { direction: on ? "forward" : "back" });
+              cue("toggle", { pitch: on ? 2 : -2 });
               setToggled(on);
             }}
             aria-label="Notifications"

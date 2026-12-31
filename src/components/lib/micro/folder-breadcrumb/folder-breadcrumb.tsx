@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform } from "motion/react";
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { useReduceMotion } from "../../shared/use-reduce-motion";
 import { cn } from "../../../../lib/utils";
@@ -218,7 +218,7 @@ export function FolderBreadcrumb({ items, onNavigate, children, height = 264, cl
               reduce={reduce}
               onPick={() => {
                 if (i === items.length - 1) return;
-                cue("navigate", { direction: "back" });
+                cue("select", { pitch: -2 });
                 onNavigate?.(item, i);
               }}
             >

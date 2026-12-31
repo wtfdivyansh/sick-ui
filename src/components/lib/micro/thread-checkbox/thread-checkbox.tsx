@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import * as React from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { Checkbox } from "@ui-sdk/react/checkbox";
@@ -60,7 +60,7 @@ export function ThreadCheckbox({
       <Checkbox
         checked={checked}
         onCheckedChange={(next) => {
-          cue("select", { direction: next ? "forward" : "back" });
+          cue("select", { pitch: next ? 2 : -2 });
           setChecked(!!next);
           onCheckedChange?.(!!next);
         }}

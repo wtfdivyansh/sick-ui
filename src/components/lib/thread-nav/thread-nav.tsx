@@ -1,6 +1,6 @@
 "use client";
 
-import { play as cue } from "cuelume";
+import { play as cue } from "@anaarsonist/ruido";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "../../../lib/utils";
 import { useReduceMotion } from "../shared/use-reduce-motion";
@@ -276,7 +276,7 @@ export function InkNav({ items = DEFAULT_ITEMS, defaultActive = 0, transitions, 
   }, [items.length]);
 
   const choose = (i: number) => {
-    if (i !== active) cue("select", { direction: i > active ? "forward" : "back" });
+    if (i !== active) cue("select", { pitch: i > active ? 2 : -2 });
     setActive(i);
     onChange?.(i);
   };
