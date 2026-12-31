@@ -155,7 +155,6 @@ export type SignatureConfig = {
     /** Shown while the signed beat holds, before the pad closes. */
     success: string;
     /** Written on the empty pad's signature line. */
-    hint: string;
     duration: number;
     /**
      * The whole signed beat. The pad starts collapsing partway through it
@@ -216,7 +215,6 @@ export const DEFAULT_CONFIG: SignatureConfig = {
     verifying: "Verifying",
     retry: "Keep holding",
     success: "Signed",
-    hint: "Sign here",
     duration: 300,
     successDuration: 1200,
     directional: true,
@@ -2283,20 +2281,7 @@ export function SignaturePad({
                 ref={nudgeScope}
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-6 bottom-[22%] border-b border-dashed border-[var(--lib-layer)]"
-              >
-                <motion.span
-                  className="block pb-1.5 text-[13px] leading-none text-[var(--lib-muted)]"
-                  initial={false}
-                  animate={{ opacity: hasInk ? 0 : 1 }}
-                  transition={{
-                    duration: 0.2 * slowMo,
-                    ease: "easeOut",
-                    delay: hasInk ? 0 : 0.2 * slowMo,
-                  }}
-                >
-                  {label.hint}
-                </motion.span>
-              </div>
+              />
               <motion.canvas
                 ref={inkRef}
                 style={{ opacity: inkOpacity }}
